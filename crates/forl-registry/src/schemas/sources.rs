@@ -164,18 +164,11 @@ fn row(o: &mut Obj<'_>) -> R<SourceRecord> {
     }
     let family = o.str("family")?;
     let Some((_, prefix)) = FAMILIES.iter().find(|(name, _)| *name == family) else {
-        return o.fail(
-            ErrorKind::BadValue,
-            "family",
-            format!("{family:?} is not a SourceFamily"),
-        );
+        return o.bad("family", format!("{family:?} is not a SourceFamily"));
     };
     if id["SRC:".len()..].split('-').next() != Some(*prefix) {
-        return Err(o.invariant(
-            "sources/family-prefix",
-            "family",
-            format!("{family} owns the prefix {prefix}, not {id}"),
-        ));
+        let what = format!("{family} owns the prefix {prefix}, not {id}");
+        return Err(o.invariant("sources/family-prefix", "family", what));
     }
     let mut csv = Vec::with_capacity(CSV_TEXT_COLUMNS.len());
     for column in CSV_TEXT_COLUMNS {
@@ -183,19 +176,14 @@ fn row(o: &mut Obj<'_>) -> R<SourceRecord> {
     }
     let verified_on = &csv[CSV_TEXT_COLUMNS.len() - 1].1;
     if verified_on != "unverified" && !is_iso_date(verified_on) {
-        return o.fail(
-            ErrorKind::BadValue,
+        return o.bad(
             "verified_on",
             format!("{verified_on:?} is neither a date nor \"unverified\""),
         );
     }
     let priority = &csv[CSV_TEXT_COLUMNS.len() - 2].1;
     if !["P0", "P1", "P2"].contains(&priority.as_str()) {
-        return o.fail(
-            ErrorKind::BadValue,
-            "priority",
-            format!("{priority:?} is not P0, P1 or P2"),
-        );
+        return o.bad("priority", format!("{priority:?} is not P0, P1 or P2"));
     }
     let verification_method = one_of(o, "verification_method", &METHODS)?;
     let health = one_of(o, "health", &HEALTH)?;
@@ -203,8 +191,7 @@ fn row(o: &mut Obj<'_>) -> R<SourceRecord> {
     let redistribution = match o.opt_str("redistribution")? {
         Some(right) if RIGHTS.contains(&right.as_str()) => Some(right),
         Some(right) => {
-            return o.fail(
-                ErrorKind::BadValue,
+            return o.bad(
                 "redistribution",
                 format!("{right:?} is not one of {}", RIGHTS.join(", ")),
             );
@@ -222,8 +209,7 @@ fn row(o: &mut Obj<'_>) -> R<SourceRecord> {
     let mut seen = BTreeSet::new();
     for (i, obligation) in obligations.iter().enumerate() {
         if !obligation_id_ok(obligation) {
-            return o.fail(
-                ErrorKind::BadValue,
+            return o.bad(
                 &format!("obligations[{i}]"),
                 format!("{obligation:?} is not an obligation id (a bare code or <code>:<token>)"),
             );
@@ -240,17 +226,17 @@ fn row(o: &mut Obj<'_>) -> R<SourceRecord> {
     let mut seen = BTreeSet::new();
     for (i, consumer) in consumers.iter().enumerate() {
         if !CONSUMERS.contains(&consumer.as_str()) {
-            return o.fail(
-                ErrorKind::BadValue,
+            return o.bad(
                 &format!("consumers[{i}]"),
                 format!("{consumer:?} is not an Appendix I consumer code"),
             );
         }
         if !seen.insert(consumer.as_str()) {
+            let what = format!("{consumer} is named twice");
             return Err(o.invariant(
                 "sources/duplicate-consumer",
                 &format!("consumers[{i}]"),
-                format!("{consumer} is named twice"),
+                what,
             ));
         }
     }
@@ -272,11 +258,7 @@ fn one_of(o: &mut Obj<'_>, k: &str, options: &[&str]) -> R<String> {
     if options.contains(&s.as_str()) {
         Ok(s)
     } else {
-        o.fail(
-            ErrorKind::BadValue,
-            k,
-            format!("{s:?} is not one of {}", options.join(", ")),
-        )
+        o.bad(k, format!("{s:?} is not one of {}", options.join(", ")))
     }
 }
 

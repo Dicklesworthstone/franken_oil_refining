@@ -3,7 +3,7 @@
 
 use crate::ids::IdKind;
 use crate::read::{Obj, R, document, invariant, is_utc_instant};
-use crate::{ErrorKind, Milestone, RegistrySchema};
+use crate::{Milestone, RegistrySchema};
 use std::collections::{BTreeMap, BTreeSet};
 
 fn crate_name(s: &str) -> bool {
@@ -272,7 +272,7 @@ impl RegistrySchema for Crates {
         let mut ti = root.table("tiers")?;
         let tier_order = ti.strs("order")?;
         if tier_order.is_empty() {
-            return ti.fail(ErrorKind::BadValue, "order", "it names no tier");
+            return ti.bad("order", "it names no tier");
         }
         ti.finish()?;
         let mut f = root.table("formats")?;
@@ -319,7 +319,7 @@ impl RegistrySchema for Crates {
                 && from != "planner_side"
             {
                 let why = format!("{from:?} is not a side of the crate graph");
-                return r.fail(ErrorKind::BadValue, "forbidden_from", why);
+                return r.bad("forbidden_from", why);
             }
             r.finish()?;
         }
@@ -335,18 +335,13 @@ impl RegistrySchema for Crates {
             let name = o.text("name")?;
             o.set_row(name.clone());
             if !crate_name(&name) {
-                return o.fail(
-                    ErrorKind::BadValue,
-                    "name",
-                    format!("{name:?} is not a crate name"),
-                );
+                return o.bad("name", format!("{name:?} is not a crate name"));
             }
             let layer = o.pick("layer", &Layer::ALL.map(|l| (l.as_str(), l)))?;
             let codename = o.text("codename")?;
             let first = o.str("first")?;
             if place(&first).is_none() {
-                return o.fail(
-                    ErrorKind::BadValue,
+                return o.bad(
                     "first",
                     format!("{first:?} is not in phases.order or a branch"),
                 );
@@ -364,11 +359,7 @@ impl RegistrySchema for Crates {
                     spelling: fo.opt_str("spelling")?,
                 };
                 if place(&feat.phase).is_none() {
-                    return fo.fail(
-                        ErrorKind::BadValue,
-                        "phase",
-                        format!("{:?} is not a phase", feat.phase),
-                    );
+                    return fo.bad("phase", format!("{:?} is not a phase", feat.phase));
                 }
                 if place(&feat.phase) < place(&first) {
                     return Err(fo.invariant(
@@ -398,11 +389,8 @@ impl RegistrySchema for Crates {
                     .iter()
                     .any(|f| f.name == l.feature && f.phase == l.phase)
                 {
-                    return Err(lo.invariant(
-                        "crates/late-feature",
-                        "feature",
-                        format!("the row has no feature {} of {}", l.feature, l.phase),
-                    ));
+                    let what = format!("the row has no feature {} of {}", l.feature, l.phase);
+                    return Err(lo.invariant("crates/late-feature", "feature", what));
                 }
                 lo.finish()?;
                 late_deps.push(l);
@@ -419,18 +407,11 @@ impl RegistrySchema for Crates {
             if let Some(tr) = &tier
                 && !tiers.contains(tr.as_str())
             {
-                return o.fail(
-                    ErrorKind::BadValue,
-                    "tier",
-                    format!("{tr:?} is not in tiers.order"),
-                );
+                return o.bad("tier", format!("{tr:?} is not in tiers.order"));
             }
             if tier.is_some() != (layer == Layer::K) {
-                return Err(o.invariant(
-                    "crates/tier",
-                    "tier",
-                    "a K row has a tier, and no other row has one",
-                ));
+                let what = "a K row has a tier, and no other row has one";
+                return Err(o.invariant("crates/tier", "tier", what));
             }
             let row = CrateRow {
                 name: name.clone(),
@@ -544,7 +525,7 @@ fn milestone(o: &mut Obj<'_>, k: &str) -> R<Milestone> {
     let s = o.str(k)?;
     match Milestone::parse(&s) {
         Some(m) => Ok(m),
-        None => o.fail(ErrorKind::BadValue, k, format!("{s:?} is not a milestone")),
+        None => o.bad(k, format!("{s:?} is not a milestone")),
     }
 }
 
@@ -554,11 +535,7 @@ fn crate_feature(o: &Obj<'_>, k: &str, s: &str) -> R<(String, String)> {
         Some((c, f)) if crate_name(c) && !f.is_empty() && !f.contains(stray) => {
             Ok((c.to_string(), f.to_string()))
         }
-        _ => o.fail(
-            ErrorKind::BadValue,
-            k,
-            format!("{s:?} is not crate/feature"),
-        ),
+        _ => o.bad(k, format!("{s:?} is not crate/feature")),
     }
 }
 
@@ -585,19 +562,12 @@ impl RegistrySchema for Milestones {
             o.set_row(id.as_str());
             let ordinal: u8 = o.uint("ordinal")?;
             if ordinal != id.ordinal() {
-                return Err(o.invariant(
-                    "milestones/ordinal",
-                    "ordinal",
-                    format!("{} has §70.2 ordinal {}", id.as_str(), id.ordinal()),
-                ));
+                let what = format!("{} has §70.2 ordinal {}", id.as_str(), id.ordinal());
+                return Err(o.invariant("milestones/ordinal", "ordinal", what));
             }
             let creates = o.strs("creates")?;
             if let Some(c) = creates.iter().find(|c| !crate_name(c)) {
-                return o.fail(
-                    ErrorKind::BadValue,
-                    "creates",
-                    format!("{c:?} is not a crate name"),
-                );
+                return o.bad("creates", format!("{c:?} is not a crate name"));
             }
             let features = o
                 .strs("features")?
@@ -650,7 +620,7 @@ impl RegistrySchema for Milestones {
             let when = o.text("when")?;
             let requires = o.strs("requires")?;
             if requires.is_empty() {
-                return o.fail(ErrorKind::BadValue, "requires", "it asks for nothing");
+                return o.bad("requires", "it asks for nothing");
             }
             let c = Coupling {
                 when: crate_feature(&o, "when", &when)?,
@@ -738,19 +708,11 @@ impl RegistrySchema for DepsAllowlist {
             let name = o.text("name")?;
             o.set_row(name.clone());
             if !crate_name(&name) {
-                return o.fail(
-                    ErrorKind::BadValue,
-                    "name",
-                    format!("{name:?} is not a package name"),
-                );
+                return o.bad("name", format!("{name:?} is not a package name"));
             }
             let pin = o.str("pin")?;
             if !exact_pin(&pin) {
-                return o.fail(
-                    ErrorKind::BadValue,
-                    "pin",
-                    format!("{pin:?} is not an exact =x.y.z pin"),
-                );
+                return o.bad("pin", format!("{pin:?} is not an exact =x.y.z pin"));
             }
             let a = Allow {
                 name: name.clone(),
@@ -871,8 +833,7 @@ impl RegistrySchema for ClosePolicy {
         root.schema("schema", "forl.close_policy.v1")?;
         let lint_epoch_utc = root.str("lint_epoch_utc")?;
         if !is_utc_instant(&lint_epoch_utc) {
-            return root.fail(
-                ErrorKind::BadValue,
+            return root.bad(
                 "lint_epoch_utc",
                 format!("{lint_epoch_utc:?} is not YYYY-MM-DDTHH:MM:SSZ"),
             );
@@ -898,11 +859,8 @@ impl RegistrySchema for ClosePolicy {
         };
         let derived = format!(r"\b({}):\S+", reason.reference_prefixes.join("|"));
         if reason.reference_regex != derived {
-            return Err(r.invariant(
-                "close_policy/regex-prefixes",
-                "reference_regex",
-                format!("the prefixes make {derived}"),
-            ));
+            let what = format!("the prefixes make {derived}");
+            return Err(r.invariant("close_policy/regex-prefixes", "reference_regex", what));
         }
         r.finish()?;
         let mut checks = BTreeMap::new();
@@ -947,8 +905,7 @@ impl RegistrySchema for ClosePolicy {
                         || !target.is_some_and(|x| !x.is_empty())
                 })
             {
-                return o.fail(
-                    ErrorKind::BadValue,
+                return o.bad(
                     "tests",
                     format!("{tests:?} is not a non-empty list of <crate>/<target> names"),
                 );
@@ -985,14 +942,11 @@ impl RegistrySchema for ClosePolicy {
                 volatile: o.opt_strs("volatile")?.unwrap_or_default(),
             };
             if p.commands.is_empty() {
-                return o.fail(ErrorKind::BadValue, "commands", "the row runs nothing");
+                return o.bad("commands", "the row runs nothing");
             }
             if p.commands.len() != p.expect_exit.len() {
-                return Err(o.invariant(
-                    "close_policy/expect-exit-count",
-                    "expect_exit",
-                    "one expected exit per command",
-                ));
+                let what = "one expected exit per command";
+                return Err(o.invariant("close_policy/expect-exit-count", "expect_exit", what));
             }
             o.finish()?;
             pre_lint.push(p);
@@ -1084,20 +1038,12 @@ impl RegistrySchema for LocBudget {
         let counting_rule = root.text("counting_rule")?;
         let ceremony_cap_pct = root.float("ceremony_cap_pct")?;
         if !(ceremony_cap_pct > 0.0 && ceremony_cap_pct <= 100.0) {
-            return root.fail(
-                ErrorKind::BadValue,
-                "ceremony_cap_pct",
-                "ceremony_cap_pct must lie in (0, 100]",
-            );
+            return root.bad("ceremony_cap_pct", "ceremony_cap_pct must lie in (0, 100]");
         }
         let ceremony_crates = root.strs("ceremony_crates")?;
         let bead_size_max_kloc = root.float("bead_size_max_kloc")?;
         if bead_size_max_kloc <= 0.0 {
-            return root.fail(
-                ErrorKind::BadValue,
-                "bead_size_max_kloc",
-                "must be positive",
-            );
+            return root.bad("bead_size_max_kloc", "must be positive");
         }
         let fixture_bytes_budget: u64 = root.uint("fixture_bytes_budget")?;
         let fixture_globs = root.strs("fixture_globs")?;
@@ -1115,11 +1061,8 @@ impl RegistrySchema for LocBudget {
         }
         let unique_slots: BTreeSet<&str> = slots.iter().map(String::as_str).collect();
         if unique_slots.len() != slots.len() || slots.iter().any(|s| s.trim().is_empty()) {
-            return Err(cad.invariant(
-                "loc_budget/cap-cadence-unique",
-                "slots",
-                "cap_cadence slots must be non-empty and unique",
-            ));
+            let what = "cap_cadence slots must be non-empty and unique";
+            return Err(cad.invariant("loc_budget/cap-cadence-unique", "slots", what));
         }
         cad.finish()?;
         let cap_cadence = CapCadence {
@@ -1132,16 +1075,12 @@ impl RegistrySchema for LocBudget {
         for mut c in root.tables("crate")? {
             let name = c.str("name")?;
             if !crate_name(&name) {
-                return c.fail(
-                    ErrorKind::BadValue,
-                    "name",
-                    format!("bad crate name {name:?}"),
-                );
+                return c.bad("name", format!("bad crate name {name:?}"));
             }
             c.set_row(name.clone());
             let planned_kloc = c.float("planned_kloc")?;
             if planned_kloc <= 0.0 {
-                return c.fail(ErrorKind::BadValue, "planned_kloc", "must be positive");
+                return c.bad("planned_kloc", "must be positive");
             }
             let ceiling_kloc = c.float("ceiling_kloc")?;
             if (ceiling_kloc - planned_kloc * 1.15).abs() > 1e-4 {
@@ -1161,7 +1100,7 @@ impl RegistrySchema for LocBudget {
             for k in bp_keys {
                 let v = bp_obj.float(&k)?;
                 if v < 0.0 {
-                    return bp_obj.fail(ErrorKind::BadValue, &k, "phase allocation must be >= 0");
+                    return bp_obj.bad(&k, "phase allocation must be >= 0");
                 }
                 sum += v;
                 by_phase.insert(k, v);
@@ -1202,11 +1141,8 @@ impl RegistrySchema for LocBudget {
         }
 
         if crates.is_empty() {
-            return Err(root.invariant(
-                "loc_budget/empty",
-                "crate",
-                "loc_budget.toml must declare at least one crate row",
-            ));
+            let what = "loc_budget.toml must declare at least one crate row";
+            return Err(root.invariant("loc_budget/empty", "crate", what));
         }
 
         let mut amendments = Vec::new();
@@ -1215,32 +1151,21 @@ impl RegistrySchema for LocBudget {
             let id = a.text("id")?;
             a.set_row(id.clone());
             if !valid_amend_id(&id) {
-                return a.fail(
-                    ErrorKind::BadValue,
-                    "id",
-                    format!("expected BUDGET-AMEND-nnn, got {id:?}"),
-                );
+                return a.bad("id", format!("expected BUDGET-AMEND-nnn, got {id:?}"));
             }
             if !seen_amends.insert(id.clone()) {
-                return Err(a.invariant(
-                    "loc_budget/duplicate-amendment",
-                    "id",
-                    "BUDGET-AMEND-nnn number reused",
-                ));
+                let what = "BUDGET-AMEND-nnn number reused";
+                return Err(a.invariant("loc_budget/duplicate-amendment", "id", what));
             }
             let krate = a.str("crate")?;
             if !crate_name(&krate) {
-                return a.fail(
-                    ErrorKind::BadValue,
-                    "crate",
-                    format!("bad crate name {krate:?}"),
-                );
+                return a.bad("crate", format!("bad crate name {krate:?}"));
             }
             let new_scope = a.text("new_scope")?;
             let gate_served = a.text("gate_served")?;
             let new_planned_kloc = a.float("new_planned_kloc")?;
             if new_planned_kloc <= 0.0 {
-                return a.fail(ErrorKind::BadValue, "new_planned_kloc", "must be positive");
+                return a.bad("new_planned_kloc", "must be positive");
             }
             let owner_approval_role = a.text("owner_approval_role")?;
             a.finish()?;

@@ -138,14 +138,11 @@ impl RegistrySchema for HumanBudget {
                 window_weeks: o.opt_uint("window_weeks")?,
             };
             if d.salt_fraction.is_some_and(|f| !(0.0..=1.0).contains(&f)) {
-                return o.fail(ErrorKind::BadValue, "salt_fraction", "a fraction in [0, 1]");
+                return o.bad("salt_fraction", "a fraction in [0, 1]");
             }
             if !roles.contains_key(&role) {
-                return Err(o.invariant(
-                    "human_budget/demand-role-unknown",
-                    "role",
-                    format!("no [[role]] row {role:?}"),
-                ));
+                let what = format!("no [[role]] row {role:?}");
+                return Err(o.invariant("human_budget/demand-role-unknown", "role", what));
             }
             o.finish()?;
             demands.push(d);
@@ -234,6 +231,14 @@ pub struct OpenData02RowsRows {
 
 const OD02: &str = "open_data_02_rows";
 
+fn utc(o: &mut Obj<'_>, k: &str) -> R<String> {
+    let text = o.str(k)?;
+    match is_utc_instant(&text) {
+        true => Ok(text),
+        false => o.bad(k, "not YYYY-MM-DDTHH:MM:SSZ"),
+    }
+}
+
 impl RegistrySchema for OpenData02Rows {
     const NAME: &'static str = OD02;
     const SCHEMA_VERSION: u32 = 1;
@@ -251,26 +256,15 @@ impl RegistrySchema for OpenData02Rows {
         let mut p = root.table("packet")?;
         let ph = p.str("phase")?;
         let Some(phase) = Milestone::parse(&ph) else {
-            return p.fail(
-                ErrorKind::BadValue,
-                "phase",
-                format!("{ph:?} is not a milestone"),
-            );
+            return p.bad("phase", format!("{ph:?} is not a milestone"));
         };
         let packet = Packet {
             bead: p.id("bead", IdKind::Bead)?,
-            captured_utc: p.str("captured_utc")?,
+            captured_utc: utc(&mut p, "captured_utc")?,
             open_item: p.id("open_item", IdKind::Open)?,
             phase,
             rows: p.uint("rows")?,
         };
-        if !is_utc_instant(&packet.captured_utc) {
-            return p.fail(
-                ErrorKind::BadValue,
-                "captured_utc",
-                "not YYYY-MM-DDTHH:MM:SSZ",
-            );
-        }
         p.finish()?;
         let mut rows = BTreeMap::new();
         for mut o in root.tables("row")? {
@@ -284,11 +278,7 @@ impl RegistrySchema for OpenData02Rows {
             let blake3 = match hex.parse::<Digest32>() {
                 Ok(h) if hex.len() == 64 => h,
                 _ => {
-                    return s.fail(
-                        ErrorKind::BadValue,
-                        "blake3",
-                        format!("{hex:?} is not 64 lowercase hex digits"),
-                    );
+                    return s.bad("blake3", format!("{hex:?} is not 64 lowercase hex digits"));
                 }
             };
             let terms_snapshot = TermsSnapshot {
@@ -304,15 +294,8 @@ impl RegistrySchema for OpenData02Rows {
                 http_status: s.uint("http_status")?,
                 bytes: s.uint("bytes")?,
                 blake3,
-                captured_utc: s.str("captured_utc")?,
+                captured_utc: utc(&mut s, "captured_utc")?,
             };
-            if !is_utc_instant(&terms_snapshot.captured_utc) {
-                return s.fail(
-                    ErrorKind::BadValue,
-                    "captured_utc",
-                    "not YYYY-MM-DDTHH:MM:SSZ",
-                );
-            }
             s.finish()?;
             let row = DataRow {
                 src_id: src_id.clone(),
@@ -438,8 +421,7 @@ impl RegistrySchema for PremiseAttribution {
             let action = p.text("action")?;
             let decision = p.str("decision")?;
             if !snake_word(&decision) {
-                return p.fail(
-                    ErrorKind::BadValue,
+                return p.bad(
                     "decision",
                     format!("{decision:?} is not a snake_case decision"),
                 );
@@ -682,28 +664,16 @@ impl RegistrySchema for Goals {
             o.set_row(id.clone());
             let phase = o.text("phase")?;
             let Some(phase) = GatePhase::parse(&phase) else {
-                return o.fail(
-                    ErrorKind::BadValue,
-                    "phase",
-                    format!("{phase:?} is not a phase"),
-                );
+                return o.bad("phase", format!("{phase:?} is not a phase"));
             };
             let row = GoalRow {
                 statement: o.text("statement")?,
                 beads: o.ids("beads", IdKind::ClosableBead)?,
                 gates: o.opt_strs("gates")?.unwrap_or_default(),
-                no_gate: if o.has("no_gate") {
-                    Some(o.text("no_gate")?)
-                } else {
-                    None
-                },
+                no_gate: o.opt("no_gate", Obj::text)?,
                 phase,
                 state: o.pick("state", &GoalState::ALL)?,
-                so_far: if o.has("so_far") {
-                    Some(o.text("so_far")?)
-                } else {
-                    None
-                },
+                so_far: o.opt("so_far", Obj::text)?,
                 id,
             };
             o.finish()?;
