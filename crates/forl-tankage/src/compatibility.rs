@@ -7,19 +7,25 @@ use crate::{
     SimTimeNs, TankContents, TankError, TankFarm, TankId, Transfer,
 };
 use forl_types::Encoder;
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 #[derive(Debug)]
 pub enum CrudeScreenError<N, E> {
     Native(N),
     MissingOriginAttribution,
-    /// The screen requires fully identified whole oils. Hidden mass has no
-    /// defensible single grade density or insolubility value.
-    UnresolvedOriginMass {
-        residual_fg: i128,
-    },
     MassOverflow,
     Screen(E),
+}
+
+/// What a stock consists of, for a screen.
+#[derive(Clone, Debug, Default, Eq, PartialEq)]
+pub struct GradeMasses {
+    /// Each grade revision and its mass in fg, in order.
+    pub known: Vec<(Digest32, i128)>,
+    /// Oil of which only this is known any longer: that each part of it is of one of the grades in `may_be` (§14.7). A tank that has taken many crudes
+    /// always has some.
+    pub rest_fg: i128,
+    pub may_be: BTreeSet<Digest32>,
 }
 
 /// The native movement and the independent model's evidence are bound by one
@@ -49,16 +55,19 @@ impl<M, T> ScreenedCrudeMovement<M, T> {
 
 fn grade_masses<'a, N, E>(
     contents: impl IntoIterator<Item = &'a TankContents>,
-) -> Result<Vec<(Digest32, i128)>, CrudeScreenError<N, E>> {
+) -> Result<GradeMasses, CrudeScreenError<N, E>> {
     let mut masses = BTreeMap::<Digest32, i128>::new();
+    let mut rest_fg = 0_i128;
+    let mut may_be = BTreeSet::new();
     for stock in contents {
         let origins = stock
             .origins()
             .ok_or(CrudeScreenError::MissingOriginAttribution)?;
         if origins.residual_fg() > 0 {
-            return Err(CrudeScreenError::UnresolvedOriginMass {
-                residual_fg: origins.residual_fg(),
-            });
+            rest_fg = rest_fg
+                .checked_add(origins.residual_fg())
+                .ok_or(CrudeScreenError::MassOverflow)?;
+            may_be.extend(origins.residual_cards());
         }
         for &(origin, amount) in origins.entries() {
             if amount > 0 {
@@ -69,7 +78,11 @@ fn grade_masses<'a, N, E>(
             }
         }
     }
-    Ok(masses.into_iter().collect())
+    Ok(GradeMasses {
+        known: masses.into_iter().collect(),
+        rest_fg,
+        may_be,
+    })
 }
 
 fn bind(movement: &MovementReceipt, evidence: Digest32) -> Digest32 {
@@ -91,7 +104,7 @@ impl<'a> TankFarm<'a> {
         tank: &TankId,
         at: SimTimeNs,
         inputs: Vec<ReceiptInput>,
-        screen: impl FnOnce(&[(Digest32, i128)], &[(Digest32, i128)]) -> Result<(T, Digest32), E>,
+        screen: impl FnOnce(&GradeMasses, &GradeMasses) -> Result<(T, Digest32), E>,
     ) -> Result<ScreenedCrudeMovement<MovementReceipt, T>, CrudeScreenError<TankError, E>> {
         self.stage_crude_receipt(tank, at, inputs, screen)
             .map(|(_, result)| result)
@@ -104,7 +117,7 @@ impl<'a> TankFarm<'a> {
         tank: &TankId,
         at: SimTimeNs,
         inputs: Vec<ReceiptInput>,
-        admit: impl FnOnce(&[(Digest32, i128)], &[(Digest32, i128)]) -> Result<(T, Digest32), E>,
+        admit: impl FnOnce(&GradeMasses, &GradeMasses) -> Result<(T, Digest32), E>,
     ) -> Result<ScreenedCrudeMovement<MovementReceipt, T>, CrudeScreenError<TankError, E>> {
         let (staged, result) = self.stage_crude_receipt(tank, at, inputs, admit)?;
         *self = staged;
@@ -116,7 +129,7 @@ impl<'a> TankFarm<'a> {
         tank: &TankId,
         at: SimTimeNs,
         inputs: Vec<ReceiptInput>,
-        screen: impl FnOnce(&[(Digest32, i128)], &[(Digest32, i128)]) -> Result<(T, Digest32), E>,
+        screen: impl FnOnce(&GradeMasses, &GradeMasses) -> Result<(T, Digest32), E>,
     ) -> Result<(Self, ScreenedCrudeMovement<MovementReceipt, T>), CrudeScreenError<TankError, E>>
     {
         let destination = self
@@ -154,7 +167,7 @@ impl<'a> TankFarm<'a> {
         at: SimTimeNs,
         fraction: DrawFraction,
         allocator: &A,
-        admit: impl FnOnce(&[(Digest32, i128)], &[(Digest32, i128)]) -> Result<(T, Digest32), E>,
+        admit: impl FnOnce(&GradeMasses, &GradeMasses) -> Result<(T, Digest32), E>,
     ) -> Result<
         ScreenedCrudeMovement<Transfer<A::Receipt>, T>,
         CrudeScreenError<MovementError<A::Error>, E>,

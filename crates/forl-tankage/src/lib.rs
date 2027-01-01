@@ -27,7 +27,7 @@ pub use blend::{BlendDraw, BlendError, BlendOutcome, BlendReceipt};
 pub use characterized::{
     CharacterizedBlendError, CharacterizedBlendOutcome, TankBlendProfile, TankProfileError,
 };
-pub use compatibility::{CrudeScreenError, ScreenedCrudeMovement};
+pub use compatibility::{CrudeScreenError, GradeMasses, ScreenedCrudeMovement};
 pub use coverage::{CoverageError, CoverageVerdict, ReleaseCoverage};
 pub use error::{MovementError, TankError};
 pub use farm::TankFarm;

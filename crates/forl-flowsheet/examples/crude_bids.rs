@@ -94,7 +94,8 @@ fn landing(
                     return Ok(None);
                 }
                 Err(ReceivingError::Compatibility(
-                    forl_assay::compat::CompatError::PathRefused(_),
+                    forl_assay::compat::CompatError::PathRefused(_)
+                    | forl_assay::compat::CompatError::Unresolved(_),
                 )) => return Ok(None),
                 Err(other) => return Err(other),
             };

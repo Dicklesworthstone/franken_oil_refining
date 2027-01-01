@@ -2,6 +2,7 @@
 //! heel. Test water provides a simple independent femtogram mass witness.
 
 use super::*;
+use std::collections::BTreeSet;
 use forl_tankage::{CrudeScreenError, OriginBudget, TauRet};
 use forl_world::ScreenedBoundaryError;
 
@@ -54,10 +55,11 @@ fn simultaneous_receipt_screens_post_draw_heel_and_combined_actual_arrivals() {
         let result = state.settle_boundary_screened_crude(context(&f, &graph), operation,
             |id, opening, arriving| {
                 assert_eq!(*id, tank(2));
-                assert_eq!(opening, &[(digest("heel grade"), 2 * FG_PER_UMOL)]);
+                assert_eq!(opening.known, [(digest("heel grade"), 2 * FG_PER_UMOL)]);
                 // A split of the odd 5-µmol parent keeps 3 and transfers 2.
-                assert_eq!(arriving, &[(digest("transfer grade"), 5 * FG_PER_UMOL)]);
-                Ok::<_, ()>((arriving[0].1, digest(rule)))
+                assert_eq!(arriving.known, [(digest("transfer grade"), 5 * FG_PER_UMOL)]);
+                assert_eq!((opening.rest_fg, arriving.rest_fg), (0, 0));
+                Ok::<_, ()>((arriving.known[0].1, digest(rule)))
             }).unwrap();
         assert_eq!(result.assessments, BTreeMap::from([(tank(2), 5 * FG_PER_UMOL)]));
         assert_eq!(result.boundary.receipt.digest(), records::boundary(&result.boundary));
@@ -112,7 +114,7 @@ fn late_incompatible_fill_discards_earlier_screened_fill_and_all_draws() {
 }
 
 #[test]
-fn compressed_origin_mass_refuses_and_zero_flow_preserves_native_no_op() {
+fn compressed_origin_mass_reaches_the_model_and_zero_flow_preserves_native_no_op() {
     let f = Fixture::new();
     let graph = f.graph();
     let mut state = tracked_state(&f);
@@ -129,9 +131,14 @@ fn compressed_origin_mass_refuses_and_zero_flow_preserves_native_no_op() {
         contents: TankContents::tracked(f.water(1001, 0, 0), truncated),
     });
     let result = state.settle_boundary_screened_crude(context(&f, &graph), request.clone(),
-        |_, _, _| -> Result<((), Digest32), ()> { panic!("truncated stock reached model") });
+        |_, _, arriving| {
+            assert_eq!(arriving.known, [(digest("main grade"), 1000 * FG_PER_UMOL)]);
+            assert_eq!(arriving.rest_fg, FG_PER_UMOL);
+            assert_eq!(arriving.may_be, BTreeSet::from([digest("minor grade")]));
+            Err::<((), Digest32), _>("it depends")
+        });
     assert!(matches!(result, Err(ScreenedBoundaryError::Compatibility {
-        source: CrudeScreenError::UnresolvedOriginMass { residual_fg: FG_PER_UMOL }, ..
+        source: CrudeScreenError::Screen("it depends"), ..
     })));
     assert_eq!(snapshot(&state), before);
     request.receipts[0].contents = tracked(&f, "main grade", 0);

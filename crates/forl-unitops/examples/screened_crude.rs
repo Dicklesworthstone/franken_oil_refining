@@ -2,16 +2,16 @@
 //!
 //! numbers: invented
 use forl_assay::compat::{
-    CompatError, CompatVerdict, FillAssessment, WieheCard, WieheMethod, WieheScreen,
+    CompatError, CompatVerdict, FillAssessment, Stock, WieheCard, WieheMethod, WieheScreen,
 };
 use forl_balance::IntegerApportioner;
 use forl_stream::{
     AtomicWeights, ComponentIx, ComponentKind, ComponentLayout, MaterialAmount, StreamInventory,
 };
 use forl_tankage::{
-    CrudeScreenError, DrawFraction, MassEnvelope, OriginId, OriginPolicy, OriginVec, ReceiptInput,
-    SegClassId, SegregationRegistry, TankContents, TankFarm, TankId, TankSeed, TankService,
-    TankSpec,
+    CrudeScreenError, DrawFraction, GradeMasses, MassEnvelope, OriginId, OriginPolicy, OriginVec,
+    ReceiptInput, SegClassId, SegregationRegistry, TankContents, TankFarm, TankId, TankSeed,
+    TankService, TankSpec,
 };
 use forl_types::{DependencyRef, Digest32, ReferenceKind, SimTimeNs};
 
@@ -101,12 +101,22 @@ fn screen() -> WieheScreen {
     .unwrap()
 }
 
+/// What a tank says of an oil, as the screen asks for it.
+fn screened(oil: &GradeMasses) -> Stock<'_> {
+    Stock {
+        known: &oil.known,
+        rest_fg: oil.rest_fg,
+        may_be: &oil.may_be,
+    }
+}
+
 fn report(
     model: &WieheScreen,
-    heel: &[(Digest32, i128)],
-    incoming: &[(Digest32, i128)],
+    heel: &GradeMasses,
+    incoming: &GradeMasses,
 ) -> Result<(FillAssessment, Digest32), CompatError> {
-    let result = model.assess_fill(heel, incoming)?;
+    let result = model.assess_with_rest(screened(heel), screened(incoming))?;
+    let result = result.worst;
     let receipt = result.digest();
     Ok((result, receipt))
 }
@@ -177,7 +187,7 @@ fn main() {
             &tank(1),
             SimTimeNs(1),
             vec![input("light-cargo", stock(&layout, LIGHT, 300_000))],
-            |heel, incoming| model.admit_fill(heel, incoming),
+            |heel, incoming| model.admit_with_rest(screened(heel), screened(incoming)),
         )
         .unwrap();
     let prior = light_first.digest();
@@ -185,7 +195,7 @@ fn main() {
         &tank(1),
         SimTimeNs(2),
         vec![heavy],
-        |heel, incoming| model.admit_fill(heel, incoming),
+        |heel, incoming| model.admit_with_rest(screened(heel), screened(incoming)),
     );
     let Err(CrudeScreenError::Screen(CompatError::PathRefused(assessment))) = second else {
         panic!("the heavy cargo into the enlarged light heel should refuse");
@@ -204,7 +214,7 @@ fn main() {
             SimTimeNs(1),
             DrawFraction::new(1, 1_499_999).unwrap(),
             &IntegerApportioner,
-            |heel, incoming| model.admit_fill(heel, incoming),
+            |heel, incoming| model.admit_with_rest(screened(heel), screened(incoming)),
         )
         .unwrap();
     assert_eq!(
@@ -224,7 +234,7 @@ fn main() {
             SimTimeNs(1),
             DrawFraction::new(1, 0).unwrap(),
             &IntegerApportioner,
-            |heel, incoming| model.admit_fill(heel, incoming),
+            |heel, incoming| model.admit_with_rest(screened(heel), screened(incoming)),
         )
         .unwrap();
     assert_eq!(accepted.assessment().worst(), CompatVerdict::Compatible);

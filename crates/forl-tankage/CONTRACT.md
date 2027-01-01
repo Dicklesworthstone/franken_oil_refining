@@ -393,10 +393,10 @@ blend refusal:
 
 `TankFarm::assess_crude_receipt` stages an ordinary native receipt and passes
 the complete opening stock and simultaneous inflow to a caller-supplied
-whole-oil screen. The two inputs are canonical grade-revision masses in fg.
-The opening stock includes its heel. Every positive origin must be identified.
-Opaque residuals and missing origin ledgers return a typed error before
-publication.
+whole-oil screen. The two inputs are `GradeMasses`: canonical grade-revision masses in fg, and
+the oil whose grade the origin ledger no longer keeps, with the grades that it can be of (§14.7).
+The opening stock includes its heel. The screen decides whether that rest matters. A missing
+origin ledger returns a typed error before publication.
 
 `receive_screened_crude` stages the same native operation and publishes when
 the supplied admission screen passes. `transfer_screened_crude` stages the

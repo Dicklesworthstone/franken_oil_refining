@@ -2,6 +2,7 @@
 mod support;
 use forl_balance::IntegerApportioner;
 use forl_tankage::*;
+use std::collections::BTreeSet;
 use support::{Fixture, class, origin, tank};
 
 fn stock(f: &Fixture, grade: u8, umol: i64) -> TankContents {
@@ -62,8 +63,9 @@ fn actual_heel_and_apportioned_child_checked_before_either_tank_changes() {
         DrawFraction::new(1, 1).unwrap(),
         &IntegerApportioner,
         |heel, moved| {
-            assert_eq!(heel, &[(origin(2).card, 72_000_000_000)]);
-            assert_eq!(moved, &[(origin(1).card, 36_000_000_000)]);
+            assert_eq!(heel.known, [(origin(2).card, 72_000_000_000)]);
+            assert_eq!(moved.known, [(origin(1).card, 36_000_000_000)]);
+            assert_eq!((heel.rest_fg, moved.rest_fg), (0, 0));
             Err::<((), Digest32), _>("incompatible")
         },
     );
@@ -96,11 +98,11 @@ fn preview_and_execution_share_canonical_actual_mass_and_movement_evidence() {
         input("cargo-a", stock(&f, 2, 2)),
         input("cargo-z", stock(&f, 1, 3)),
     ];
-    let rule = |heel: &[(Digest32, i128)], incoming: &[(Digest32, i128)]| {
-        assert_eq!(heel, &[(origin(2).card, 72_000_000_000)]);
+    let rule = |heel: &GradeMasses, incoming: &GradeMasses| {
+        assert_eq!(heel.known, [(origin(2).card, 72_000_000_000)]);
         assert_eq!(
-            incoming,
-            &[
+            incoming.known,
+            [
                 (origin(1).card, 54_000_000_000),
                 (origin(2).card, 36_000_000_000)
             ]
@@ -120,7 +122,7 @@ fn preview_and_execution_share_canonical_actual_mass_and_movement_evidence() {
 }
 
 #[test]
-fn untracked_or_truncated_contents_cannot_enter_the_screen() {
+fn untracked_contents_cannot_enter_the_screen_and_truncated_ones_say_what_they_can_be() {
     let f = Fixture::new();
     let mut farm = farm(&f);
     let before = farm.digest();
@@ -148,16 +150,31 @@ fn untracked_or_truncated_contents_cannot_enter_the_screen() {
         .unwrap();
         assert_eq!(origins.residual_fg(), hidden);
         let opaque = TankContents::tracked(f.water(1001, 0), origins);
+        let mut seen = None;
         let result = farm.receive_screened_crude(
             &tank(1),
             SimTimeNs(1),
-            vec![input("opaque", opaque)],
-            |_, _| Ok::<_, ()>(((), before)),
+            vec![
+                input("opaque", opaque.clone()),
+                input("opaque-too", opaque),
+                input("plain", stock(&f, 2, 1)),
+            ],
+            |heel, incoming| {
+                assert_eq!((heel.rest_fg, heel.may_be.len()), (0, 0));
+                seen = Some(incoming.clone());
+                Err::<((), Digest32), _>("no")
+            },
         );
-        assert!(matches!(
-            result,
-            Err(CrudeScreenError::UnresolvedOriginMass { residual_fg }) if residual_fg == hidden
-        ));
+        assert!(matches!(result, Err(CrudeScreenError::Screen("no"))));
+        let expected = GradeMasses {
+            known: vec![
+                (origin(1).card, 2 * known),
+                (origin(2).card, 18_000_000_000),
+            ],
+            rest_fg: 2 * hidden,
+            may_be: BTreeSet::from([origin(2).card]),
+        };
+        assert_eq!(seen, Some(expected));
     }
     assert_eq!(farm.digest(), before);
 }

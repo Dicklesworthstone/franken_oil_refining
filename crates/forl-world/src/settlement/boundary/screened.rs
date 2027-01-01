@@ -3,7 +3,7 @@
 use super::{BoundaryContext, BoundaryError, BoundaryOperation, BoundaryResult};
 use crate::OperationalState;
 use forl_flowsheet::network::Digest32;
-use forl_tankage::{CrudeScreenError, TankError, TankId};
+use forl_tankage::{CrudeScreenError, GradeMasses, TankError, TankId};
 use std::collections::BTreeMap;
 
 #[derive(Debug)]
@@ -30,16 +30,16 @@ impl OperationalState<'_> {
     /// stock after every opening draw and all apportioned transfer children
     /// and external arrivals in a single constant-proportion fill.
     ///
-    /// The callback receives canonical (grade card, mass in fg) lists for the
-    /// heel and incoming mixture. It returns its assessment and evidence digest
-    /// on admission. Unknown or truncated origin mass refuses before evaluation.
+    /// The callback receives the grades of the heel and of the incoming mixture
+    /// with their masses, and the oil whose grade is no longer kept. It returns
+    /// its assessment and evidence digest on admission. A stock without an
+    /// origin ledger refuses before evaluation.
     /// Keep the callback pure: a later destination or final audit may refuse.
     pub fn settle_boundary_screened_crude<T, E>(
         &mut self,
         context: BoundaryContext<'_>,
         operation: BoundaryOperation,
-        mut admit: impl FnMut(&TankId, &[(Digest32, i128)], &[(Digest32, i128)])
-            -> Result<(T, Digest32), E>,
+        mut admit: impl FnMut(&TankId, &GradeMasses, &GradeMasses) -> Result<(T, Digest32), E>,
     ) -> Result<ScreenedBoundaryResult<T>, ScreenedBoundaryError<E>> {
         let mut assessments = BTreeMap::new();
         let boundary = self.settle_boundary_with::<ScreenedBoundaryError<E>>(

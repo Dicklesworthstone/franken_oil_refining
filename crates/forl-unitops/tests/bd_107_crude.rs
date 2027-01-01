@@ -1,6 +1,8 @@
 //! BD-107: a crude with all its contaminants goes from its assay through the desalter and the crude unit. Every salt and trace stays accounted for to the
-//! nmol, and every product has its acid number. All numbers are made up.
+//! nmol, and every product has its acid number. And a tank that no longer knows all its grades takes a crude if that is safe whatever they are. All
+//! numbers are made up.
 
+use forl_assay::compat::{CompatError, Stock, WieheCard, WieheMethod, WieheScreen};
 use forl_assay::contaminants::{
     BoundCurve, Contaminant, ContaminantError, ContaminantProfile, Reading,
 };
@@ -13,12 +15,18 @@ use forl_balance::{ApportionmentReceipt, IntegerApportioner};
 use forl_basis::cut::CutAccount::{self, Acid, BasicNitrogen, RefractorySulfur};
 use forl_basis::{ComponentIx, ComponentKind, ComponentLayout, TbpBasisPair};
 use forl_stream::{AtomicWeights, MaterialAmount, StreamInventory, TraceAccount, acid_umol};
+use forl_tankage::{
+    CrudeScreenError, GradeMasses, MassEnvelope, OriginId, OriginPolicy, OriginVec, ReceiptInput,
+    SegClassId, SegregationRegistry, TankContents, TankFarm, TankId, TankSeed, TankService,
+    TankSpec,
+};
 use forl_types::{SpeciesToken, WorldId};
 use forl_unitops::cdu::assay::{AssayChargeError, AssaySlate, AssayedCharge, AtmosphericCutpoints};
 use forl_unitops::cdu::{Draw, FeedAccount};
 use forl_unitops::desalter::{
     DesalterCard, DesalterComponent, DesalterConditions, DesalterDomain, DesalterTraceRoute,
 };
+use std::collections::BTreeSet;
 
 const WATER: ComponentIx = ComponentIx(180);
 const SEDIMENT: ComponentIx = ComponentIx(181);
@@ -569,4 +577,111 @@ fn desalter_split_salts_close_nmol() {
         assert_eq!(held(&split.desalted_crude, chlorine.0), chlorine.1);
         assert_eq!(held(&split.brine, chlorine.0), 0);
     }
+}
+
+fn screened(oil: &GradeMasses) -> Stock<'_> {
+    Stock {
+        known: &oil.known,
+        rest_fg: oil.rest_fg,
+        may_be: &oil.may_be,
+    }
+}
+
+/// 996 parts of one crude and 2 parts each of two others that the tank's ledger no longer tells apart. Of a thin crude the tank takes a little. More
+/// would be safe with one of the two and not with the other, and much is never safe.
+#[test]
+fn a_tank_of_forgotten_grades_takes_what_is_safe_whatever_they_are() {
+    let revision = pin("oils");
+    let oil = ComponentKind::Pseudocomponent {
+        cut: name("oil"),
+        characterization: revision.clone(),
+    };
+    let layout = ComponentLayout::new(revision, vec![(ComponentIx(0), oil)]).unwrap();
+    let weights = weights();
+    let class = SegClassId::parse("crude").unwrap();
+    let tank = TankId::parse("toy/TK-1").unwrap();
+    let stock = |grade: &str, parts: i64| {
+        let bulk_umol = [50_000 * parts, 100_000 * parts, 0, 0, 0, 0, 0];
+        let oil = MaterialAmount::Attributed {
+            bulk_umol,
+            ash_ug: 0,
+        };
+        let oil = StreamInventory::new(&layout, [(ComponentIx(0), oil)], []).unwrap();
+        let mass_fg = weights.mass_fg(&oil.elements(&layout).unwrap()).unwrap();
+        let origin = OriginId {
+            source: digest("cargo"),
+            card: digest(grade),
+        };
+        TankContents::tracked(oil, OriginVec::single(origin, mass_fg).unwrap())
+    };
+    let card = |grade: &str, sbn_milli, in_milli| WieheCard {
+        revision: digest(grade),
+        evidence: pin(grade).digest,
+        method: WieheMethod::SyntheticFixture,
+        density_fg_per_ul: 700_000_000_000,
+        sbn_milli,
+        in_milli,
+    };
+    let screen = WieheScreen::new(
+        [
+            card("main", 45_000, 20_000),
+            card("mild", 45_000, 10_000),
+            card("heavy", 45_000, 25_000),
+            card("thin", 20_000, 0),
+        ],
+        1400,
+    )
+    .unwrap();
+    let registry =
+        SegregationRegistry::new(vec![class.clone()], vec![(class.clone(), class.clone())]);
+    let policy = OriginPolicy {
+        retention_numerator: 1,
+        retention_denominator: 100,
+        max_entries: 8,
+    };
+    let spec = TankSpec {
+        id: tank.clone(),
+        service: TankService::Crude,
+        segregation: class.clone(),
+        envelope: MassEnvelope {
+            heel_fg: 0,
+            minimum_stock_fg: 0,
+            maximum_fg: u128::MAX,
+        },
+    };
+    let contents = stock("main", 996);
+    let seeds = vec![TankSeed { spec, contents }];
+    let farm = TankFarm::new(&layout, &weights, registry.unwrap(), policy, seeds);
+    let mut farm = farm.unwrap();
+    let mut receive = |ns, cargo: &[(&str, i64)]| {
+        let inputs = cargo.iter().map(|&(grade, parts)| ReceiptInput {
+            id: name(grade),
+            segregation: class.clone(),
+            contents: stock(grade, parts),
+        });
+        let mut hidden = BTreeSet::new();
+        let filled =
+            farm.receive_screened_crude(&tank, SimTimeNs(ns), inputs.collect(), |heel, cargo| {
+                hidden.clone_from(&heel.may_be);
+                screen.admit_with_rest(screened(heel), screened(cargo))
+            });
+        let filled = match filled {
+            Ok(_) => Ok(()),
+            Err(CrudeScreenError::Screen(error)) => Err(error),
+            Err(error) => panic!("{error:?}"),
+        };
+        (filled, hidden.len(), farm.digest())
+    };
+    let (filled, hidden, opening) = receive(1, &[("mild", 2), ("heavy", 2)]);
+    assert_eq!((filled, hidden), (Ok(()), 0));
+    // With 1,000 parts of the thin crude the main one is still safe and the heavy one is not. With 3,000 not even the main one is.
+    let (open, hidden, after) = receive(2, &[("thin", 1_000)]);
+    assert!(matches!(open, Err(CompatError::Unresolved(_))), "{open:?}");
+    assert_eq!((hidden, after), (2, opening));
+    let (shut, _, after) = receive(2, &[("thin", 3_000)]);
+    assert!(matches!(shut, Err(CompatError::PathRefused(_))), "{shut:?}");
+    assert_eq!(after, opening);
+    let (filled, hidden, after) = receive(2, &[("thin", 500)]);
+    assert_eq!((filled, hidden), (Ok(()), 2));
+    assert_ne!(after, opening);
 }

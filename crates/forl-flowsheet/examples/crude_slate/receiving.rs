@@ -3,14 +3,14 @@
 //! original assays to be dispatched intact to the treating and residue routes.
 
 use super::{assays, train};
-use forl_assay::compat::{CompatError, FillAssessment, WieheCard, WieheMethod, WieheScreen};
+use forl_assay::compat::{CompatError, FillAssessment, Stock, WieheCard, WieheMethod, WieheScreen};
 use forl_balance::{ApportionmentError, IntegerApportioner};
 use forl_basis::{ComponentIx, ComponentKind, ComponentLayout};
 use forl_stream::{AtomicWeights, InventoryError, MaterialAmount, StreamInventory, TraceAccount};
 use forl_tankage::{
-    CrudeScreenError, DrawFraction, MassEnvelope, MovementError, OriginId, OriginPolicy, OriginVec,
-    ReceiptInput, SegClassId, SegregationRegistry, TankContents, TankError, TankFarm, TankId,
-    TankSeed, TankService, TankSpec,
+    CrudeScreenError, DrawFraction, GradeMasses, MassEnvelope, MovementError, OriginId,
+    OriginPolicy, OriginVec, ReceiptInput, SegClassId, SegregationRegistry, TankContents,
+    TankError, TankFarm, TankId, TankSeed, TankService, TankSpec,
 };
 use forl_types::{DependencyRef, Digest32, Encoder, ReferenceKind, SimTimeNs};
 use forl_unitops::slate::CrudeParcel;
@@ -45,9 +45,17 @@ impl From<CrudeScreenError<TankError, CompatError>> for ReceivingError {
             CrudeScreenError::Native(error) => Self::Tank(error),
             CrudeScreenError::Screen(error) => Self::Compatibility(error),
             CrudeScreenError::MassOverflow => Self::Tank(TankError::Overflow),
-            CrudeScreenError::MissingOriginAttribution
-            | CrudeScreenError::UnresolvedOriginMass { .. } => Self::IncompleteOrigins,
+            CrudeScreenError::MissingOriginAttribution => Self::IncompleteOrigins,
         }
+    }
+}
+
+/// What a tank says of an oil, as the screen asks for it.
+fn screened(oil: &GradeMasses) -> Stock<'_> {
+    Stock {
+        known: &oil.known,
+        rest_fg: oil.rest_fg,
+        may_be: &oil.may_be,
     }
 }
 
@@ -241,7 +249,7 @@ fn admit(
         let destination = &tanks[if separate { i } else { 0 }];
         let admitted =
             farm.receive_screened_crude(destination, at, vec![input], |heel, incoming| {
-                SCREEN.admit_fill(heel, incoming)
+                SCREEN.admit_with_rest(screened(heel), screened(incoming))
             })?;
         mass_fg[i] =
             i128::try_from(admitted.movement().moved_mass_fg()).map_err(|_| TankError::Overflow)?;

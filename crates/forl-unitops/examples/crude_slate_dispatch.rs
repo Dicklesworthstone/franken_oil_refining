@@ -6,7 +6,7 @@
 #[path = "assay_distillation.rs"]
 mod sample;
 
-use forl_assay::compat::{CompatError, FillAssessment, WieheCard, WieheMethod, WieheScreen};
+use forl_assay::compat::{CompatError, FillAssessment, Stock, WieheCard, WieheMethod, WieheScreen};
 use forl_assay::{
     AsOf, AssayAmounts, AssayEvidence, AssayKnot, AssayRevision, Digest32, GradeToken,
     ReferenceKind, SimTimeNs,
@@ -14,9 +14,9 @@ use forl_assay::{
 use forl_balance::IntegerApportioner;
 use forl_stream::{AtomicWeights, StreamInventory};
 use forl_tankage::{
-    CrudeScreenError, DrawFraction, MassEnvelope, OriginId, OriginPolicy, OriginVec, ReceiptInput,
-    SegClassId, SegregationRegistry, TankContents, TankFarm, TankId, TankSeed, TankService,
-    TankSpec,
+    CrudeScreenError, DrawFraction, GradeMasses, MassEnvelope, OriginId, OriginPolicy, OriginVec,
+    ReceiptInput, SegClassId, SegregationRegistry, TankContents, TankFarm, TankId, TankSeed,
+    TankService, TankSpec,
 };
 use forl_unitops::cdu::{
     Draw,
@@ -187,7 +187,7 @@ pub fn run(order: Order) -> Result<Dispatch, String> {
         let before = farm.digest();
         let (assessment, receipt) =
             match farm.receive_screened_crude(&tank, at, vec![input], |heel, incoming| {
-                screen.admit_fill(heel, incoming)
+                screen.admit_with_rest(screened(heel), screened(incoming))
             }) {
                 Ok(admitted) => {
                     let (_, result, receipt) = admitted.into_parts();
@@ -235,6 +235,15 @@ pub fn run(order: Order) -> Result<Dispatch, String> {
         withdrawn_fg,
         draw_fg,
     })
+}
+
+/// What a tank says of an oil, as the screen asks for it.
+fn screened(oil: &GradeMasses) -> Stock<'_> {
+    Stock {
+        known: &oil.known,
+        rest_fg: oil.rest_fg,
+        may_be: &oil.may_be,
+    }
 }
 
 fn main() -> Result<(), String> {

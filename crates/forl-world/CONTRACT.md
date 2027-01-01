@@ -817,9 +817,10 @@ An outgoing draw can free capacity for a subsequent same-boundary receipt.
 `settle_boundary_screened_crude` adds a caller-supplied whole-oil admission
 rule to the same transaction. For every positive crude or slop fill, it checks
 the destination stock remaining after all draws and the combined actual transfer
-children and arrivals before publishing. The callback receives exact identified
-grade-card masses in femtograms and returns the assessment and its digest.
-Unidentified or truncated mass refuses. A later refusal rolls back earlier
+children and arrivals before publishing. The callback receives the exact mass of
+each grade card in femtograms and the oil whose grade is no longer kept, with the
+grades that it can be of. It returns the assessment and its digest, or refuses.
+A stock without an origin ledger refuses. A later refusal rolls back earlier
 draws, fills and accounting. Screened history binds each tank and its native
 movement-bound evidence in destination order. Sequential cargo parcels require
 separate boundary operations when their order changes the physical fill path.
