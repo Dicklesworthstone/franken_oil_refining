@@ -10,12 +10,13 @@ Typed physical quantities (`Quantity<D, B>`, `MeasureUnitId`, `Additivity`), leg
 
 - `det`: deterministic elementary math re-exported from `fs-math`.
 - `units`: the one table of dimensions (`Dim`, `DIMENSIONS`) and units (`UNITS`, `UnitRow`), with `registry_toml` and `contract_table`, which render it.
-- `unit`: `QtyLaw` (`INV-QTY-01..08`, `refusals`), `QtyError`, `MeasureUnitId`, `BasisTag`, `Quantity<D, B>`, `Additivity`, `BlendRuleCardId`, `ShrinkageCardId`, `BiasGroupId`, `ClaimRef`, `UncertaintyRef`, `PermitRef`, `FormId`, `BlendRule`, `combine`, `combine_by_additivity`, `sg_from_api`, `api_from_sg`, `blend_api_by_ideal_volume` (W-QTY-1).
+- `unit`: `QtyLaw` (`INV-QTY-01..08`, `refusals`), `QtyError`, `MeasureUnitId`, `BasisTag`, `Quantity<D, B>`, `Additivity`, `BlendRuleCardId`, `ShrinkageCardId`, `VcfRuleId`, `UserTableHookId`, `StreamClass`, `BiasGroupId`, `ClaimRef`, `UncertaintyRef`, `PermitRef`, `FormId`, `BlendRule`, `combine`, `combine_by_additivity`, `sg_from_api`, `api_from_sg`, `blend_api_by_ideal_volume` (W-QTY-1).
 - `fs_boundary`: `Si` (FrankenSim's `Qty`), `to_fs` and `from_fs` for temperature, pressure, density and molar mass.
-- `volume`: `ObservedTemp`, `StdTemp`, `WaterBasis`, `TempBasis`, `VolumeStage`, `Ideality`, `VolumeBasis`, `ReportingConvention`, `MassMedium`, `mass_in_air_to_vacuum` and `Quantity::in_vacuum` (W-QTY-3), `HeatingValueBasis`, `VcfCardGrade`, `VcfRuleCard` and `CustodyTicket` (W-QTY-2), `ShrinkageCard`.
+- `volume`: `ObservedTemp`, `StdTemp`, `WaterBasis`, `TempBasis`, `VolumeStage`, `Ideality`, `VolumeBasis`, `ReportingConvention`, `MassMedium`, `mass_in_air_to_vacuum` and `Quantity::in_vacuum` (W-QTY-3), `HeatingValueBasis`.
+- `cards`: from an observed volume to a net standard one: `to_gov`, `VcfRuleCard` with its `VcfMethod` and `VcfForm`, `to_gsv`, `to_nsv`, `StandardVolume`, `CustodyTicket` (W-QTY-2). The operator's table: `Licensed`, `TableReceipt`, `TableScope`, `CustodyStatus`, `NonCustodyReason`. What every card says and reads: `READ_TO`, `ValidRange`, `ValidityBox`, `StandardRef`. What a blend loses: `ShrinkageCard`, `ShrinkMethod`, `BlendPart`, `Blended`. `IdealVol60Account` (FE-01).
 - `reading`: `MeterClass`, `MeasurementMethod`, `MeterError`, `VolumeReading`, `reconcile`, `metered_total`.
 - `capacity`: `CapacityDenominator`, `CapacityStatus`, `CapacityBasis`, `Capacity`, `DatedCapacityTuple`.
-- `exact`: `ExactUnit`, `WholeUnit`, `MicroMol`, `NanoMol`, `MilliKgVac`, `RinGal`, `MicroBblUnit`, `MicroBblPerDay`, `Amount<U>`, `BasisVolumeAmount`, `ELEMENT_COLUMNS`, `ElementVec`, `StepDelta` (W-QTY-4), `Rational`.
+- `exact`: `ExactUnit`, `WholeUnit`, `ConservedUnit`, `imbalance`, `MicroMol`, `NanoMol`, `MilliKgVac`, `RinGal`, `MicroBblUnit`, `MicroBblPerDay`, `Amount<U>`, `BasisVolumeAmount`, `ELEMENT_COLUMNS`, `ElementVec`, `StepDelta` (W-QTY-4), `Rational`.
 - `money`: `CurrencyId`, `Currency` (`Usd`, `Cad`) and `MinorUnit<C>`, `Money`, `ExactMoney`, `UnitPrice`, `FxRate`, `RoundingMode`, `RoundingPoint`, `RoundingRule`, `RoundingEvent`, `round_money` (W-QTY-5), `round_volume`.
 - `hazard`: `FailureFrequency` (`HazardRate`), `IntegratedHazard`, `Probability` (FX-EDR-10).
 
@@ -32,7 +33,15 @@ Typed physical quantities (`Quantity<D, B>`, `MeasureUnitId`, `Additivity`), leg
 - A capacity has one encoding. Its unit is always `ubbl/d`, and `CapacityDenominator` alone says which day is meant. `DatedCapacityTuple` has a column for each day, and an empty one is refused (105) and never filled from the other.
 - Two masses add up only if they were weighed in the same medium (`INV-QTY-08`).
 - `UnitPrice::cost` and `FxRate::convert` give an `ExactMoney`, a fraction of minor units with its currency, and `round_money` is the only function that makes `Money` of it. It needs a rule with a `RoundingPoint`, and its `RoundingEvent` keeps exactly what the rounding left out (`INV-QTY-07`). Every mode rounds a debt as it rounds a claim, so `Down` goes towards zero and `Up` away from it.
-- `VcfRuleCard::custody_ticket` works out the gross and the net standard volume of a ticket in whole micro-barrels, and `round_volume` rounds each by the ticket's rule, with a `RoundingEvent` that keeps what was left out. The net volume follows from the gross one that the ticket shows. A card without a licensed table writes no ticket (209), and the functions that give an `f64` round nothing.
+- A standard volume comes only by a card. `to_gsv` alone makes a `StandardVolume`, which names its card, both factors, its rights and its `CustodyStatus`. A `CustodyTicket` holds the gross one whole, so none of that is lost on the way to the ticket. Volumes are whole micro-barrels, the card's factor is taken exactly as the `f64` holds it, and each step rounds by the card's rule and leaves a `RoundingEvent`. The net volume follows from the gross one that the ticket shows.
+- A public equation never gives custody grade (`INV-QTY-04`). If a ticket is asked for and no licensed table counts, the volume by the equation is given all the same, labelled `NonCustody` with the reason, and the 209 comes with it. `StandardVolume::ticket` refuses to write that ticket.
+- The operator's table is a file `forl.vcf_table.v1`: a line for each temperature in °F, density at 60 °F in kg/m³ and gauge pressure in psi, with the factor for both corrections as a decimal number. It counts only if its BLAKE3 is the one of its receipt, and the receipt is for this card, this hook and this scope, so that a made-up table never counts for a real ticket. A line is found by its exact inputs, and nothing is worked out between two lines. This crate opens no file, holds no table and keeps none.
+- That the table is the licensed one is the word of whoever issued the receipt. This crate cannot tell.
+- A card reads whole hundredths of a °F and whole thousandths of a kg/m³ and of a psi (`READ_TO`). Its box, its equation and its table all go by that one reading. A table that writes an input finer than that is no `forl.vcf_table.v1`.
+- The factor for the tank's shell comes from the caller. One that is more than a hundredth away from 1 is refused, because no steel tank moves so far.
+- The public equation has a term for the step between the temperature scales at 60 °F (`shift_f`). `VcfForm::crude` leaves it out, as the plan's worked example does, because the plan gives no number for it.
+- A card says for which inputs it holds. An input outside is refused (106), and nothing is extrapolated. A card whose equation fails somewhere in its own box is refused when it is made: one by which a liquid would shrink when it is warmed, and one that leaves pressure out while its box has some.
+- `IdealVol60` adds up and is not conserved (`INV-QTY-02`). A balance (`imbalance`) takes only a `ConservedUnit`, which no volume is, so that one does not compile. Settling an ideal volume, or asking a ticket of it, is refused (101). Two ideal volumes become a real one only by a `ShrinkageCard`, rounded by the caller's rule with a `RoundingEvent`, and the ideal volume is exactly what is left and what was lost.
 - A price by volume says on which `VolumeBasis`, and a volume on another one has no cost (105). A price by the barrel a day is refused (105), because it could not say which day it means. The amount may be counted in another unit of the price's dimension, and the ratio is exact.
 - An exchange rate applies only to money of its own time axis and world (109, by `TimeAxis::check_as_of` of forl-types).
 - `ElementVec` refuses an overflow (102) and names the column. It has no encoding yet: the basis of the element ledgers waits for the owner (`OPEN-OWN-18`).
@@ -98,13 +107,13 @@ Typed physical quantities (`Quantity<D, B>`, `MeasureUnitId`, `Additivity`), leg
 | `INV-QTY-01` | 104, 105 | 105 |
 | `INV-QTY-02` | 101 | 101 |
 | `INV-QTY-03` | 113, 112 | 113 |
-| `INV-QTY-04` | 209, 508 | 209 |
+| `INV-QTY-04` | 209, 508 | 209, and 106 outside a card's box |
 | `INV-QTY-05` | none: lint L-6 fails the build | no |
 | `INV-QTY-06` | 102 | 102 |
 | `INV-QTY-07` | 832 | no |
 | `INV-QTY-08` | 105 | 105 |
 
-`registries/refusals.toml` names `forl-qty` for these five codes (101, 102 and 105 by erratum E-M0-01 of §60.9, whose ratification by the owner is open). 104 belongs to the crates that have a basis map, 112 to forl-assay, 508 and 832 to those that hold licensed bytes and books. An error behind which no law stands, such as an undeclared unit, has no code. A malformed key (511), mixed time axes (109) and undecodable bytes (902) are relayed from `forl-types`.
+`registries/refusals.toml` names `forl-qty` for these six codes (101, 102, 105 and 106 by erratum E-M0-01 of §60.9, whose ratification by the owner is open). 104 belongs to the crates that have a basis map, 112 to forl-assay, 508 and 832 to those that hold licensed bytes and books. An error behind which no law stands, such as an undeclared unit, has no code. A malformed key (511), mixed time axes (109) and undecodable bytes (902) are relayed from `forl-types`.
 
 ## Budget
 
@@ -115,10 +124,11 @@ M6 target: 6–10 kLOC (§60.3).
 ```charter
 families = [
   { name = "root", paths = ["src/lib.rs"] },
-  { name = "unit_core", paths = ["src/unit.rs", "src/units.rs"], forbid_imports = ["volume", "exact", "money", "hazard", "reading", "capacity"] },
+  { name = "unit_core", paths = ["src/unit.rs", "src/units.rs"], forbid_imports = ["volume", "cards", "exact", "money", "hazard", "reading", "capacity"] },
   { name = "reading", paths = ["src/reading.rs"] },
   { name = "capacity", paths = ["src/capacity.rs"] },
-  { name = "volume", paths = ["src/volume.rs"] },
+  { name = "volume", paths = ["src/volume.rs"], forbid_imports = ["cards"] },
+  { name = "cards", paths = ["src/cards.rs"] },
   { name = "exact", paths = ["src/exact.rs"] },
   { name = "money", paths = ["src/money.rs"] },
   { name = "hazard", paths = ["src/hazard.rs"] },

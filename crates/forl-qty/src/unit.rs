@@ -60,8 +60,8 @@ impl QtyLaw {
         }
     }
 
-    /// The codes by which §57.5 says that a breach is refused. This crate raises 101, 102, 105, 113 and 209 itself
-    /// (erratum E-M0-01). It has no basis map, no books and no licensed bytes, so 104, 112, 508 and 832 belong to others.
+    /// The codes by which §57.5 says that a breach is refused. This crate raises 101, 102, 105, 113 and 209 itself,
+    /// and 106 for a card outside its box (erratum E-M0-01). It has no basis map, no books and no licensed bytes, so 104, 112, 508 and 832 belong to others.
     pub const fn refusals(self) -> &'static [u16] {
         match self {
             Self::InvQty01 => &[104, 105],
@@ -121,6 +121,11 @@ pub enum QtyError {
     CustodyCardRequired {
         detail: String,
     },
+    /// An input for which a card was not made (106).
+    OutsideValidityBox {
+        card: String,
+        detail: String,
+    },
     Overflow {
         law: QtyLaw,
         detail: &'static str,
@@ -176,6 +181,7 @@ impl TryFrom<&QtyError> for Refusal {
             }
             QtyError::AdditivityRefused { .. } => Refusal::new(113, None, "forl-qty", what)?,
             QtyError::CustodyCardRequired { .. } => Refusal::new(209, None, "forl-qty", what)?,
+            QtyError::OutsideValidityBox { .. } => Refusal::new(106, None, "forl-qty", what)?,
             _ => {
                 return Err(RefusalAdapterError::Unregistered {
                     kind: "QtyError",
@@ -226,6 +232,9 @@ impl fmt::Display for QtyError {
             }
             Self::CustodyCardRequired { detail } => {
                 write!(f, "INV-QTY-04: custody-grade VCF card required: {detail}")
+            }
+            Self::OutsideValidityBox { card, detail } => {
+                write!(f, "card {card} does not hold here: {detail}")
             }
             Self::Overflow { law, detail } => {
                 write!(f, "{}: arithmetic overflow ({detail})", law.id())
@@ -330,6 +339,18 @@ card_id! {
     ShrinkageCardId
 }
 
+card_id! {
+    /// A rule by which an observed volume becomes a standard one ([`VcfRuleCard`](crate::VcfRuleCard)).
+    VcfRuleId
+}
+card_id! {
+    /// The place where an operator installs a licensed table of their own (OPEN-OWN-04).
+    UserTableHookId
+}
+card_id! {
+    /// A kind of stream for which a [`ShrinkageCard`](crate::ShrinkageCard) was made, as `crude` or `natural_gasoline`.
+    StreamClass
+}
 card_id! {
     /// The group of readings that share one meter's bias ([`VolumeReading`](crate::VolumeReading)).
     BiasGroupId

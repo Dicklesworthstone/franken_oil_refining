@@ -1577,8 +1577,8 @@ Petroleum Refining* (2010).
 | Wiehe's compatibility rule | `forl-assay` `compat` | US 5,871,634, columns 5 to 7; US 5,997,723 for the factor 1.4 | None | Matches, and gives the refinery's result for both loading orders of example 1 |
 | Lee-Kesler vapour pressure | `forl-thermo-bridge` `vapor_pressure` | Wikipedia, with a worked value for benzene | None there. The card takes its range from the caller | Matches that print. The 1975 paper was not read |
 | Refutas viscosity blending | `forl-stream` `blend` | Mines p. 138 | None. The card takes its range from the caller | Matches |
-| Shrinkage, API MPMS 12.3 | `forl-qty` `volume` | Mines p. 90, with an example that `bd_044` repeats | None | Matches |
-| Volume correction, API form | `forl-qty` `volume` | Mines p. 89 | The coefficient comes from the caller | Matches |
+| Shrinkage, API MPMS 12.3 | `forl-qty` `cards` | Mines p. 90, with an example that `bd_044` repeats | None there. The card takes its range from the caller | Matches |
+| Volume correction, API form | `forl-qty` `cards` | Mines p. 89 | None there. The card takes its constants and its range from the caller | Matches |
 | Fenske, Underwood, Gilliland in Molokanov's fit | `fug` | NPTEL, Mass Transfer Operation 1, module 5, lecture 8 | None | Matches, with its worked column |
 | Kremser | `kremser` | An identity of equal stages | None | Agrees with a column solved tray by tray |
 | Ebert-Panchal 1995 | `fouling` | Chambon et al. 2015, p. 75; Wilson, Ishiyama and Polley 2017, Fig. 2 and Table A1 | Film at 360 to 420 °C. `ebert_panchal_1995` refuses outside | Matches, with the film at 0.55 of the way to the wall |

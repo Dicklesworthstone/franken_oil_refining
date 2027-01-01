@@ -73,10 +73,10 @@ key = "outside_validity_box"
 class = "Law"
 exit = 3
 owner = "forl-thermo-bridge"
-raised_by = [{ crate = "forl-thermo-bridge", phase = "M1" }, { crate = "forl-unitops", phase = "M1" }, { crate = "forl-flowsheet", phase = "M1" }, { crate = "forl-stream", phase = "M0" }]
+raised_by = [{ crate = "forl-thermo-bridge", phase = "M1" }, { crate = "forl-unitops", phase = "M1" }, { crate = "forl-flowsheet", phase = "M1" }, { crate = "forl-stream", phase = "M0" }, { crate = "forl-qty", phase = "M0" }]
 status = "Active"
 fix = { kind = "None", why = "tier up, or use an admitted rung" }
-plan_text = "§60.9: | 106 | outside_validity_box. Subcase `credit_price_outside_domain` (§30.4) rejects a nonfinite or negative price before the retirement LP. Fix `SupplyInput` with a finite nonnegative price from an admissible card | Law | 3 | thermo-bridge, unitops; `forl-rulebook` for the retirement-LP subcase; also forl-flowsheet and forl-stream (E-WK0-03) | B1; B3 `PROPERTY_OUTSIDE_VALIDITY`; §30.4 |\n§13.11: | 106 | outside_validity_box | 3 | rung used outside its box, or a silent rung change | tier-up, or use an admitted rung |\nImplementation mapping (provisional): §13.11's fix names two host remedies, so `Fix::None` carries its text."
+plan_text = "§60.9: | 106 | outside_validity_box. Subcase `credit_price_outside_domain` (§30.4) rejects a nonfinite or negative price before the retirement LP. Fix `SupplyInput` with a finite nonnegative price from an admissible card | Law | 3 | thermo-bridge, unitops; `forl-rulebook` for the retirement-LP subcase; also forl-flowsheet and forl-stream (E-WK0-03), forl-qty (E-M0-01) | B1; B3 `PROPERTY_OUTSIDE_VALIDITY`; §30.4 |\n§13.11: | 106 | outside_validity_box | 3 | rung used outside its box, or a silent rung change | tier-up, or use an admitted rung |\nImplementation mapping (provisional): §13.11's fix names two host remedies, so `Fix::None` carries its text."
 
 [[refusal]]
 code = 107
@@ -1617,7 +1617,7 @@ code = 106
 key = "credit_price_outside_domain"
 raised_by = [{ crate = "forl-rulebook", phase = "M1" }]
 fix = { kind = "SupplyInput", field = "price" }
-plan_text = "§60.9: | 106 | outside_validity_box. Subcase `credit_price_outside_domain` (§30.4) rejects a nonfinite or negative price before the retirement LP. Fix `SupplyInput` with a finite nonnegative price from an admissible card | Law | 3 | thermo-bridge, unitops; `forl-rulebook` for the retirement-LP subcase; also forl-flowsheet and forl-stream (E-WK0-03) | B1; B3 `PROPERTY_OUTSIDE_VALIDITY`; §30.4 |\nImplementation mapping (provisional): the field path `price` is this registry's name for the plan's \"finite nonnegative price from an admissible card\"."
+plan_text = "§60.9: | 106 | outside_validity_box. Subcase `credit_price_outside_domain` (§30.4) rejects a nonfinite or negative price before the retirement LP. Fix `SupplyInput` with a finite nonnegative price from an admissible card | Law | 3 | thermo-bridge, unitops; `forl-rulebook` for the retirement-LP subcase; also forl-flowsheet and forl-stream (E-WK0-03), forl-qty (E-M0-01) | B1; B3 `PROPERTY_OUTSIDE_VALIDITY`; §30.4 |\nImplementation mapping (provisional): the field path `price` is this registry's name for the plan's \"finite nonnegative price from an admissible card\"."
 
 [[subcase]]
 code = 109

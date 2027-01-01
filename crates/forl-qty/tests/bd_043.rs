@@ -2,16 +2,13 @@
 //! from the tank to its invoice, and whatever takes two amounts against every pair of bases. What belongs to one part is
 //! in `bd_043_1.rs` to `bd_043_3.rs`, and `scripts/e2e/bd_043_qty.py` says which test shows what the bead asks for.
 
+mod support;
+
 use forl_qty::*;
 use forl_types::{CanonicalRecord, Refusal, SimTimeNs};
 use std::collections::BTreeMap;
-use std::num::{NonZeroU64, NonZeroU128};
-
-const TICKET: RoundingRule = RoundingRule {
-    mode: RoundingMode::HalfEven,
-    granularity_minor: 1,
-    at: RoundingPoint::CustodyTicket,
-};
+use std::num::NonZeroU64;
+use support::{Site, TICKET, by_table, metered, open, over};
 
 #[test]
 fn w_qty_1_api_gravity_non_additive_blends_via_sg() {
@@ -45,96 +42,36 @@ fn w_qty_1_api_gravity_non_additive_blends_via_sg() {
     assert!((api - 30.0).abs() > 0.5);
 }
 
+/// W-QTY-2 step by step. What the cards do besides is in `bd_044.rs`.
 #[test]
 fn w_qty_2_and_bd_044_volume_stages_vcf_and_custody_gate() {
-    let t90 = ObservedTemp::from_fahrenheit(90.0).unwrap();
-    let tov_basis = VolumeBasis::new(VolumeStage::Tov { t_obs: t90 }, Ideality::Measured);
+    let t_obs = ObservedTemp::from_fahrenheit(90.0).unwrap();
+    let measured = |stage| VolumeBasis::new(stage, Ideality::Measured);
+    let tov = BasisVolumeAmount::new(100_000_000_000, measured(VolumeStage::Tov { t_obs }));
+    let gov = to_gov(&tov, Amount::new(200_000_000)).unwrap();
+    assert_eq!(gov.amount.value(), 99_800_000_000);
+    assert_eq!(gov.basis, measured(VolumeStage::Gov { t_obs }));
 
-    // W-QTY-2: TOV 100,000.00 bbl @ 90°F - 200.00 FW -> GOV 99,800.00
-    let (gov, gov_basis) = VcfRuleCard::tov_to_gov(100_000.0, &tov_basis, 200.0).unwrap();
-    assert!((gov - 99_800.0).abs() < 1e-9);
-    assert_eq!(gov_basis.stage.name(), "GOV");
+    // Planted: a ticket by the public equation is refused, and by the site's own table it is written.
+    let ticket = ReportingConvention::CustodyTicket { rounding: TICKET };
+    let scope = TableScope::Production;
+    let equation = open(StdTemp::Std60F);
+    let public = to_gsv(&metered(&gov), &ticket, scope, &equation, None).unwrap();
+    assert_eq!(public.refusal().map(|r| r.code().value()), Some(209));
+    let site = Site::new("90\t850\t0\t0.9850\n");
+    let delivered = by_table(&site, &gov).unwrap();
+    assert_eq!(delivered.refusal(), None);
+    let ticket = delivered.ticket(over(3, 1_000)).unwrap();
+    let shown = [ticket.gsv(), ticket.nsv()].map(|e| e.rounded().amount.value());
+    assert_eq!(shown, [98_303_000_000, 98_008_090_000]);
 
-    // Open equation card MUST refuse CustodyTicket settlement (INV-QTY-04 / BD-044).
-    let open_card = VcfRuleCard::new(
-        "vcf:open:crude",
-        VcfCardGrade::OpenEquation,
-        StdTemp::Std60F,
-        0.00048,
-        0.0,
-    )
-    .unwrap();
-    let custody = ReportingConvention::CustodyTicket { rounding: TICKET };
-    let err = open_card
-        .gov_to_gsv_with_factors(gov, &gov_basis, 0.9850, 1.0000, &custody)
-        .unwrap_err();
-    assert!(matches!(err, QtyError::CustodyCardRequired { .. }));
-
-    // Honest control: licensed custody table succeeds on CustodyTicket:
-    // GOV 99,800.00 * CTL 0.9850 * CPL 1.0000 -> GSV 98,303.00; S&W 0.30% -> NSV 98,008.09.
-    let custody_card = VcfRuleCard::new(
-        "vcf:site-licensed:mpms-11-1",
-        VcfCardGrade::LicensedCustodyTable,
-        StdTemp::Std60F,
-        0.00048,
-        0.0,
-    )
-    .unwrap();
-    let (gsv, gsv_basis) = custody_card
-        .gov_to_gsv_with_factors(gov, &gov_basis, 0.9850, 1.0000, &custody)
-        .unwrap();
-    assert!(
-        (gsv - 98_303.0).abs() < 1e-6,
-        "expected GSV 98303.0, got {gsv}"
-    );
-
-    // Planted defect: double VCF (GSV -> GSV) refuses StageTransitionIllegal.
-    let dup_err = custody_card
-        .gov_to_gsv_with_factors(
-            gsv,
-            &gsv_basis,
-            0.9850,
-            1.0000,
-            &ReportingConvention::Internal,
-        )
-        .unwrap_err();
-    assert!(matches!(
-        dup_err,
-        QtyError::StageTransitionIllegal {
-            from: "GSV",
-            to: "GSV"
-        }
-    ));
-
-    let (nsv, nsv_basis) = VcfRuleCard::gsv_to_nsv(gsv, &gsv_basis, 0.0030).unwrap();
-    assert!(
-        (nsv - 98_008.091).abs() < 1e-3,
-        "expected NSV ~98008.09, got {nsv}"
-    );
-    assert_eq!(nsv_basis.stage.name(), "NSV");
-
-    // Planted defect: IdealVol60 refuses admission to a conserved volume account (INV-QTY-02).
-    let ideal_basis = VolumeBasis::new(
-        VolumeStage::Gsv {
-            std: StdTemp::Std60F,
-        },
-        Ideality::IdealVol60,
-    );
-    assert_eq!(
-        ideal_basis.require_conserved_account().unwrap_err(),
-        QtyError::IdealVolumeNotConserved
-    );
-
-    // ShrinkageCard blends light/heavy streams and produces positive shrinkage loss.
-    let shrink = ShrinkageCard::open_default(ShrinkageCardId::parse("shrink:mpms-12-3").unwrap());
-    let (actual, loss, shrink_basis) = shrink
-        .blend(StdTemp::Std60F, 20_000.0, 70.0, 80_000.0, 22.0)
-        .unwrap();
-    assert!(loss > 0.0 && actual < 100_000.0);
-    assert!(matches!(
-        shrink_basis.ideal,
-        Ideality::ShrinkageCorrected { .. }
-    ));
+    // Planted: the factor twice.
+    let twice = by_table(&site, ticket.gsv().rounded());
+    let from_gsv = QtyError::StageTransitionIllegal {
+        from: "GSV",
+        to: "GSV",
+    };
+    assert_eq!(twice, Err(from_gsv));
 }
 
 #[test]
@@ -252,43 +189,10 @@ fn audit_regressions_of_temperatures_and_cards() {
     // Huge finite Fahrenheit refuses instead of saturating to i64::MAX.
     assert!(ObservedTemp::from_fahrenheit(1e30).is_err());
 
-    // VcfRuleCard::gov_to_gsv computes CTL/CPL directly and refuses empty card_id.
-    assert!(
-        VcfRuleCard::new(
-            "   ",
-            VcfCardGrade::OpenEquation,
-            StdTemp::Std60F,
-            0.0005,
-            0.0
-        )
-        .is_err()
-    );
-    let card = VcfRuleCard::new(
-        "vcf:open:direct",
-        VcfCardGrade::OpenEquation,
-        StdTemp::Std60F,
-        0.00048,
-        5e-6,
-    )
-    .unwrap();
-    let gov_basis = VolumeBasis::new(
-        VolumeStage::Gov {
-            t_obs: ObservedTemp::from_fahrenheit(90.0).unwrap(),
-        },
-        Ideality::Measured,
-    );
-    let (gsv, gsv_basis) = card
-        .gov_to_gsv(100_000.0, &gov_basis, 100.0, &ReportingConvention::Internal)
-        .unwrap();
-    assert!(gsv < 100_000.0 && gsv > 97_000.0);
-    assert_eq!(gsv_basis.stage.name(), "GSV");
-
-    // ShrinkageCard refuses negative coeff or unphysical shrinkage >= 1.0.
-    let absurd = ShrinkageCard {
-        card_id: ShrinkageCardId::parse("bad").unwrap(),
-        coeff: 1.0,
-    };
-    assert!(absurd.shrinkage_fraction(50.0, 70.0, 50.0, 20.0).is_err());
+    // A card has a name.
+    let form = VcfForm::crude(0.0);
+    let method = VcfMethod::PublicEquation { form };
+    assert!(support::card("   ", method, StdTemp::Std60F).is_err());
 }
 
 fn code(error: &QtyError) -> u16 {
@@ -297,10 +201,6 @@ fn code(error: &QtyError) -> u16 {
 
 fn unit(id: &str) -> MeasureUnitId {
     MeasureUnitId::parse(id).unwrap()
-}
-
-fn over(num: i128, den: u128) -> Rational {
-    Rational::new(num, NonZeroU128::new(den).unwrap())
 }
 
 fn dollars_a_barrel(tenths_of_a_cent: i128, basis: &VolumeBasis) -> UnitPrice {
@@ -315,21 +215,15 @@ fn a_ticket_rounds_each_volume_once_and_its_invoice_is_exact_until_the_cent() {
     let t_obs = ObservedTemp::from_fahrenheit(90.0).unwrap();
     let measured = |stage| VolumeBasis::new(stage, Ideality::Measured);
     let gov = BasisVolumeAmount::new(99_800_000_000, measured(VolumeStage::Gov { t_obs }));
-    let card = |grade| VcfRuleCard::new("vcf:site:11-1", grade, StdTemp::Std60F, 0.000_48, 0.0);
-    let table = card(VcfCardGrade::LicensedCustodyTable).unwrap();
-    // To a hundredth of a barrel.
-    let rule = RoundingRule {
-        granularity_minor: 10_000,
-        ..TICKET
-    };
     let water = over(3, 1_000);
     let std = StdTemp::Std60F;
-    let volumes = |ctpl| {
-        let ticket = table.custody_ticket(&gov, ctpl, water, rule).unwrap();
+    let volumes = |ctpl: &str| {
+        let site = Site::new(&format!("90\t850\t0\t{ctpl}\n"));
+        let ticket = by_table(&site, &gov).unwrap().ticket(water).unwrap();
         let stages = [VolumeStage::Gsv { std }, VolumeStage::Nsv { std }];
-        for (event, stage) in [&ticket.gsv, &ticket.nsv].into_iter().zip(stages) {
+        for (event, stage) in [ticket.gsv(), ticket.nsv()].into_iter().zip(stages) {
             assert_eq!(event.rounded().basis, measured(stage));
-            assert_eq!(event.rule(), rule);
+            assert_eq!(event.rule(), TICKET);
             let read = RoundingEvent::<BasisVolumeAmount>::decode(&event.encode());
             assert_eq!(read.as_ref(), Ok(event));
         }
@@ -337,18 +231,19 @@ fn a_ticket_rounds_each_volume_once_and_its_invoice_is_exact_until_the_cent() {
     };
     let shown = |e: &RoundingEvent<BasisVolumeAmount>| (e.rounded().amount.value(), e.residual());
 
-    let ticket = volumes(over(9_850, 10_000));
-    assert_eq!(shown(&ticket.gsv), (98_303_000_000, over(0, 1)));
-    assert_eq!(shown(&ticket.nsv), (98_008_090_000, over(1_000, 1)));
-    let longer = volumes(over(98_487, 100_000));
-    assert_eq!(shown(&longer.gsv), (98_290_030_000, over(-4_000, 1)));
-    assert_eq!(shown(&longer.nsv), (97_995_160_000, over(-90, 1)));
+    let ticket = volumes("0.9850");
+    assert_eq!(shown(ticket.gsv()), (98_303_000_000, over(0, 1)));
+    assert_eq!(shown(ticket.nsv()), (98_008_090_000, over(1_000, 1)));
+    let longer = volumes("0.98487");
+    assert_eq!(shown(longer.gsv()), (98_290_030_000, over(-4_000, 1)));
+    assert_eq!(shown(longer.nsv()), (97_995_160_000, over(-90, 1)));
 
     // At $71.235 a net barrel. The gross barrels of the same ticket have no cost.
-    let (gross, net) = (ticket.gsv.rounded(), ticket.nsv.rounded());
+    let (gross, net) = (ticket.gsv().rounded(), ticket.nsv().rounded());
     let price = dollars_a_barrel(71_235, &net.basis);
     let cost = price.cost(net.amount, Some(&net.basis)).unwrap();
     let cent = RoundingRule {
+        granularity_minor: 1,
         at: RoundingPoint::Invoice,
         ..TICKET
     };
@@ -359,40 +254,12 @@ fn a_ticket_rounds_each_volume_once_and_its_invoice_is_exact_until_the_cent() {
     assert_eq!(code(&wrong), 105);
 
     // A record that leaves out something else than the rounding did.
-    let bytes = ticket.nsv.encode();
+    let bytes = ticket.nsv().encode();
     let mut less = bytes.clone();
     let at = less.windows(16).rposition(|w| w == 1_000i128.to_le_bytes());
     less[at.unwrap()] ^= 1;
     let read = RoundingEvent::<BasisVolumeAmount>::decode(&less);
     assert_eq!(code(&read.unwrap_err()), 902);
-
-    let factor = over(9_850, 10_000);
-    let open = card(VcfCardGrade::OpenEquation).unwrap();
-    let refused = open.custody_ticket(&gov, factor, water, rule).unwrap_err();
-    assert_eq!(code(&refused), 209);
-    // The factors apply once: the ticket's own gross volume is no observed one.
-    let again = table.custody_ticket(gross, factor, water, rule);
-    let from_gsv = QtyError::StageTransitionIllegal {
-        from: "GSV",
-        to: "GSV",
-    };
-    assert_eq!(again, Err(from_gsv));
-    let ideal = VolumeBasis::new(VolumeStage::Gov { t_obs }, Ideality::IdealVol60);
-    let ideal = BasisVolumeAmount::new(1, ideal);
-    let refused = table.custody_ticket(&ideal, factor, water, rule);
-    assert_eq!(refused, Err(QtyError::IdealVolumeNotConserved));
-    let debt = BasisVolumeAmount::new(-1, gov.basis.clone());
-    let (none, all) = (over(0, 1), over(1, 1));
-    for (gov, ctpl, sw, rule) in [
-        (&gov, factor, water, cent),
-        (&gov, none, water, rule),
-        (&gov, factor, all, rule),
-        (&gov, factor, over(-1, 9), rule),
-        (&debt, factor, water, rule),
-    ] {
-        let refused = table.custody_ticket(gov, ctpl, sw, rule).unwrap_err();
-        assert!(matches!(refused, QtyError::InvalidDomain { .. }));
-    }
 }
 
 /// Every stage at two temperatures of its kind, and each with every ideality.

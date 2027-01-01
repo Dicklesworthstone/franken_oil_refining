@@ -3885,6 +3885,18 @@ No verdict is recorded yet. The lock is committed, and the gate judged, once BD-
 
 No comparison is run here: that is BD-325 at M0 and BD-206 at M1.
 
+## 116) Standard volumes come only by a card that says where it holds and what it is good for (BD-044, FE-01)
+
+- **The old cards took a factor from the caller.** Whoever called a card "licensed" and handed over two numbers got a volume of custody grade. A
+  card now carries its own equation, or names the operator's table. The table's bytes count only if they are the ones that its receipt was issued
+  for, and its line has to match the inputs exactly. Everything else gives the volume by the public equation, labelled as good for no ticket, with
+  209 if a ticket was asked for.
+- **Every card says for which inputs it holds.** Outside, it refuses (106) and does not extrapolate. It also names its source and its rounding rule,
+  and hands its rights on to the volume and to the ticket. A card that leaves pressure out holds for none.
+- **From the tank to the net volume in whole micro-barrels.** The worked example of plan §20.5 comes to 98,855.06 and 98,360.78 bbl by the public
+  equation. `cargo run -p xtask --example standard_volume` does the same for any tank of crude, with the operator's own table if one is named.
+- **A balance takes masses and moles, and no volume.** Adding up ideal volumes is allowed. Balancing them does not compile.
+
 ## Representative commits
 
 - [`d9b2636`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/d9b2636f20dd5d55b7abd3f12fab70e5593848a0):

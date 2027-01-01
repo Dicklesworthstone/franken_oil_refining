@@ -436,7 +436,7 @@ fn every_law_names_registered_refusals() {
         .filter(|row| row.raised_by.contains(&"forl-qty"))
         .map(|row| row.code)
         .collect();
-    assert_eq!(mine, [101, 102, 105, 113, 209]);
+    assert_eq!(mine, [101, 102, 105, 106, 113, 209]);
     // An error behind which no law stands has no code of its own.
     let foreign = QtyError::UndeclaredUnit {
         input: "furlong".into(),

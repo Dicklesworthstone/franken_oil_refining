@@ -17,6 +17,10 @@ pub trait ExactUnit {
 /// encoded with its basis, as a [`BasisVolumeAmount`] or a [`Capacity`](crate::Capacity).
 pub trait WholeUnit: ExactUnit {}
 
+/// An [`ExactUnit`] of which nothing appears and nothing is lost. No volume is one: barrels change with heat and with what
+/// they are mixed with (INV-QTY-02).
+pub trait ConservedUnit: ExactUnit {}
+
 macro_rules! exact_unit {
     ($name:ident, $label:literal) => {
         #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
@@ -38,6 +42,10 @@ impl WholeUnit for MicroMol {}
 impl WholeUnit for NanoMol {}
 impl WholeUnit for MilliKgVac {}
 impl WholeUnit for RinGal {}
+
+impl ConservedUnit for MicroMol {}
+impl ConservedUnit for NanoMol {}
+impl ConservedUnit for MilliKgVac {}
 
 pub(crate) const fn overflow(detail: &'static str) -> QtyError {
     QtyError::Overflow {
@@ -111,6 +119,20 @@ impl<U: ExactUnit> Amount<U> {
             .map(Self::new)
             .ok_or(overflow("Amount::checked_mul"))
     }
+}
+
+/// What went in less what came out or stayed. It is zero if a balance closes.
+pub fn imbalance<U: ConservedUnit>(
+    into: &[Amount<U>],
+    out: &[Amount<U>],
+) -> Result<Amount<U>, QtyError> {
+    let sum = |all: &[Amount<U>]| {
+        let mut all = all.iter();
+        all.try_fold(Amount::<U>::new(0), |sum, one| {
+            Amount::checked_add(sum, Amount::new(one.value))
+        })
+    };
+    sum(into)?.checked_sub(sum(out)?)
 }
 
 impl<U: WholeUnit> CanonicalRecord for Amount<U> {

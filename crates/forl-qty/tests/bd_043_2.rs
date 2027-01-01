@@ -1,9 +1,12 @@
 //! BD-043.2: the four legal volume stages and what must never mix (INV-QTY-01, -02 and -08), readings of two meters, and
 //! the one encoding of a capacity (EDR C07).
 
+mod support;
+
 use forl_qty::*;
-use forl_types::{Digest32, KeyToken, Refusal, SimTimeNs, UtcInstant};
+use forl_types::{CanonicalRecord, Digest32, KeyToken, Refusal, SimTimeNs, UtcInstant};
 use std::marker::PhantomData;
+use support::{Site, TICKET, by_table, over};
 
 /// Worked out field by field and in exact fractions by `make_records.py` beside it, not by forl-qty.
 const RECORDS: &str = include_str!("../../../tests/fixtures/bd_043_2/records.tsv");
@@ -237,27 +240,28 @@ fn no_two_different_bases_enter_one_sum() {
 
 #[test]
 fn a_stage_moves_forward_and_only_by_its_own_step() {
-    let grade = VcfCardGrade::OpenEquation;
-    let open = VcfRuleCard::new("vcf:open:crude", grade, STD, 0.000_48, 0.0).unwrap();
-    let inside = ReportingConvention::Internal;
-    let to_gsv =
-        |bbl, basis: &VolumeBasis| open.gov_to_gsv_with_factors(bbl, basis, 0.985, 1.0, &inside);
-    // W-QTY-2: 100,000 bbl at 90 °F, 200 of water, the factors 0.9850 and 1.0000, 0.30 % of sediment and water.
-    let tov = measured(VolumeStage::Tov { t_obs: warm() });
-    let (gov, gov_basis) = VcfRuleCard::tov_to_gov(100_000.0, &tov, 200.0).unwrap();
-    let (gsv, gsv_basis) = to_gsv(gov, &gov_basis).unwrap();
-    let (nsv, nsv_basis) = VcfRuleCard::gsv_to_nsv(gsv, &gsv_basis, 0.003).unwrap();
-    assert_eq!((gov, gsv), (99_800.0, 98_303.0));
-    assert!((nsv - 98_008.091).abs() < 1e-6, "{nsv}");
-    println!("BD0432-DIGEST w-qty-2 {:016x}", nsv.to_bits());
-    let line = [&tov, &gov_basis, &gsv_basis, &nsv_basis];
+    // W-QTY-2: 100,000 bbl at 90 °F, 200 of water, the factor 0.9850, 0.30 % of sediment and water, to 0.01 bbl.
+    let site = Site::new("90\t850\t0\t0.9850\n");
+    let tov = BasisVolumeAmount::new(100_000 * BBL, measured(VolumeStage::Tov { t_obs: warm() }));
+    let gov = to_gov(&tov, Amount::new(200 * BBL)).unwrap();
+    let gsv = by_table(&site, &gov).unwrap().volume().clone();
+    let (nsv, _) = to_nsv(&gsv, over(3, 1_000), TICKET).unwrap();
+    let line = [&tov, &gov, &gsv, &nsv];
+    let amounts = line.map(|v| v.amount.value());
+    assert_eq!(
+        amounts,
+        [100_000 * BBL, 99_800 * BBL, 98_303 * BBL, 98_008_090_000]
+    );
+    println!("BD0432-DIGEST w-qty-2 {}", hex(&nsv.encode()));
+    let line = line.map(|v| &v.basis);
     let names = line.map(|b| b.stage.name());
     assert_eq!(names, ["TOV", "GOV", "GSV", "NSV"]);
     for (at, basis) in line.into_iter().enumerate() {
+        let one = BasisVolumeAmount::new(BBL, basis.clone());
         let steps = [
-            VcfRuleCard::tov_to_gov(1.0, basis, 0.0).map(|_| ()),
-            to_gsv(1.0, basis).map(|_| ()),
-            VcfRuleCard::gsv_to_nsv(1.0, basis, 0.0).map(|_| ()),
+            to_gov(&one, Amount::new(0)).map(|_| ()),
+            by_table(&site, &one).map(|_| ()),
+            to_nsv(&one, over(0, 1), TICKET).map(|_| ()),
         ];
         for (from, step) in steps.into_iter().enumerate() {
             if from == at {
