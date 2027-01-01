@@ -5,6 +5,7 @@
                                  excerpt drum_forecast.tsv
     drum_reference.py --write    writes drum_reference.tsv
     drum_reference.py --trip FILE          calculates the output of examples/boiler_trip.rs again
+    drum_reference.py --shed FILE          calculates the runs of `forl refinery trip --json` again
     drum_reference.py --settings INPUTS    prints what examples/boiler_runs.rs reads, from the whole records (they are not in the repository)
     drum_reference.py --runs FORECAST TOLD compares the output of examples/boiler_runs.rs with the whole stamped forecast
 
@@ -21,6 +22,7 @@ stood still at the mean flows of each run. Saturated water: IAPWS SR1-86(1992), 
 import argparse
 import csv
 import hashlib
+import json
 import math
 import re
 import sys
@@ -365,12 +367,66 @@ def trip(path):
     return int(not greatest(gaps) <= SAME)
 
 
+def shed(path):
+    """The runs of `forl refinery trip --json` a second time, from the steam of each user and the pressure at which it stops."""
+    main_pa, feed_k, seconds, sizes = 3_951_325.0, 398.45, 1_800, printed()
+    told = json.loads(Path(path).read_text(encoding="utf-8"))
+    users, others = told["users"], told["others_kg_s"]
+    made = told["boilers_kg_s"] + others
+    gaps = [abs(sum(user["kg_s"] for user in users) / made - 1)]
+    share = told["size"] / 1000 * made / sizes["", "steam_at_full_load"]
+    volume = sum(sizes["", f"volume_{part}"] for part in ("drum", "risers", "downcomers"))
+    vessel = Boiler(share * volume, share * sizes["", "steel"] * sizes["", "steel_heat_capacity"])
+    full, h_feed = vessel.filled(main_pa, share * sizes["", "water"]), saturated(feed_k)[3]
+    watt = others * (saturated(full[2])[4] - h_feed)
+
+    def falls(stay, after):
+        (kg, joules, t), pascal = full, [main_pa]
+        for second in range(seconds):
+            asked = made if second < after else stay
+
+            def flows(p):
+                steam = asked * p / main_pa
+                return watt, steam, h_feed, steam
+            kg, joules, t, _ = vessel.after(kg, joules, t, 1.0, flows)
+            pascal.append(vessel.holds(t, kg)[1])
+            if pascal[-1] > main_pa:
+                (kg, joules, t), pascal[-1] = full, main_pa
+        return pascal
+
+    def until(pascal, limit):
+        i = next((i for i, p in enumerate(pascal[1:]) if p <= limit), None)
+        return None if i is None else i + (pascal[i] - limit) / (pascal[i] - pascal[i + 1])
+
+    same, nobody = len(told["runs"]) == 5, falls(made, 0)
+    for groups, run in enumerate(told["runs"]):
+        stays = [user for user in users if user["gives_up"] is None or user["gives_up"] > groups]
+        stay = sum(user["kg_s"] for user in stays)
+        pascal = falls(stay, told["after_s"])
+        stops = [(second, user["name"]) for user in stays if (second := until(pascal, user["stops_bar"] * 1e5)) is not None]
+        first = min(stops, default=None)
+        needs = max(user["stops_bar"] for user in stays) * 1e5
+        late = until(nobody, needs)
+        enough = late is None or until(falls(stay, 0), needs) is None
+        same &= run["groups"] == groups and (run["stops_first"] or {}).get("name") == (first or (None, None))[1] and run["enough"] == enough
+        pairs = [(run["stay_kg_s"], stay), (run["lowest_bar"], min(pascal) / 1e5), (run["last_bar"], pascal[-1] / 1e5)]
+        if first and run["stops_first"]:
+            pairs.append((run["stops_first"]["second"], first[0]))
+        if enough and late is not None:
+            same &= run["until_second"] is not None
+            pairs.append((run["until_second"] or 0.0, late))
+        gaps += [abs(there / here - 1) for there, here in pairs]
+    print(f"{len(gaps)} numbers of the refinery without its boilers' fire; largest difference {greatest(gaps):.1e}; who stops and what is enough: {'the same' if same else 'NOT the same'}")
+    return int(not (same and greatest(gaps) <= SAME))
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     what = parser.add_mutually_exclusive_group(required=True)
     what.add_argument("--check", action="store_true")
     what.add_argument("--write", action="store_true")
     what.add_argument("--trip", metavar="FILE")
+    what.add_argument("--shed", metavar="FILE")
     what.add_argument("--settings", metavar="INPUTS")
     what.add_argument("--runs", nargs=2, metavar=("FORECAST", "TOLD"))
     parser.add_argument("--table", default=PLANT / "drum_reference.tsv")
@@ -382,6 +438,8 @@ def main():
     if options.settings:
         whole_settings(options.settings)
         return 0
+    if options.shed:
+        return shed(options.shed)
     return check(options) if options.check else trip(options.trip) if options.trip else whole_runs(*options.runs)
 
 

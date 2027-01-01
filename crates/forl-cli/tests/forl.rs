@@ -60,6 +60,9 @@ fn wrong_words_exit_2_and_name_a_call_that_works() {
             "refinery best --diesel 920",
             "refinery best --merey 1001",
             "refinery best --to 2023",
+            "refinery trip --after 1801",
+            "refinery trip --size 99",
+            "refinery trip --cells 3",
             "refinery units --run 36",
             "refinery day --cells 3",
             "refinery year --cells 0",
@@ -203,6 +206,39 @@ mod refinery {
             shown.count(),
             rooms.iter().filter(|room| **room < 0.5).count()
         );
+    }
+
+    /// Five runs, from nobody to all four groups, and the page tells the same pressures and names every user of steam.
+    #[test]
+    fn a_trip_tells_who_has_to_give_up_steam() {
+        let told = ask("refinery trip --json");
+        assert_eq!((told.exit, told.err.as_str()), (0, ""));
+        let told = json(&told.out);
+        let page = ask("refinery trip");
+        println!("told\n{}", page.out);
+        assert_eq!(page.exit, 0);
+        let list = |name: &str| match member(&told, name) {
+            JsonValue::Array(all) => all.clone(),
+            other => panic!("{other:?}"),
+        };
+        for user in list("users") {
+            let JsonValue::String(name) = member(&user, "name") else {
+                panic!("no name");
+            };
+            assert!(page.out.contains(name.as_str()), "{name}");
+        }
+        let runs = list("runs");
+        assert_eq!(runs.len(), 5);
+        for run in &runs {
+            let JsonValue::Number(lowest) = member(run, "lowest_bar") else {
+                panic!("no pressure");
+            };
+            let lowest = format!("{:>9.1}", lowest.parse::<f64>().expect("a number"));
+            assert!(page.out.contains(&lowest), "{lowest}");
+        }
+        let enough = |run: &JsonValue| member(run, "enough") == &JsonValue::Bool(true);
+        assert!(!enough(&runs[0]), "the boilers were not needed");
+        assert!(enough(&runs[4]), "nothing saves the rest");
     }
 
     /// The discount is what is left of the price of Leona's class, and the page tells the same years.

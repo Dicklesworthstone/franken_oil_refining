@@ -16,7 +16,8 @@
 #   9  it must refuse its table with one level 0.1 mm off
 #  10  the example drum_runs on the same settings: every sample as the second calculation has it, and refused with one level 0.1 mm off
 #  11  the drum of the refinery's boiler in the output of boiler_trip a second time, and refused with one level 5 mm off
-#  12  writes OUT/<host triple>/{tests,judged,trip,runs,level}.txt and log.jsonl: a line for each check (ts, step, check, ok, seconds, counted) and one for
+#  12  `forl refinery trip`: who has to give up steam without that fire, a second time without FORL, and refused with one pressure 1 in 100,000 off
+#  13  writes OUT/<host triple>/{tests,judged,trip,runs,level}.txt, shed.json and log.jsonl: a line for each check (ts, step, check, ok, seconds, counted) and one for
 #      each verdict (ts, verdict, words); those of the level are called L1, L2, L3 and L5
 #
 # Exit 0 only if every step passes, otherwise the number of the first step that failed. It passes if the calculations agree and everything is as it was judged.
@@ -143,6 +144,18 @@ with tempfile.TemporaryDirectory() as folder:
     tell(11, "level-trip", done.returncode == 0, seconds, last(done.stdout), done.stdout + done.stderr)
     bad, seconds = run(level("--trip", wrong(trip, lambda cells: cells[:2] == ["drum", "60"], 2, off(5.0), folder, "bad_trip.txt")))
     tell(11, "level-trip-fault", bad.returncode == 1, seconds, last(bad.stdout), bad.stdout + bad.stderr)
+
+    done, seconds = run(["cargo", "run", "--quiet", "--locked", "--release", "-p", "forl-cli", "--features", "refinery", "--", "refinery", "trip", "--json"])
+    (out / "shed.json").write_text(done.stdout, encoding="utf-8")
+    again, _ = run(script("--shed", out / "shed.json"))
+    tell(12, "shed", done.returncode == again.returncode == 0, seconds, last(again.stdout), done.stderr + again.stdout + again.stderr)
+    shed = json.loads(done.stdout or '{"runs": []}')
+    for one in shed["runs"][2:3]:
+        one["last_bar"] *= 1.00001
+    bad = pathlib.Path(folder) / "shed.json"
+    bad.write_text(json.dumps(shed), encoding="utf-8")
+    bad, seconds = run(script("--shed", bad))
+    tell(12, "shed-fault", bad.returncode == 1 and "largest difference 1.0e-05" in bad.stdout, seconds, last(bad.stdout), bad.stdout + bad.stderr)
 
 lines = log + [{"ts": now(), "verdict": number, "words": words} for number, words in judged.items()]
 (out / "log.jsonl").write_text("".join(json.dumps(line, ensure_ascii=False) + "\n" for line in lines), encoding="utf-8")

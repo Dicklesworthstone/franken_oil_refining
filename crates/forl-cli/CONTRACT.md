@@ -9,6 +9,7 @@ The `forl` command (RC-58), a first slice of the plan's section 41.6. The whole 
     forl refinery limits
     forl refinery crude --from 2012 --to 2021
     forl refinery best --merey 200
+    forl refinery trip --after 20
     forl refusal 903
     forl month play
 

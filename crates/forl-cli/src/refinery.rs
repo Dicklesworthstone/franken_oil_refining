@@ -11,6 +11,7 @@ use forl_archetype::{Crew, state, year};
 use threads::Threads;
 
 mod threads;
+mod trip;
 
 /// What an hour takes, for `hour`, `air` and `limits`.
 const SETTING: [&str; 5] = ["--kerosene", "--diesel", "--gas-oil", "--merey", "--json"];
@@ -85,6 +86,7 @@ pub(crate) fn answer(words: &[&str]) -> Answer {
         ["limits", rest @ ..] => Asked::read(rest, &SETTING).and_then(|asked| limits(&asked)),
         ["crude", rest @ ..] => Asked::read(rest, &CRUDE).and_then(|asked| crude(&asked)),
         ["best", rest @ ..] => Asked::read(rest, &BEST).and_then(|asked| best(&asked)),
+        ["trip", rest @ ..] => Asked::read(rest, &trip::WORDS).and_then(|asked| trip::trip(&asked)),
         ["units", rest @ ..] => {
             Asked::read(rest, &["--kerosene", "--diesel", "--gas-oil", "--run"])
                 .map(|asked| units(&asked))
@@ -92,7 +94,7 @@ pub(crate) fn answer(words: &[&str]) -> Answer {
         ["day", rest @ ..] => Asked::read(rest, &[]).map(|_| day()),
         ["year", rest @ ..] => Asked::read(rest, &["--cells"]).map(|asked| weather(&asked)),
         _ => Err(Answer::misused(
-            "ask the refinery for hour, air, limits, crude, best, units, day or year",
+            "ask the refinery for hour, air, limits, crude, best, trip, units, day or year",
             "forl refinery hour",
         )),
     };

@@ -16,6 +16,7 @@ stood in example programs, which no command and no other crate could call.
   in which a model was set or tested.
 - `worth`: what a barrel of Merey may cost beside one of Leona, from the products of two hours and forty years of real prices (RC-61). It foretells no price: that was tried and failed.
   `Settings` says which setting of the crude tower earns the most at the same prices (RC-66).
+- `trip::sheds`: the high steam main after the boilers lose their fire, and which users have to give up their steam, and how soon, so that the rest go on.
 - `site::sulfur`: the plant that makes liquid sulfur of both acid gases (RC-60). `balanced` runs one with the caller's gases, beds and pressures, and finds the air.
   A bed that sulfur would wet and an acid gas without hydrogen sulfide are refused. `closed` runs it with the unit behind it.
 - `site::tail_gas`: that unit (RC-68). It turns what the beds leave into hydrogen sulfide, washes it out with a small amine circuit and sends it back to the
@@ -58,6 +59,7 @@ families = [
   { name = "air", paths = ["src/air.rs"], forbid_imports = ["state", "year"] },
   { name = "choice", paths = ["src/choice.rs"], forbid_imports = ["state", "year", "air"] },
   { name = "limits", paths = ["src/limits.rs"], forbid_imports = ["state", "year", "air"] },
+  { name = "trip", paths = ["src/trip.rs"], forbid_imports = ["state", "year", "choice", "air"] },
   { name = "worth", paths = ["src/worth.rs"], forbid_imports = ["state", "year", "air"] },
 ]
 ```

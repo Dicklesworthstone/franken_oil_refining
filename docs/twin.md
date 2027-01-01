@@ -3238,16 +3238,34 @@ The misses are in 100 of the movement, over all samples that could be read, afte
 **In the refinery.** `examples/boiler_trip.rs` takes the fire from one of its boilers, whose sizes are borrowed from the power station. The water sinks by 207 mm within five seconds, and not a kilogram has left: the steam in the tubes has gone. With half of the fire it sinks by 90 mm. After five minutes it is 355 mm and 64 mm. Nobody measured
 such a boiler. The law was made for 108 to 132 bar, and this one stands at 39.5.
 
-**The refinery's steam main** can now be asked what happens when the boilers lose their fire (`crates/forl-flowsheet/examples/boiler_trip.rs`). In the usual hour the boilers make 43.1 of 56.0 kg/s, and the cracker and the hydrogen plant's furnace make the rest. Every valve stays as it is. A real refinery would shed users first.
+**The refinery's steam main** can now be asked what happens when the boilers lose their fire (`crates/forl-flowsheet/examples/boiler_trip.rs`). In the usual hour the boilers make 42.9 of 57.1 kg/s, and the cracker, the hydrogen plant's furnace and the sulfur plant make the rest. Every valve stays as it is. A real refinery would shed users first.
 Nobody printed how much water and steel this refinery's boilers hold. They get the power station's for each kilogram of steam, and also half and double of it.
 
 | Size of the boilers | A tenth of the pressure lost after | Too cold for the hottest reboiler after | Half of it lost after |
 |---|---|---|---|
-| Half | 5.4 s | 20 s | 52 s |
-| As the power station's, borrowed | 10.8 s | 40 s | 103 s |
-| Double | 21.6 s | 79 s | 206 s |
+| Half | 5.6 s | 20 s | 54 s |
+| As the power station's, borrowed | 11.1 s | 41 s | 108 s |
+| Double | 22.2 s | 82 s | 216 s |
 
 The refinery's own boilers stay at level 1 for this, because their sizes are borrowed.
+
+**Who has to give up steam?** `forl refinery trip` shuts off users until the others can go on (RC-70). A reboiler stops when the steam of its main condenses no warmer than it boils. The hydrogen plant stops when its steam no longer comes in
+against the pressure of its tubes, at 30.5 bar, and is the first to go. Steam that is blown into an oil only gets less. Here somebody acts 20 seconds after the fire went out:
+
+| Who gives up its steam, each with all above it | Steam still taken, kg/s | Lowest pressure in half an hour, bar | First of the others to stop | Is it enough? |
+|---|---|---|---|---|
+| Nobody | 57.1 | 10.0 | Hydrogen plant, after 30 s | No |
+| The turbine's condenser | 40.0 | 14.2 | Hydrogen plant, after 37 s | No |
+| The columns of the reformate | 35.1 | 16.1 | Hydrogen plant, after 42 s | No |
+| The gas plant | 18.7 | 30.1 | Hydrogen plant, after 535 s | No |
+| The crude towers | 16.3 | 32.9 | None | Yes |
+
+- **Only the last step is enough.** Without the boilers 14.3 kg/s of steam remain. They carry the hydrogen plant, the cracker, the sulfur plant, the columns of the amine and the deaerator of the feed water. So the crude towers have to stop too.
+- **There is half a minute for it.** With boilers of half the size it is 15 seconds, with double 59, and with 20 in 100 of Merey in the crude 29.
+- **The order is FORL's own.** A refinery has one in writing, but none was found in print. First goes what only makes power, then what only parts products.
+- **What is missing.** What a unit does once its steam is gone, the power that the turbine then lacks, and a flare for the gas that nobody takes any more.
+
+`python3 scripts/plant/drum_reference.py --shed ANSWER.json` calculates such an answer again without FORL's code, from `forl refinery trip --json`. In four settings all numbers agreed within 5 parts in 100 billion, and the same users stopped.
 
 `python3 scripts/plant/drum_reference.py --check` calculates the six runs from their levels without FORL's code and judges the excerpt. `scripts/e2e/rc_33_drum.sh OUT [RECORDS]` runs everything and plants three faults that it must find, and a fourth if the whole records are at hand.
 
