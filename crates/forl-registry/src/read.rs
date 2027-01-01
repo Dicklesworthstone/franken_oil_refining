@@ -73,6 +73,11 @@ impl<'a> Obj<'a> {
         Err(self.error(kind, self.sub(k), detail))
     }
 
+    /// A value that the schema does not allow.
+    pub(crate) fn bad<T>(&self, k: &str, detail: impl Into<String>) -> R<T> {
+        self.fail(ErrorKind::BadValue, k, detail)
+    }
+
     /// A failed load-time invariant on this table's row.
     pub(crate) fn invariant(
         &self,
@@ -114,6 +119,15 @@ impl<'a> Obj<'a> {
         }
     }
 
+    /// `None` where the table has no `k`, and otherwise what `read` makes of it.
+    pub(crate) fn opt<T>(
+        &mut self,
+        k: &str,
+        read: impl FnOnce(&mut Self, &str) -> R<T>,
+    ) -> R<Option<T>> {
+        self.has(k).then(|| read(self, k)).transpose()
+    }
+
     pub(crate) fn opt_value(&mut self, k: &str) -> Option<&'a Value> {
         self.take(k)
     }
@@ -142,10 +156,7 @@ impl<'a> Obj<'a> {
     }
 
     pub(crate) fn opt_str(&mut self, k: &str) -> R<Option<String>> {
-        match self.take(k) {
-            Some(v) => self.as_str(self.sub(k), v).map(Some),
-            None => Ok(None),
-        }
+        self.opt(k, Self::str)
     }
 
     /// A string that must not be empty or only whitespace.
@@ -172,11 +183,7 @@ impl<'a> Obj<'a> {
     }
 
     pub(crate) fn opt_uint<T: TryFrom<i64>>(&mut self, k: &str) -> R<Option<T>> {
-        if self.has(k) {
-            self.uint(k).map(Some)
-        } else {
-            Ok(None)
-        }
+        self.opt(k, Self::uint)
     }
 
     pub(crate) fn bool(&mut self, k: &str) -> R<bool> {
@@ -187,11 +194,7 @@ impl<'a> Obj<'a> {
     }
 
     pub(crate) fn opt_bool(&mut self, k: &str) -> R<Option<bool>> {
-        if self.has(k) {
-            self.bool(k).map(Some)
-        } else {
-            Ok(None)
-        }
+        self.opt(k, Self::bool)
     }
 
     /// A float. An integer is refused: a registry that means a float writes one (`16.0`).
@@ -204,11 +207,7 @@ impl<'a> Obj<'a> {
     }
 
     pub(crate) fn opt_float(&mut self, k: &str) -> R<Option<f64>> {
-        if self.has(k) {
-            self.float(k).map(Some)
-        } else {
-            Ok(None)
-        }
+        self.opt(k, Self::float)
     }
 
     fn array(&mut self, k: &str) -> R<&'a Vec<Value>> {
@@ -227,11 +226,7 @@ impl<'a> Obj<'a> {
     }
 
     pub(crate) fn opt_strs(&mut self, k: &str) -> R<Option<Vec<String>>> {
-        if self.has(k) {
-            self.strs(k).map(Some)
-        } else {
-            Ok(None)
-        }
+        self.opt(k, Self::strs)
     }
 
     pub(crate) fn ints(&mut self, k: &str) -> R<Vec<i64>> {
@@ -302,11 +297,7 @@ impl<'a> Obj<'a> {
     }
 
     pub(crate) fn opt_tables(&mut self, k: &str) -> R<Vec<Obj<'a>>> {
-        if self.has(k) {
-            self.tables(k)
-        } else {
-            Ok(Vec::new())
-        }
+        Ok(self.opt(k, Self::tables)?.unwrap_or_default())
     }
 
     /// A table whose keys are free (names) and whose values are strings.
@@ -356,11 +347,7 @@ impl<'a> Obj<'a> {
     }
 
     pub(crate) fn opt_id(&mut self, k: &str, kind: IdKind) -> R<Option<String>> {
-        if self.has(k) {
-            self.id(k, kind).map(Some)
-        } else {
-            Ok(None)
-        }
+        self.opt(k, |o, k| o.id(k, kind))
     }
 
     pub(crate) fn ids(&mut self, k: &str, kind: IdKind) -> R<Vec<String>> {
@@ -373,11 +360,8 @@ impl<'a> Obj<'a> {
     }
 
     pub(crate) fn opt_ids(&mut self, k: &str, kind: IdKind) -> R<Vec<String>> {
-        if self.has(k) {
-            self.ids(k, kind)
-        } else {
-            Ok(Vec::new())
-        }
+        let ids = self.opt(k, |o, k| o.ids(k, kind))?;
+        Ok(ids.unwrap_or_default())
     }
 
     fn id_value(&self, path: String, v: &Value, kind: IdKind) -> R<String> {
@@ -531,18 +515,5 @@ pub(crate) fn is_iso_date(s: &str) -> bool {
 
 /// A `YYYY-MM-DDTHH:MM:SSZ` UTC instant written as a string.
 pub(crate) fn is_utc_instant(s: &str) -> bool {
-    let b = s.as_bytes();
-    b.len() == 20
-        && s.is_ascii()
-        && is_iso_date(&s[..10])
-        && b[10] == b'T'
-        && b[13] == b':'
-        && b[16] == b':'
-        && b[19] == b'Z'
-        && [11, 12, 14, 15, 17, 18]
-            .iter()
-            .all(|&i| b[i].is_ascii_digit())
-        && s[11..13].parse::<u32>().is_ok_and(|h| h < 24)
-        && s[14..16].parse::<u32>().is_ok_and(|m| m < 60)
-        && s[17..19].parse::<u32>().is_ok_and(|x| x <= 60)
+    forl_types::UtcInstant::parse(s).is_some()
 }

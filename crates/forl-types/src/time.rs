@@ -47,6 +47,53 @@ pub struct SimTimeNs(pub i64);
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub struct UtcInstant(pub i64);
 
+impl UtcInstant {
+    /// `YYYY-MM-DDTHH:MM:SSZ` as signed ns since the UTC epoch. A leap second (`:60`, which the registry admits) counts as
+    /// the next minute's `:00`, as POSIX time does. `None` for another shape, an impossible date or time (30 February;
+    /// 24:00), or an instant outside `i64` ns (before 1677 or after 2262).
+    pub fn parse(text: &str) -> Option<Self> {
+        let b = text.as_bytes();
+        let shape = b.len() == 20
+            && b.iter().enumerate().all(|(i, &c)| match i {
+                4 | 7 => c == b'-',
+                10 => c == b'T',
+                13 | 16 => c == b':',
+                19 => c == b'Z',
+                _ => c.is_ascii_digit(),
+            });
+        if !shape {
+            return None;
+        }
+        let field = |from: usize, to: usize| -> i64 {
+            b[from..to]
+                .iter()
+                .fold(0, |n, &c| n * 10 + i64::from(c - b'0'))
+        };
+        let (year, month, day) = (field(0, 4), field(5, 7), field(8, 10));
+        let (hour, minute, second) = (field(11, 13), field(14, 16), field(17, 19));
+        let leap = year % 4 == 0 && (year % 100 != 0 || year % 400 == 0);
+        let month_days = match month {
+            1 | 3 | 5 | 7 | 8 | 10 | 12 => 31,
+            4 | 6 | 9 | 11 => 30,
+            2 if leap => 29,
+            2 => 28,
+            _ => return None,
+        };
+        if !(1..=month_days).contains(&day) || hour > 23 || minute > 59 || second > 60 {
+            return None;
+        }
+        // Days from 1970-01-01 in the proleptic Gregorian calendar (H. Hinnant's days_from_civil).
+        let y = if month <= 2 { year - 1 } else { year };
+        let era = y.div_euclid(400);
+        let year_of_era = y - era * 400;
+        let day_of_year = (153 * ((month + 9) % 12) + 2) / 5 + day - 1;
+        let day_of_era = year_of_era * 365 + year_of_era / 4 - year_of_era / 100 + day_of_year;
+        let days = era * 146_097 + day_of_era - 719_468;
+        let seconds = days * 86_400 + hour * 3_600 + minute * 60 + second;
+        seconds.checked_mul(1_000_000_000).map(Self)
+    }
+}
+
 /// An epoch-free span on either axis.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub struct SimDurationNs(pub i64);

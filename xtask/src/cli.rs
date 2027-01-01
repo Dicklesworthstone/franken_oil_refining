@@ -3,7 +3,10 @@
 
 mod commits_cmd;
 mod fsleaf_cmd;
+mod gates_cmd;
 mod prepush_cmd;
+#[cfg(feature = "vv")]
+mod vv_cmd;
 
 use crate::{
     budget_parity, check_caps, check_claims, check_deps, check_libm, check_scope, close_lint,
@@ -118,6 +121,14 @@ xtask: FORL workspace lints and tools (plan §60.5; WK0 subcommands from BD-021)
                                                       registries/gates.toml has one phase-eligible producer bead
                                                       carrying its gate: label, or is a pointer row; every gate:
                                                       label resolves; cited-only rows are held (BD-086)
+  xtask check-forl-claims [--root DIR] [--claims FILE] [--gates FILE] [--runs FILE] [--issues FILE] [--before FILE] [--json]
+                                                      (feature `vv`) L-GATE, L-PRED and forl-claims.json against the
+                                                      registers: each gate due at M0 has a row, no row or run names what is
+                                                      not registered, no bead copies a predicate with other numbers;
+                                                      --before holds that the file of runs only grew (BD-086)
+  xtask check-forl-claims --import FILE=BLAKE3... [--runs FILE] [--root DIR]
+                                                      takes recorded gate runs to the end of registries/gate_runs.toml, byte
+                                                      for byte; 505 when the bytes are not those of the digest (BD-086)
   xtask lint docs [--root DIR] [--docs DIR] [--goals FILE] [--gates FILE] [--issues FILE] [--plan FILE] [--runs DIR] [--write]
                                                       README's status block says what the tracker and the gate runs say,
                                                       and each path in a link or between backticks in the three documents exists;
@@ -190,6 +201,7 @@ pub const IMPLEMENTED: &[(&[&str], &str)] = &[
     (&["check-claims"], "L-6"),
     (&["check-claims"], "INV-RET-01"),
     (&["check-libm"], "L-8"),
+    (&["check-forl-claims"], "L-GATE, L-PRED, §65.4 lint 6"),
     (&["check-scope"], "L-9"),
     (&["loc"], "LOC"),
     (&["check-budget-parity"], "JobBudgetDecl parity"),
@@ -245,7 +257,7 @@ pub fn run(args: &[String]) -> i32 {
         ["lint", "--list", ..] => lint_list(&args[2..]),
         ["lint", "all", ..] => lint_all(&args[2..]),
         ["lint", "gate-ref", file, ..] => lint_gate_ref(Path::new(file), &args[3..]),
-        ["lint", "gates", ..] => lint_gates(&args[2..]),
+        ["lint", "gates", ..] => gates_cmd::lint_gates(&args[2..]),
         ["lint", "docs", ..] => lint_docs(&args[2..]),
         ["lint", "goals", ..] => lint_goals(&args[2..]),
         ["archive", "verify", ..] => archive_verify_cmd(&args[2..]),
@@ -256,6 +268,12 @@ pub fn run(args: &[String]) -> i32 {
         ["check-scope", ..] => check_scope_cmd(&args[1..]),
         ["loc", ..] => loc_cmd(&args[1..]),
         ["check-claims", ..] => check_claims_cmd(&args[1..]),
+        #[cfg(feature = "vv")]
+        ["check-forl-claims", ..] => vv_cmd::check_forl_claims(&args[1..]),
+        #[cfg(not(feature = "vv"))]
+        ["check-forl-claims", ..] => {
+            err("this xtask lacks the command: build it with `--features vv`")
+        }
         ["check-budget-parity", ..] => check_budget_parity_cmd(&args[1..]),
         ["readme-examples", ..] => readme_examples_cmd(&args[1..]),
         ["prepush", ..] => prepush_cmd::prepush(&args[1..]),
@@ -1434,90 +1452,6 @@ fn lint_gate_ref(file: &Path, args: &[String]) -> i32 {
             code
         }
     }
-}
-
-/// `lint gates`: L-GATE's registry form (BD-086, §71.2 rule 4) over `registries/gates.toml` and the `br` export. One
-/// JSON line per finding, then a summary. Exit 0 when no finding is due at the installed milestone (`--all-phases`:
-/// none at all), 8 when one is, 5 when an input cannot be read or the register is refused (its 902), 2 on bad usage.
-fn lint_gates(args: &[String]) -> i32 {
-    use forl_registry::{Milestone, RegistrySchema};
-    let root = root_of(args);
-    let at = |flag: &str, default: &str| {
-        opt(args, flag)
-            .map(PathBuf::from)
-            .unwrap_or_else(|| root.join(default))
-    };
-    let (gates, issues) = (
-        at("--gates", "registries/gates.toml"),
-        at("--issues", ".beads/issues.jsonl"),
-    );
-    let installed = match opt(args, "--installed") {
-        Some(p) => match Milestone::parse(&p) {
-            Some(m) => m,
-            None => return err(&format!("lint gates: {p:?} is not a milestone")),
-        },
-        None => {
-            let path = root.join("registries/milestones.toml");
-            let parsed = std::fs::read(&path)
-                .map_err(|e| (5, format!("{}: {e}", path.display())))
-                .and_then(|b| {
-                    forl_registry::schemas::Milestones::parse(&b).map_err(|e| (2, e.to_string()))
-                });
-            match parsed {
-                Ok(m) => m.current,
-                Err((code, msg)) => {
-                    eprintln!("xtask: lint gates: the installed phase: {msg}");
-                    return code;
-                }
-            }
-        }
-    };
-    let rows = match forl_store::read_registry_file("gates", &gates) {
-        Ok(bytes) => match forl_registry::schemas::Gates::parse(&bytes) {
-            Ok(rows) => rows,
-            Err(e) => {
-                eprintln!("xtask: lint gates: {}", e.diagnostic());
-                print_json(
-                    &json!({"kind": "summary", "rule": "L-GATE", "file": gates.display().to_string(),
-                                   "verdict": "register_refused", "lint_id": e.lint_id(), "row": e.row,
-                                   "detail": e.detail, "exit": 5}),
-                );
-                return 5;
-            }
-        },
-        Err(e) => {
-            eprintln!("xtask: lint gates: {e}");
-            return 5;
-        }
-    };
-    let text = match std::fs::read_to_string(&issues) {
-        Ok(t) => t,
-        Err(e) => {
-            eprintln!("xtask: lint gates: unreadable {}: {e}", issues.display());
-            return 5;
-        }
-    };
-    let parsed = match crate::close_lint::parse_issues(&text) {
-        Ok(i) => i,
-        Err((code, msg)) => {
-            eprintln!("xtask: lint gates: {}: {msg}", issues.display());
-            return code;
-        }
-    };
-    let all_phases = args.iter().any(|a| a == "--all-phases");
-    let report = crate::gate_lint::check(&rows, &parsed, installed, all_phases);
-    for f in &report.findings {
-        print_json(&f.to_json());
-    }
-    let code = if report.due() > 0 { 8 } else { 0 };
-    print_json(
-        &json!({"kind": "summary", "rule": "L-GATE", "installed": installed.as_str(),
-                       "all_phases": all_phases, "gates": rows.gates.len(), "targets": report.targets,
-                       "covered": report.covered, "via_pointer": report.via_pointer,
-                       "folded_epics": report.folded_epics, "held": report.held,
-                       "findings": report.findings.len(), "due_findings": report.due(), "exit": code}),
-    );
-    code
 }
 
 const GOAL_FILES: [&str; 5] = ["--goals", "--gates", "--issues", "--plan", "--runs"];

@@ -45,6 +45,7 @@ members = [
     "crates/forl-store",
     "crates/forl-src",
     "crates/forl-ingest",
+    "crates/forl-vv",
     "xtask",
 ]
 exclude = ["tests/fixtures"]
@@ -85,6 +86,7 @@ forl-rulebook = { path = "crates/forl-rulebook" }
 forl-runtime = { path = "crates/forl-runtime" }
 forl-store = { path = "crates/forl-store" }
 forl-src = { path = "crates/forl-src" }
+forl-vv = { path = "crates/forl-vv" }
 blake3 = { version = "=1.8.8", default-features = false, features = ["std", "pure"] }
 serde_json = { version = "=1.0.154" }
 # xtask only (T, dev): the crate-registry reader and the L-2 source pass of `xtask lint deps` (BD-023).

@@ -24,7 +24,7 @@ its `EIA-25` part Partial, so the row reads Partial. Each planted case differs f
 - `archive_unlisted_part/`: a WK0-03 file names part `EPA-15:Facility`, which is not in its parts (902,
   `archive/part-unlisted`);
 - `archive_unknown_store/`: WK0-01 names store `S-Z`, which the designation lacks (forl-src's decode refuses);
-- `archive_instant_out_of_range/`: WK0-02 was retrieved in 2300, past `i64` ns (forl-src's decode refuses);
+- `archive_instant_out_of_range/`: WK0-02 was retrieved in 2300, past `i64` ns (902, `registry/bad-value`);
 - `archive_wk0_11/`: the second row is `WK0-11`, outside WK0-01..WK0-10 (forl-src's decode refuses);
 - `archive_uncatalogued/`: WK0-02 names `SRC:EPA-99`, which has no catalogue row (it loads; the catalogue check is
   508 `UncataloguedSource`).

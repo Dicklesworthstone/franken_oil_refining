@@ -72,8 +72,9 @@ Not delivered, so BD-035 stays open:
   `ArchiveSource::Source(SourceId)` under `SRC:` (BD-002's capture tool writes R5 ids bare; §51 stores them only under
   `SRC:`), or `ArchiveSource::LocalManifest` for a quarantine-only `local:` sub-manifest; `retrieved_utc` as a
   `UtcInstant` (`parse_utc_instant`: ns since the epoch, a leap second counted as POSIX does); and each store id
-  resolved to its `StoreLocator` in the designation. A row it cannot type (a WK0 number past 10, an instant outside
-  `i64` ns, an undesignated store) is `ArchiveError::Inconsistent`, a defect rather than a refusal code.
+  resolved to its `StoreLocator` in the designation. A row it cannot type (a WK0 number past 10, an undesignated
+  store) is `ArchiveError::Inconsistent`, a defect rather than a refusal code. An instant outside `i64` ns never gets
+  here: the registry's loader refuses it (902).
 - `SnapshotStatus` is `Captured` only when every part is; otherwise a multi-part row is `Partial { missing }`, naming
   each part that is not `Captured`, and a one-part row takes its part's status. `SourceGone` repeats the row's
   `last_seen` and `mirror`.

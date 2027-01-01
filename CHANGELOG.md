@@ -3841,6 +3841,23 @@ The bead stays open: it waits for BD-039 and for evidence from both build hosts.
 - [`as_of.json`](tests/fixtures/bd_034_2/as_of.json) has the digests of the log cut at the records 1000, 5000 and 9999, as x86-64 gave them, in place
   of zeros. The run on aarch64 is still to come.
 
+## 113) Claims, gates and runs are held against each other (BD-086)
+
+- **`forl-vv` is new.** [`crates/forl-vv`](crates/forl-vv/CONTRACT.md) holds the rules, and `xtask check-forl-claims` runs them over the repository's files. It needs xtask's feature `vv`: that crate begins
+  with M0. L-GATE, which the push gate asks today, stays in every build; its rules are `forl-registry`'s now.
+- **[`forl-claims.json`](forl-claims.json) has a row for every gate due by M0**, 51 in all. A row says what may be claimed, which crates it rests on, and for each gate a defect that it must catch and
+  a sound case that it must let through. No row is green: none of them cites a run yet.
+- **[`registries/gate_runs.toml`](registries/gate_runs.toml) keeps the runs of gates byte for byte.** The four that week 0 recorded stand in it. The file only grows; `--import` adds a record once, and a
+  record whose bytes are not those of its digest is refused with 505.
+- **40 gates that rest on chance are marked in `registries/gates.toml`.** For the 11 that count hits, the chances are worked out from the rule and compared
+  with what the plan states. The other 29 leave them to their study, and a run that names no study is refused with 715 and not taken in.
+- **A failed run cannot be hidden.** A gate reads as failed while its last run in any scope or configuration failed, whatever passed elsewhere or later.
+- **A threshold copied wrong is found.** Where a bead repeats a clause of its gate's predicate, the numbers have to be the same. A bead that says it in its own words cannot be compared, and the
+  command prints how many those are.
+- `xtask lint gates` also refuses a gate that is due before any of its crates exists.
+
+The bead stays open: it waits for evidence from both build hosts.
+
 ## Representative commits
 
 - [`d9b2636`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/d9b2636f20dd5d55b7abd3f12fab70e5593848a0):

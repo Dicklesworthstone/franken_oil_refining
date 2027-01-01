@@ -292,6 +292,12 @@ fn rejected_registers_relay_forl_registry_902() {
             "WK0-09",
         ),
         ("archive_unlisted_part", "archive/part-unlisted", "WK0-03"),
+        // Beyond 2262, where the signed nanoseconds end.
+        (
+            "archive_instant_out_of_range",
+            "registry/bad-value",
+            "WK0-02",
+        ),
     ] {
         let error = match fixture(case) {
             Err(error @ ArchiveError::Load(_)) => error,
@@ -324,11 +330,6 @@ fn rejected_registers_relay_forl_registry_902() {
 fn rows_the_decode_cannot_type_are_defects_not_codes() {
     for (case, row, needle) in [
         ("archive_unknown_store", "WK0-01", "S-Z"),
-        (
-            "archive_instant_out_of_range",
-            "WK0-02",
-            "2300-01-01T00:00:00Z",
-        ),
         ("archive_wk0_11", "WK0-11", "WK0-01..WK0-10"),
     ] {
         let error = fixture(case).expect_err(case);

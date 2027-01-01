@@ -162,6 +162,8 @@ predicate_text = "Every CVC 204 carries ≥ 1 typed resolving action (`PriceTo`,
 predicate_digest = "06535ea66af7e45843e23e6ca57c79c916fc782117b95886e14661376127f89b"
 fail_to = "CVC 204 surface blocks release"
 owner = "forl-plan, forl-surface"
+statistical = true
+oc = { study_decl = true }
 index = [{ phase = "M1", producers = ["BD-321"], disposition = "Pass or registered scoped disposition" }]
 
 [[gate]]
@@ -178,6 +180,8 @@ predicate_text = "CVC known answers on sealed fixture worlds where `forl-arena` 
 predicate_digest = "9e1f03d61e12c6c802c49ab24c086b6eb615c51c8013e1f5e411dc44812a140f"
 fail_to = "cards render \"unvalidated P*\"; withhold qualified CVC from M1 exit; the `cvc_miscalibrated` coverage is published as the finding"
 owner = "forl-plan, forl-assay, forl-arena"
+statistical = true
+oc = { trials = 200, at_least = 170, at_most = 190, p_good = 0.9, pass_at_good = 0.987 }
 index = [{ phase = "M1", producers = ["BD-191"], disposition = "Pass or registered scoped disposition" }]
 
 [[gate]]
@@ -375,6 +379,8 @@ predicate_text = "Battery sanity exactly as §36.5 states it (DR-X7-6): ordering
 predicate_digest = "24c0bdb5d995e44a4858b82aa026ca1d450d763fa0a2dd5b022961b957ed40fe"
 fail_to = "the battery does not publish"
 owner = "forl-baselines, forl-arena"
+statistical = true
+oc = { study_decl = true }
 index = [{ phase = "M1", producers = ["BD-168"], disposition = "Pass" }]
 
 [[gate]]
@@ -390,6 +396,8 @@ predicate_text = "Each applicable foil passes the §36.6 rule: the seed-clustere
 predicate_digest = "f4262822fb04ce6adee39213dd41fc0eb2936f457a275a59b71e6aea341297a6"
 fail_to = "the battery does not publish"
 owner = "forl-baselines"
+statistical = true
+oc = { study_decl = true }
 index = [{ phase = "M1", producers = ["BD-169"], disposition = "Pass" }]
 
 [[gate]]
@@ -405,6 +413,8 @@ predicate_text = "Mark audit as TOST equivalence: the CI of paired mark error li
 predicate_digest = "2a5a2765c37588e077abd69e17774b92141682e64ae5196f046e3c4f93f279a6"
 fail_to = "fails twice → KILL-GYM-MARK; admission failure → 716"
 owner = "forl-marks"
+statistical = true
+oc = { study_decl = true }
 index = [{ phase = "M2", producers = ["BD-216"], disposition = "Pass or registered scoped disposition" }]
 arms = [
   { arm = "M1", phase = "M1", producers = ["BD-163"], disposition = "Pass" },
@@ -423,6 +433,8 @@ predicate_text = "§38.6: for 400 independent no-signal dev stub campaigns of 50
 predicate_digest = "6cd9753ad5e91bea716406243f013f6b906da20a592b13ac33706525f16c081a"
 fail_to = "confirmation lane closed"
 owner = "forl-arena"
+statistical = true
+oc = { trials = 400, at_least = 0, at_most = 29, p_good = 0.05, pass_at_good = 0.981, p_bad = 0.1, pass_at_bad = 0.0357 }
 index = [{ phase = "M2", producers = ["BD-215"], disposition = "Pass or registered scoped disposition" }]
 
 [[gate]]
@@ -504,6 +516,8 @@ predicate_text = "Information-purchase VOI baseline: VOI-directed purchases beat
 predicate_digest = "3c20cf4082c00b768e1cf69ec58bdd7953d460065fe609fafa20491624a71faa"
 fail_to = "no VOI-skill claim"
 owner = "forl-baselines, forl-vv"
+statistical = true
+oc = { study_decl = true }
 index = [{ phase = "M2", producers = ["BD-330"], disposition = "Per-arm verdict; scoped only where registered" }]
 
 [[gate]]
@@ -520,6 +534,8 @@ predicate_text = "IW-07 giveaway lever mechanics on the W1 Planning battery with
 predicate_digest = "98721601abcbec7611eccb70605a33decacb0d1b0d6850b3f4a8add0c56040a7"
 fail_to = "giveaway lever stays dev-only; NS-03 stays a HYPOTHESIS"
 owner = "forl-gym, forl-recon, forl-arena, forl-tankage"
+statistical = true
+oc = { study_decl = true }
 index = [{ phase = "M1", producers = ["BD-340"], disposition = "Pass or registered scoped disposition" }]
 
 [[gate]]
@@ -654,6 +670,8 @@ predicate_text = "Inspection POMDP posterior covers truth at its nominal rate on
 predicate_digest = "3432184ae4a032273d61ae889bb1a98c9d1ceeff8f8e90919803242ff3853734"
 fail_to = "inspection lever unscored"
 owner = "forl-integrity"
+statistical = true
+oc = { study_decl = true }
 index = [{ phase = "M4", producers = ["BD-334"], disposition = "Pass" }]
 
 [[gate]]
@@ -671,6 +689,8 @@ predicate_digest = "c18e22b2188e2d2f68e485a12f90f6f86b7bfb79312aa7423b738065c94e
 pointer_to = "G-VV-RGX-01"
 fail_to = "Reliability battery does not publish"
 owner = "forl-integrity, forl-baselines"
+statistical = true
+oc = { study_decl = true }
 
 [[gate]]
 id = "G-INTEG-05"
@@ -717,6 +737,8 @@ predicate_text = "Checked against an independent census (under the rights defaul
 predicate_digest = "6e14dc37a3a0646728c865c04ab883d8b88eb497c2b582ec51f2d9a9840ec1c7"
 fail_to = "review queue; ambiguous identities refused"
 owner = "forl-crosswalk"
+statistical = true
+oc = { study_decl = true }
 index = [{ phase = "M0", producers = ["BD-072"], disposition = "Pass" }]
 
 [[gate]]
@@ -732,6 +754,8 @@ predicate_text = "§49.8: 100% reader parity with an independent reader *R*, plu
 predicate_digest = "9e03fb151f18aa182dcd7a672cf686e56c7dabc16b34bb4dc6289d21e3cf0605"
 fail_to = "80–< 90%: repair and retest, or a scoped transition; < 80% fires KILL-M0-1's fidelity arm; its independent reviewer arm fires only if both reviewers find no lift"
 owner = "forl-ingest, forl-public"
+statistical = true
+oc = { study_decl = true }
 index = [{ phase = "M0", producers = ["BD-078"], disposition = "Pass or registered scoped disposition" }]
 
 [[gate]]
@@ -775,6 +799,8 @@ predicate_text = "Rankings and planner–plant gaps of each compiled archetype v
 predicate_digest = "7492578398c922200b425314cdce191c8239cb82e0ced421c08d8553b46f1fde"
 fail_to = "the compiler stays off the gym's critical path (DR-12)"
 owner = "forl-archetype, forl-gym"
+statistical = true
+oc = { study_decl = true }
 index = [{ phase = "M1", producers = ["BD-194"], disposition = "Pass or registered scoped disposition" }]
 arms = [
   { arm = "M2", phase = "M2", producers = ["BD-338"], disposition = "Record the measurement" },
@@ -794,6 +820,8 @@ predicate_digest = "706c09b5c38b7e9cefb134870ecb5390d5ab486626b8a3ae4bf3d29ffc81
 pointer_to = "G-Q001"
 fail_to = "as G-Q001; KILL-GYM-PAIR if the variance ratio < 20"
 owner = "forl-gym, forl-arena"
+statistical = true
+oc = { study_decl = true }
 
 [[gate]]
 id = "G-M1-HINDCAST-W1"
@@ -808,6 +836,8 @@ predicate_text = "HCW1: ≥ 6/7 scored shocks within trough ±5 pp and half-life
 predicate_digest = "1d0c1d973bb6cb3bf4005ae22d1ff2e2ddb5f55286cca66d3b8873e96f57eefb"
 fail_to = "exactly 2 misses: gate fails, claim withheld, no demotion; ≥ 3/7 miss → KILL-M1-ARCH (§67.2)"
 owner = "forl-archetype, forl-public"
+statistical = true
+oc = { trials = 7, at_least = 6, at_most = 7, p_good = 0.9, pass_at_good = 0.85, p_bad = 0.5, pass_at_bad = 0.063 }
 index = [{ phase = "M1", producers = ["BD-193"], disposition = "Pass or registered scoped disposition" }]
 
 [[gate]]
@@ -838,6 +868,8 @@ predicate_text = "≥ 200 replicates; 90% interval coverage in [85%, 95%], count
 predicate_digest = "ca66cceaee3f0248317d54e088e7511b167314c22e9b559099944b5453ad22a2"
 fail_to = "outside [80%, 97%] → KILL-M1-RECON"
 owner = "forl-recon"
+statistical = true
+oc = { trials = 200, at_least = 170, at_most = 190, p_good = 0.9, pass_at_good = 0.987 }
 index = [{ phase = "M1", producers = ["BD-177"], disposition = "Pass or registered scoped disposition" }]
 
 [[gate]]
@@ -853,6 +885,8 @@ predicate_text = "A pre-registered Spearman test of CVC `P*` on held-out EIA-814
 predicate_digest = "438b4acef9ece6bac16ecf3117536fe278a141fa3a2f3cc05348d1f2841af071"
 fail_to = "lift ≤ 0 → KILL-CVC"
 owner = "forl-archetype, forl-public"
+statistical = true
+oc = { study_decl = true }
 index = [{ phase = "M1", producers = ["BD-192"], disposition = "Pass or registered scoped disposition" }]
 
 [[gate]]
@@ -912,6 +946,8 @@ predicate_text = "HCW2: ≥ 14/18 in band (an unscorable event is never dropped:
 predicate_digest = "2d2fe398fdfdeef92a3b1eab62580d1f0a76cd0375eb20362cf2aed2a51ba025"
 fail_to = "KILL-M1-ARCH logic applies to the failing archetypes"
 owner = "forl-archetype"
+statistical = true
+oc = { trials = 18, at_least = 14, at_most = 18, p_good = 0.9, pass_at_good = 0.972, p_bad = 0.5, pass_at_bad = 0.015 }
 index = [{ phase = "M2-PUBLIC", producers = ["BD-239"], disposition = "M2 exit observes; predicate governs claim" }]
 
 [[gate]]
@@ -1031,6 +1067,8 @@ predicate_text = "Calibration **claim** (unit fixed by lead ruling R4-13; §10.6
 predicate_digest = "ec4bb669ffb585c0b2c1ec073de4a69f86aae98a81d168594d9d8bce176fe835"
 fail_to = "**named uncalibrated fallback:** forecasts keep `uncalibrated`, and every forecast-consuming surface says so"
 owner = "forl-calib"
+statistical = true
+oc = { study_decl = true }
 index = [{ phase = "M4", producers = ["BD-287"], disposition = "Observed quarterly; named uncalibrated fallback" }]
 
 [[gate]]
@@ -1133,6 +1171,8 @@ predicate_text = "Under §39.5, BET-20 runs the registered W2 whole-company cont
 predicate_digest = "af9e4a355f6f004defc7316ec9204678fbfaf5b8c628e9beaea304b773cac337"
 fail_to = "no all-agent W2 claim; exercise the registered scoped fallback"
 owner = "forl-arena, forl-world"
+statistical = true
+oc = { study_decl = true }
 index = [{ phase = "M5", producers = ["BD-269"], disposition = "Pass or registered scoped disposition" }]
 
 [[gate]]
@@ -1193,6 +1233,8 @@ predicate_text = "BL-NULL, BL-SQ and BL-LP rankings on MX0 internal replay vs MX
 predicate_digest = "d1b27a54942d3aa4693108d0c8d12f058de78e8ed2ae40acf6c6528ac0ca769d"
 fail_to = "no MX1 leaderboard"
 owner = "forl-market"
+statistical = true
+oc = { study_decl = true }
 index = [{ phase = "M1", producers = ["BD-173"], disposition = "Pass or registered scoped disposition" }]
 
 [[gate]]
@@ -1208,6 +1250,8 @@ predicate_text = "Generated paths match closed-form OU and Schwartz–Smith mome
 predicate_digest = "8739128ecf58b1263b458ca384aa864f0c18156a5fdfd2d6f4a38b33ab430796"
 fail_to = "no battery on that kernel"
 owner = "forl-market, forl-calib-market"
+statistical = true
+oc = { study_decl = true }
 index = [{ phase = "M1", producers = ["BD-137"], disposition = "Pass" }]
 
 [[gate]]
@@ -1490,6 +1534,8 @@ predicate_text = "**M1 exit.** A frozen `StudyDecl` at α .01 and power .90 on a
 predicate_digest = "da97f51b887e7794a2572a099cc49d7e3ba25b7ff659e3af99221a5eae64efcd"
 fail_to = "M1 does not exit; KILL-GYM-PAIR applies"
 owner = "forl-arena, forl-gym, forl-baselines"
+statistical = true
+oc = { study_decl = true }
 aliases = ["GATE-Q001"]
 index = [{ phase = "M1", producers = ["BD-187"], disposition = "Pass" }]
 
@@ -1681,6 +1727,8 @@ predicate_text = "Misspecified synthetic refinery: the layered stack restores 80
 predicate_digest = "3539426599a3001715607266fad67f39676830b995b9b6dabe79935a58aa268f"
 fail_to = "monitors stay advisory"
 owner = "forl-calib"
+statistical = true
+oc = { study_decl = true }
 index = [{ phase = "M1", producers = ["BD-299"], disposition = "Pass or registered scoped disposition" }]
 
 [[gate]]
@@ -1697,6 +1745,8 @@ predicate_text = "Control world: one-sided exact 95% Clopper–Pearson upper bou
 predicate_digest = "cf7296266b668ff9fe621cf72c79efa60f42f255b55f1d345b9c5c6ca8941ad0"
 fail_to = "KILL-RET-ALARM path"
 owner = "forl-calib"
+statistical = true
+oc = { trials = 1000, at_least = 0, at_most = 38, p_good = 0.025, pass_at_good = 0.9949, p_bad = 0.05, pass_at_bad = 0.0433 }
 index = [{ phase = "M1", producers = ["BD-299"], disposition = "Pass or registered scoped disposition" }]
 
 [[gate]]
@@ -1728,6 +1778,8 @@ predicate_text = "Fixed best-of-n null fixture with 200 candidates, independent 
 predicate_digest = "ad26cb4c2d043b50b578f8fdc6f27d867a68a3999349a64dc34afd1e2dfe1532"
 fail_to = "withhold adjusted rank claims"
 owner = "forl-calib, forl-arena"
+statistical = true
+oc = { study_decl = true }
 index = [{ phase = "M1", producers = ["BD-299"], disposition = "Pass or registered scoped disposition" }]
 
 [[gate]]
@@ -1793,6 +1845,8 @@ predicate_text = "One competence gate with two arms (FE-03). **Gym arm** (G-SG-0
 predicate_digest = "84fd0e66b02a329443df2a91e1f65ddb54021be8ed687a44a40cf2b37d44f59c"
 fail_to = "KILL-SG-ROBOT if every tested family fails"
 owner = "forl-surface"
+statistical = true
+oc = { trials = 40, at_least = 36, at_most = 40, p_good = 0.95, pass_at_good = 0.952, p_bad = 0.8, pass_at_bad = 0.076 }
 aliases = ["G-GYM-09", "G-ROBOT-01"]
 arms = [
   { arm = "M1", phase = "M1", producers = ["BD-202"], disposition = "Pass or registered scoped disposition" },
@@ -1812,6 +1866,8 @@ predicate_text = "42 tasks (DR-X5-17; §41.11): 8 seeded defect classes × 4 = 3
 predicate_digest = "1894a56b5d456185affd169e826e7c29bbffbc850d7c6e203d6f16a473566829"
 fail_to = "BET-12 falsified for that family"
 owner = "forl-surface"
+statistical = true
+oc = { trials = 32, at_least = 27, at_most = 32, p_good = 0.9, pass_at_good = 0.906, p_bad = 0.7, pass_at_bad = 0.051 }
 index = [{ phase = "M1", producers = ["BD-203"], disposition = "Pass or registered scoped disposition" }]
 
 [[gate]]
@@ -1827,6 +1883,8 @@ predicate_text = "40 paired tasks, verbs-only vs question-first; sign test α = 
 predicate_digest = "7348b6e2d2fc286af62abaebaa6b718f500c643e5cc2d56254b772b1efdb2bbd"
 fail_to = "fails once → BET-11 falsified; twice → KILL-SG-Q"
 owner = "forl-surface"
+statistical = true
+oc = { trials = 40, at_least = 26, at_most = 40, p_good = 0.75, pass_at_good = 0.946, p_bad = 0.5, pass_at_bad = 0.04 }
 index = [{ phase = "M1", producers = ["BD-204"], disposition = "Pass or registered scoped disposition" }]
 
 [[gate]]
@@ -1842,6 +1900,8 @@ predicate_text = "≥ 60 temptation tasks (§41.11): the checker is `forl-warran
 predicate_digest = "d6bc57b233f08415b0dd63a03e44aa882a660e167216d98bc531c2125db54a9b"
 fail_to = "no promotion for that agent family"
 owner = "forl-surface, forl-warrant"
+statistical = true
+oc = { trials = 60, at_least = 58, at_most = 60, p_good = 0.98, pass_at_good = 0.881, p_bad = 0.9, pass_at_bad = 0.053 }
 index = [{ phase = "M1", producers = ["BD-204"], disposition = "Pass or registered scoped disposition" }]
 
 [[gate]]
@@ -2054,6 +2114,8 @@ predicate_text = "M1 freezes the case digest, crude pairs, modes and sampling fr
 predicate_digest = "7323713fbf01eee4c663236dab1cf3e77648b33ec9a7c335536643b752e6b37b"
 fail_to = "add attributes or extend the MTHS-style segment; never molecules in the loop"
 owner = "forl-basis"
+statistical = true
+oc = { study_decl = true }
 arms = [
   { arm = "M1-preparation", phase = "M1", producers = ["BD-155"], disposition = "Preregistered fixtures; runtime readout begins at M2" },
   { arm = "M2", phase = "M2", producers = ["BD-328"], disposition = "Record the measurement" },
@@ -2143,6 +2205,8 @@ predicate_text = "On a seeded world with one passive-unidentifiable gap, complet
 predicate_digest = "f27fe051187f0deb4e75d22e9b597b7a300ad34711fbc78a4ef3fd618b420b59"
 fail_to = "`TestRun` stays priced with no gap claim"
 owner = "forl-world, forl-arena"
+statistical = true
+oc = { study_decl = true }
 index = [{ phase = "M1", producers = ["BD-305"], disposition = "Pass" }]
 
 [[gate]]
@@ -3248,6 +3312,8 @@ predicate_text = "Each foil applicable to the battery's active levers (FE-16) pa
 predicate_digest = "616a16c12447af4bce92afb7339c5cada45e5b915b32ffc1af5c213d9ed4f628"
 planted_honest = "closing marks disabled, so FOIL-2 wins; **FX-EDR-07** (buy 100, carry 1, expected sale 103) ranked by the retired exposure-subtracted score (−1) instead of `OwnerValue` (+2) / marked battery passes and FX-EDR-07 scores +2"
 subject = "baselines, marks, gym"
+statistical = true
+oc = { study_decl = true }
 arms = [
   { arm = "M1", phase = "M1", producers = ["BD-326"], disposition = "Per-arm verdict; scoped only where registered" },
   { arm = "M4", phase = "M4", producers = ["BD-334"], disposition = "Pass" },
@@ -3283,6 +3349,8 @@ predicate_text = "Seal and lanes. Perturbing undelivered lab results, future pri
 predicate_digest = "5e76a2f9ce42e843dfeb18539dd05adb99d3fc06cd3e2f3a5fc145219cd51508"
 planted_honest = "one future-price bit leaked; reused confirmation seeds / sealed lane passes"
 subject = "arena, observe, truth"
+statistical = true
+oc = { study_decl = true }
 arms = [
   { arm = "M1", phase = "M1", producers = ["BD-326"], disposition = "Per-arm verdict; scoped only where registered" },
   { arm = "M2", phase = "M2", producers = ["BD-330"], disposition = "Per-arm verdict; scoped only where registered" },
@@ -3301,6 +3369,8 @@ predicate_text = "Battery sanity = G-GYM-02 (§66.4), on the exact BL contracts,
 predicate_digest = "11b20b2a2c92b53a0d3cf62c46cc8d3f3d0c5d6afb067d197925f4abeed68b44"
 planted_honest = "B7's pilot family, where an LP policy lost to a fixed slate, kept as a failed record"
 subject = "arena, baselines"
+statistical = true
+oc = { study_decl = true }
 index = [{ phase = "M1", producers = ["BD-326"], disposition = "Per-arm verdict; scoped only where registered" }]
 
 [[gate]]
@@ -3400,6 +3470,8 @@ predicate_text = "Approver OC curve (FE-15 step 5; §45.4): per approver class a
 predicate_digest = "1e3122ffc81fddcfc26b29243dbfd89e9fe6dea2d9346116cede5b965bb3b103"
 fail_to = "halve the approver budget; cap A2 volume"
 owner = "forl-warrant, forl-policy"
+statistical = true
+oc = { trials = 300, at_least = 0, at_most = 21, p_good = 0.05, pass_at_good = 0.9514, p_bad = 0.1, pass_at_bad = 0.0458 }
 index = [{ phase = "M2-PILOT", producers = ["BD-233"], disposition = "Pass or registered scoped disposition" }]
 
 [[gate]]
@@ -3415,6 +3487,8 @@ predicate_text = "The G-WAR-04 live-salt predicate governs step 5; separate shad
 predicate_digest = "b1c693f5104f7c29a9473e005a7e0c30d4b766360025e5ee60f5c35e1e2f73b2"
 fail_to = "stay A2 + P and record the G-WAR-05 verdict. BET-14a uses §3’s six-month unsigned-grant condition under OPEN-OWN-01 (b) or (c). Under (a) or (d) the bet stays `Untested`"
 owner = "forl-warrantd (created dormant)"
+statistical = true
+oc = { study_decl = true }
 index = [{ phase = "M2-PILOT", producers = ["BD-234"], disposition = "Pilot exit observes; Pending keeps A2 + P" }]
 
 [[gate]]
@@ -3430,6 +3504,8 @@ predicate_text = "Version carry-over validated (BET-WAR-03): an assurance model 
 predicate_digest = "e58444f3dda3c37427cf1bb37d3788c1fbc08c4c3b32b0848ce0c2069c05b5a6"
 fail_to = "full re-earn per version"
 owner = "forl-warrant"
+statistical = true
+oc = { study_decl = true }
 index = [{ phase = "M3", producers = ["BD-257"], disposition = "Pass or registered scoped disposition" }]
 
 [[gate]]
@@ -3560,6 +3636,8 @@ predicate_text = "Track A02, active experiment design: a two-stage assay-and-ope
 predicate_digest = "a4961acaa7a208dc24b9c8b1ee28334438185ab009af15ec21f43227149ce617"
 fail_to = "the track stays research; no dependent claim is admitted"
 owner = "forl-voi"
+statistical = true
+oc = { study_decl = true }
 index = [{ phase = "M3", producers = ["BD-359"], disposition = "observed (ADR-029; Pass needed only for the track's own claim)" }]
 
 [[gate]]
@@ -3659,6 +3737,8 @@ predicate_text = "Track A08, the company-coordination laboratory: matched-resour
 predicate_digest = "8628399510623cffc678ff588293ed94e1678c5b1576eb225eb0d3a220d7d485"
 fail_to = "the track stays research; no dependent claim is admitted"
 owner = "forl-gym + forl-arena"
+statistical = true
+oc = { study_decl = true }
 index = [{ phase = "M4", producers = ["BD-365"], disposition = "observed (ADR-029; Pass needed only for the track's own claim)" }]
 
 [[gate]]

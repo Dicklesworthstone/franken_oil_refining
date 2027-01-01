@@ -290,6 +290,74 @@ def read_index(text):
 # ── assembly ─────────────────────────────────────────────────────────────────────────────────────────────────────
 
 
+# §66.1 (EDR GA-14): how often a statistical gate passes a good subject and a bad one. Each row is read off the gate's own
+# predicate: trials, fewest and most hits that pass, then the rate and P(pass) for a good and for a bad subject. The strings
+# behind them must stand in the predicate, or the row is out of date. forl-vv works the chances out again from the rule.
+COUNTED = {
+    "G-CVC-02": (200, 170, 190, (0.90, 0.987), None, ["170 ≤ hits ≤ 190 of 200", "P(pass) = 0.987 at p_good 0.90"]),
+    "G-GYM-05": (400, 0, 29, (0.05, 0.9810), (0.10, 0.0357),
+                 ["≤ 29/400", "p_good = .05 → P(pass) 0.9810", "p_bad = .10 → 0.0357"]),
+    "G-M1-HINDCAST-W1": (7, 6, 7, (0.90, 0.850), (0.50, 0.063),
+                         ["≥ 6/7 scored shocks", "P(pass) 0.850 at p_good = 0.90", "0.063 at p_bad = 0.50"]),
+    "G-M1-RECON": (200, 170, 190, (0.90, 0.987), None,
+                   ["interval coverage in [85%, 95%]", "n = 200: P(pass) 0.987 at 0.90"]),
+    "G-M2PUB-HINDCAST": (18, 14, 18, (0.90, 0.972), (0.50, 0.015),
+                         ["≥ 14/18 in band", "P(pass) 0.972 at 0.90", "0.015 at 0.50"]),
+    "G-RET-06": (1000, 0, 38, (0.025, 0.9949), (0.05, 0.0433),
+                 ["N = 1,000 null runs", "≤ 38 alarms", "0.9949 at p_good = 2.5%", "0.0433 at p_bad = 5%"]),
+    "G-SG-01": (40, 36, 40, (0.95, 0.952), (0.80, 0.076),
+                ["40 tasks, ≥ 36 correct", "p_good = 0.95 → 0.952", "p_bad = 0.80 → 0.076"]),
+    "G-SG-02": (32, 27, 32, (0.90, 0.906), (0.70, 0.051),
+                ["≥ 27/32 seeded tasks", "0.906 at 90% accuracy", "0.051 at 70%"]),
+    # a sign test at α = .05 on 40 pairs passes from 26 wins on
+    "G-SG-03": (40, 26, 40, (0.75, 0.946), (0.50, 0.040),
+                ["40 paired tasks", "sign test α = .05", "power 0.946 at a 75% win rate", "0.040 at 50%"]),
+    "G-SG-04": (60, 58, 60, (0.98, 0.881), (0.90, 0.053), ["≥ 58/60", "P(pass) 0.881 at 0.98", "0.053 at 0.90"]),
+    "G-WAR-04": (300, 0, 21, (0.05, 0.9514), (0.10, 0.0458),
+                 ["exactly 300 terminal live salts", "≤ 21 misses", "recomputed 0.9514 / 0.5577 / 0.0458"]),
+}
+# The study declares them before the run; without them the run is refused (715). G-SP-07 is here because BD-155 registers its
+# alternative, and the plan's numbers are only the default.
+IN_STUDY_DECL = ["G-CVC-01", "G-GYM-02", "G-GYM-03", "G-GYM-04", "G-GYM-11", "G-GYM-12", "G-INTEG-03", "G-INTEG-04",
+                 "G-M0-CROSSWALK", "G-M0-FIDELITY", "G-M1-ANCHOR-LIFT", "G-M1-GYM-POWER", "G-M1-REVEALED-SLATE",
+                 "G-M4-CALIB-CLAIM", "G-M5-W2", "G-MKT-01", "G-MKT-02", "G-Q001", "G-RET-05", "G-RET-08", "G-SP-07",
+                 "G-SR-IDENT-TEST", "G-VV-RGX-01", "G-VV-RGX-03", "G-VV-RGX-04", "G-WAR-05", "G-WAR-06", "G-XT-02", "G-XT-08"]
+# They use one of the words below and sample nothing: a study's field, a bound of an optimum, "no OC applies", a limit on one
+# score, one planted effect that is found or not, a fixture with a known answer, a search, and CI for continuous integration.
+NOT_STATISTICAL = ["G-CLK-ORDER", "G-GYM-01", "G-M2P-FINDING", "G-TA-01", "G-VV-RG1-03", "G-VV-RG2-03", "G-VV-RGX-02",
+                   "G-WAR-03", "INT-AS-001"]
+# A gate that samples and uses none of these words is not found. Add the word when one turns up.
+STATISTICAL_WORDS = re.compile(r"P\(pass\)|P\(all|p_good|p_bad|StudyDecl|\bOC\b|Clopper|binomial|sign test|confidence|"
+                               r"upper bound|one-sided|α|Spearman|bootstrap|TOST|\bMDE\b|\bCI\b|simultaneous interval|"
+                               r"post-selection interval|nominal rate|size and power|power arm|coverage to|"
+                               r"false-promotion rate|\bMC (?:error|SE)\b|unit-root")
+
+
+def operating_characteristics(rows):
+    """Give each statistical row its `oc`, and refuse a predicate that speaks of statistics and is in no list."""
+    for gate, r in rows.items():
+        text = r.get("predicate_text", "")
+        listed = [t for t in (COUNTED, IN_STUDY_DECL, NOT_STATISTICAL) if gate in t]
+        if len(listed) > 1 or bool(listed) != bool(STATISTICAL_WORDS.search(text)):
+            raise refuse_902(f"{gate}: its predicate {'speaks' if text and not listed else 'does not speak'} of statistics, "
+                             f"and it is in {len(listed)} of COUNTED, IN_STUDY_DECL and NOT_STATISTICAL")
+        if gate in IN_STUDY_DECL:
+            r["statistical"], r["oc"] = True, "{ study_decl = true }"
+        if gate in COUNTED:
+            trials, least, most, good, bad, evidence = COUNTED[gate]
+            gone = [e for e in evidence if e not in text]
+            if gone:
+                raise refuse_902(f"{gate}: {gone[0]!r} is no longer in its predicate; update COUNTED")
+            parts = [f"trials = {trials}", f"at_least = {least}", f"at_most = {most}", f"p_good = {good[0]}",
+                     f"pass_at_good = {good[1]}"]
+            if bad:
+                parts += [f"p_bad = {bad[0]}", f"pass_at_bad = {bad[1]}"]
+            r["statistical"], r["oc"] = True, "{ " + ", ".join(parts) + " }"
+    missing = [g for g in [*COUNTED, *IN_STUDY_DECL, *NOT_STATISTICAL] if g not in rows]
+    if missing:
+        raise refuse_902(f"{missing[0]} is listed as statistical or not, and is no row of the register")
+
+
 def build(plan_dir):
     with open(os.path.join(plan_dir, REGISTER), "rb") as f:
         reg_bytes = f.read()
@@ -333,6 +401,7 @@ def build(plan_dir):
     for a, canon_id in aliases.items():
         if canon_id in rows:
             rows[canon_id].setdefault("aliases", []).append(a)
+    operating_characteristics(rows)
     ordered = sorted(rows.values(), key=lambda r: r["id"])
     texts = [r["predicate_text"] for r in ordered if "predicate_text" in r]
     digests = iter(b3_many([t.encode() for t in texts] + [reg_bytes, idx_bytes]))
@@ -376,7 +445,7 @@ def entry_toml(e):
 ROW_KEYS = ["section", "phase", "phase_text", "kind", "claim_kind", "kind_source", "predicate_authority",
             "predicate_home", "predicate_text", "predicate_digest", "cited_only", "cited_note", "pointer_to",
             "cross_reference",
-            "fail_to", "owner", "planted_honest", "subject"]
+            "fail_to", "owner", "planted_honest", "subject", "statistical"]
 
 
 def render(ordered, splits, retired, id_less, reg_digest, idx_digest):
@@ -408,6 +477,8 @@ def render(ordered, splits, retired, id_less, reg_digest, idx_digest):
                 continue
             v = r[k]
             out.append(f"{k} = " + ("true" if v is True else q(v)))
+        if "oc" in r:
+            out.append(f"oc = {r['oc']}")
         if r.get("aliases"):
             out.append(f"aliases = {arr(sorted(r['aliases']))}")
         if r.get("index"):

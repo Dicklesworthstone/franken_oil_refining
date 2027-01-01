@@ -14,6 +14,10 @@ path = "src/lib.rs"
 name = "xtask"
 path = "src/main.rs"
 
+[features]
+# `check-forl-claims`. forl-vv begins with milestone M0 and this crate with week 0, so the edge stands behind a feature (plan section 60.4).
+vv = ["dep:forl-vv"]
+
 [dependencies]
 forl-registry = { workspace = true }
 # `check-deps` asks forl-runtime whether the tree is the admitted stack: 901 is raised there, once for all (BD-039).
@@ -26,6 +30,8 @@ forl-store = { workspace = true }
 # `lint registries` renders forl-types' `Refusal`. BD-032's acceptance tests (tests/bd_032.rs) also name forl-types'
 # ids, digests and refusal catalogue directly.
 forl-types = { workspace = true }
+# `check-forl-claims` reads the files; the rules are forl-vv's (BD-086).
+forl-vv = { workspace = true, optional = true }
 blake3 = { workspace = true }
 serde_json = { workspace = true }
 toml = { workspace = true }

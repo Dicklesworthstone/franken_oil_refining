@@ -11,11 +11,13 @@
 //! installed with [`ErrorKind::NotInstalled`], before reading its bytes.
 //!
 //! [`owner_lint`] is BD-001's Day-1 owner-ruling checker compiled into this crate. It returns the standalone checker's
-//! verdicts rule for rule; the files it consults (the plan, ADRs, evidence links) are passed in, not read.
+//! verdicts rule for rule; the files it consults (the plan, ADRs, evidence links) are passed in, not read. [`lgate`] holds
+//! the gate register against the labels of the beads (BD-086).
 #![forbid(unsafe_code)]
 
 mod error;
 pub mod ids;
+pub mod lgate;
 pub mod nfc;
 mod nfc_tables;
 pub mod owner_lint;
@@ -102,6 +104,7 @@ registries!(
     schemas::Crates,
     schemas::DecisionClasses,
     schemas::DepsAllowlist,
+    schemas::GateRuns,
     schemas::Gates,
     schemas::Goals,
     schemas::HumanActs,

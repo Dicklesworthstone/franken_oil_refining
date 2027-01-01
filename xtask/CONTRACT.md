@@ -16,7 +16,8 @@ Workspace lints, registry checks, archive verification, and receipt tooling for 
 - `xtask lint fix-routes [--root DIR] [--refusals FILE] [--verbs FILE]`: every refusal remedy resolves, for the earliest phase it is raised in, to its §60.9 route class (verb, registered human act, typed retry or host remedy) against a phase-tagged verb table. `registries/verbs.toml` arrives with BD-196; until then pass `--verbs` (BD-031).
 - `xtask lint registries`: `forl-registry` typed load check via `forl-store` plus compiled Day-1 owner-ruling lint (BD-032).
 - `xtask lint --list`, `xtask lint all [--gate G-WS-01]`, `xtask lint gate-ref`: unified lint roster and `GateRunRef` writer/verifier (BD-024).
-- `xtask lint gates`: L-GATE registry check over `registries/gates.toml` and `.beads/issues.jsonl` (BD-086).
+- `xtask lint gates`: L-GATE registry check over `registries/gates.toml` and `.beads/issues.jsonl` (BD-086). The rules are `forl_registry::lgate`.
+- `xtask check-forl-claims` (feature `vv`, M0): L-GATE, L-PRED and the claim rows of `forl-claims.json` against the registers; `--import FILE=BLAKE3` takes recorded gate runs to the end of `registries/gate_runs.toml` byte for byte (BD-086).
 - `xtask lint docs`: README's status block between its markers says what the tracker, `registries/goals.toml` and the gate runs on record say, and every repository path exists that README, CHANGELOG and AGENTS.md name in a link or alone between backticks (a command line is not read); `--write` makes the block again (RC-15). A stale block is for the nightly run to report, not for the push gate.
 - `xtask lint goals`: every goal, scenario, bet and anti-goal of the plan's Part I has a row in `registries/goals.toml` whose beads and gates exist and whose state is earned; `--table` prints the status table (RC-14).
 - `xtask lint wip`: rolling 7-day active allocation share two+ phases ahead, BET-18 signal, and M0/M1 deadlock check (BD-037).
@@ -37,7 +38,7 @@ The `xtask` library (`cli`, `roster`, `unsafe_lint`, `deps_lint`, `deps_source`,
 ## Invariants
 
 - `#![forbid(unsafe_code)]` at library and binary roots (L-11).
-- No network access; filesystem writes limited to explicit output paths (`--out`, `--output`, `--ref-out`, `--append-to`, `--write-lock`). `prepush` is the exception: it checks commits out in the clone that `--root` names, plants faults there and takes them back, and writes git notes.
+- No network access; filesystem writes limited to explicit output paths (`--out`, `--output`, `--ref-out`, `--append-to`, `--write-lock`) and to the file of runs (`check-forl-claims --import`). `prepush` is the exception: it checks commits out in the clone that `--root` names, plants faults there and takes them back, and writes git notes.
 - `xtask` LOC is subject to `KILL-VV-CEREMONY` (15% cap of workspace Rust source LOC); registries are read through the parsers of `forl-registry` and `forl-store`. `deps_allowlist.toml` is the exception: a row without a reason is a finding (FE-17), so the lint has to read what the typed schema refuses.
 
 ## Budget

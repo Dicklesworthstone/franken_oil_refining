@@ -1,0 +1,29 @@
+#![forbid(unsafe_code)]
+//! Which gate holds which claim, and what a run of a gate settles (plan §64 to §66; BD-086).
+//!
+//! The rows come from `forl-registry`: the gates and their predicates, the runs on record and the claims. This crate holds
+//! them against each other. It reads no file, and it judges no gate: a gate passes by its own run.
+
+pub mod claims;
+pub mod lpred;
+pub mod odds;
+pub mod readiness;
+pub mod runs;
+
+/// One thing that is wrong: the rule that says so, the row it is about, and what was found there.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Fault {
+    pub lint_id: &'static str,
+    pub row: String,
+    pub detail: String,
+}
+
+impl Fault {
+    pub(crate) fn new(lint_id: &'static str, row: &str, detail: impl Into<String>) -> Self {
+        Self {
+            lint_id,
+            row: row.to_string(),
+            detail: detail.into(),
+        }
+    }
+}

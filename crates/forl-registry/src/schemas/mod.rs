@@ -2,8 +2,10 @@
 
 mod archive;
 mod authority;
+mod claims;
 mod clock;
 mod data;
+mod gate_runs;
 mod gates;
 mod owner_rulings;
 mod refusals;
@@ -13,8 +15,10 @@ mod workspace;
 
 pub use archive::*;
 pub use authority::*;
+pub use claims::*;
 pub use clock::*;
 pub use data::*;
+pub use gate_runs::*;
 pub use gates::*;
 pub use owner_rulings::*;
 pub use refusals::*;

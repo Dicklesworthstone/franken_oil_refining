@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "rows": [
+    {
+      "qoi": "treasury.fixture",
+      "context": "a crate of a later phase",
+      "kind": "KnownAnswers",
+      "build": "M0",
+      "owner_crates": [
+        "forl-qty",
+        "forl-treasury"
+      ],
+      "exactness": "XExact",
+      "determinism": "C4Uncontrolled",
+      "host_scope": "OneHost",
+      "implementation": "Partial",
+      "mandatory_gates": [
+        "G-QTY-01"
+      ],
+      "gates": [
+        {
+          "gate": "G-QTY-01",
+          "planted": "a sum over two axes",
+          "honest": "a sum over one axis"
+        }
+      ],
+      "wording": "A fixture: a crate that arrives with M3."
+    }
+  ]
+}

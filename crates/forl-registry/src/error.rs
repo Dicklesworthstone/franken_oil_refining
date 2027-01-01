@@ -90,7 +90,10 @@ impl RegistryError {
 
     /// The registry's file, relative to the repository root.
     pub fn file(&self) -> String {
-        format!("registries/{}.toml", self.registry)
+        match self.registry {
+            "forl-claims" => "forl-claims.json".to_string(),
+            name => format!("registries/{name}.toml"),
+        }
     }
 
     /// The refusal the S1/V loader relays: 902 `input_schema_unsupported`, subcase `registry_load_rejected`, exit 5,

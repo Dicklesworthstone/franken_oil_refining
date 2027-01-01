@@ -18,7 +18,7 @@
 //! What a clean run does not prove: that a bead's work meets the goal, that its evidence is good, or that a gate still passes at this commit.
 
 use crate::close_lint::Issue;
-use crate::gate_lint::resolve;
+use crate::gate_lint::{aliases, resolve};
 use forl_registry::schemas::{GatePredicate, GatesRows, GoalState, GoalsRows};
 use serde_json::{Value, json};
 use std::collections::{BTreeMap, BTreeSet};
@@ -176,11 +176,7 @@ pub fn check(
         .filter(|i| !i.bead.is_empty())
         .map(|i| (i.bead.as_str(), i))
         .collect();
-    let aliases: BTreeMap<&str, &str> = gates
-        .gates
-        .values()
-        .flat_map(|r| r.aliases.iter().map(move |a| (a.as_str(), r.id.as_str())))
-        .collect();
+    let aliases = aliases(gates);
     let carries = |issue: &Issue, wanted: &str| {
         issue
             .labels

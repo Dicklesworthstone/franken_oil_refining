@@ -187,6 +187,50 @@ impl GatesRows {
     }
 }
 
+impl GateRow {
+    /// The crates that the row names as its owners. What stands there in brackets is a phase or a remark.
+    pub fn owner_crates(&self) -> impl Iterator<Item = &str> {
+        let owner = self.owner.as_deref().unwrap_or_default();
+        let outside = owner.split('(').filter_map(|part| part.rsplit(')').next());
+        outside
+            .flat_map(|part| part.split(|c: char| !(c.is_ascii_alphanumeric() || c == '-')))
+            .filter(|w| w.starts_with("forl-") || *w == "xtask")
+    }
+}
+
+/// Refuse a gate that comes before the slice it tests (INV-VV-06): one of the crates that its row names has to exist in
+/// the phase of the row, and of each of its arms. A row that names no crate is not judged.
+pub fn admit_gates(gates: &GatesRows, milestones: &super::MilestonesRows) -> R<()> {
+    let first = |krate: &str| {
+        let mut all = milestones.milestones.values();
+        all.find(|m| m.creates.iter().any(|c| c == krate))
+            .map(|m| m.id.ordinal())
+    };
+    let rule = "gates/before-its-slice";
+    for row in gates.gates.values() {
+        let owners: Vec<&str> = row.owner_crates().collect();
+        let Some(there) = owners.iter().filter_map(|c| first(c)).min() else {
+            if owners.is_empty() {
+                continue;
+            }
+            let what = format!("no milestone creates {}", owners.join(" or "));
+            return Err(invariant(NAME, rule, &row.id, "owner", what));
+        };
+        let arms = row.arms.iter().map(|(arm, b)| (arm.as_str(), b.phase));
+        for (arm, phase) in arms.chain([("-", row.phase)]) {
+            if phase.ordinal() < there {
+                let what = format!(
+                    "arm {arm} is due at {}, before any of {} exists",
+                    phase.as_str(),
+                    owners.join(", ")
+                );
+                return Err(invariant(NAME, rule, &row.id, "phase", what));
+            }
+        }
+    }
+    Ok(())
+}
+
 const NAME: &str = "gates";
 
 /// A register key: `[A-Z][A-Z0-9]*(-[A-Z0-9]+)*` with at most one trailing lowercase letter (`G-SP-03a`,
@@ -212,78 +256,50 @@ pub fn is_arm(s: &str) -> bool {
         .all(|p| !p.is_empty() && p.bytes().all(|b| b.is_ascii_alphanumeric()))
 }
 
-fn hex64(o: &Obj, k: &str, s: &str) -> R<Digest32> {
-    if s.len() != 64 {
-        return o.fail(
-            ErrorKind::BadValue,
-            k,
-            format!("{s:?} is not 64 lowercase hex digits"),
-        );
-    }
-    s.parse().or_else(|_| {
-        o.fail(
-            ErrorKind::BadValue,
-            k,
-            format!("{s:?} is not 64 lowercase hex digits"),
-        )
-    })
-}
-
-fn key(o: &mut Obj, k: &str) -> R<String> {
+fn hex64(o: &mut Obj, k: &str) -> R<Digest32> {
     let s = o.str(k)?;
-    if is_gate_key(&s) {
-        Ok(s)
-    } else {
-        o.fail(ErrorKind::BadId, k, format!("{s:?} is not a gate key"))
+    match s.parse() {
+        Ok(digest) if s.len() == 64 => Ok(digest),
+        _ => o.bad(k, format!("{s:?} is not 64 lowercase hex digits")),
     }
 }
 
-fn opt_key(o: &mut Obj, k: &str) -> R<Option<String>> {
-    if o.has(k) {
-        key(o, k).map(Some)
-    } else {
-        Ok(None)
+/// A gate's register key.
+pub(super) fn key(o: &mut Obj, k: &str) -> R<String> {
+    let s = o.str(k)?;
+    match is_gate_key(&s) {
+        true => Ok(s),
+        false => o.fail(ErrorKind::BadId, k, format!("{s:?} is not a gate key")),
     }
 }
 
-fn phase(o: &mut Obj, k: &str) -> R<GatePhase> {
+pub(super) fn arm(o: &mut Obj, k: &str) -> R<String> {
+    let s = o.str(k)?;
+    match is_arm(&s) {
+        true => Ok(s),
+        false => o.fail(ErrorKind::BadId, k, format!("{s:?} is not an arm id")),
+    }
+}
+
+pub(super) fn phase(o: &mut Obj, k: &str) -> R<GatePhase> {
     let s = o.str(k)?;
     match GatePhase::parse(&s) {
         Some(p) => Ok(p),
-        None => o.fail(ErrorKind::BadValue, k, format!("{s:?} is not a gate phase")),
-    }
-}
-
-fn opt_text(o: &mut Obj, k: &str) -> R<Option<String>> {
-    if o.has(k) {
-        o.text(k).map(Some)
-    } else {
-        Ok(None)
+        None => o.bad(k, format!("{s:?} is not a gate phase")),
     }
 }
 
 fn binding(mut b: Obj) -> R<(Option<String>, GateBinding)> {
-    let arm = match b.opt_str("arm")? {
-        Some(a) if is_arm(&a) => Some(a),
-        Some(a) => return b.fail(ErrorKind::BadId, "arm", format!("{a:?} is not an arm id")),
-        None => None,
+    let arm = b.opt("arm", arm)?;
+    let bind = GateBinding {
+        phase: phase(&mut b, "phase")?,
+        producers: b.ids("producers", IdKind::Bead)?,
+        disposition: b.text("disposition")?,
+        via_alias: b.opt("via_alias", key)?,
+        source: b.opt("source", Obj::text)?,
     };
-    let phase = phase(&mut b, "phase")?;
-    let producers = b.ids("producers", IdKind::Bead)?;
-    let disposition = b.text("disposition")?;
-    let via_alias = opt_key(&mut b, "via_alias")?;
-    let source = opt_text(&mut b, "source")?;
     b.finish()?;
-    Ok((
-        arm,
-        GateBinding {
-            phase,
-            producers,
-            disposition,
-            via_alias,
-            source,
-        },
-    ))
+    Ok((arm, bind))
 }
 
 fn rate(o: &mut Obj, k: &str) -> R<u16> {
@@ -291,11 +307,7 @@ fn rate(o: &mut Obj, k: &str) -> R<u16> {
     if (0.0..=10_000.0).contains(&parts) && (parts - parts.round()).abs() < 1e-6 {
         Ok(parts.round() as u16)
     } else {
-        o.fail(
-            ErrorKind::BadValue,
-            k,
-            "not a probability in whole parts of ten thousand",
-        )
+        o.bad(k, "not a probability in whole parts of ten thousand")
     }
 }
 
@@ -304,32 +316,21 @@ fn oc(g: &mut Obj) -> R<Option<OperatingCharacteristic>> {
         return Ok(None);
     }
     if !g.has("oc") {
-        return Err(g.invariant(
-            "gates/oc-undeclared",
-            "oc",
-            "a statistical gate declares its operating characteristic (§66.1); none is ever assumed",
-        ));
+        let what = "a statistical gate declares its operating characteristic (§66.1); none is ever assumed";
+        return Err(g.invariant("gates/oc-undeclared", "oc", what));
     }
     let mut o = g.table("oc")?;
     if o.opt_bool("study_decl")? == Some(true) {
         o.finish()?;
         return Ok(Some(OperatingCharacteristic::InStudyDecl));
     }
-    let good = (rate(&mut o, "p_good")?, rate(&mut o, "pass_at_good")?);
-    let bad = if o.has("p_bad") {
-        Some((rate(&mut o, "p_bad")?, rate(&mut o, "pass_at_bad")?))
-    } else {
-        None
-    };
+    let trials = o.uint("trials")?;
     let rule = CountedRule {
-        trials: o.uint("trials")?,
+        trials,
         at_least: o.opt_uint("at_least")?.unwrap_or(0),
-        at_most: match o.opt_uint("at_most")? {
-            Some(n) => n,
-            None => o.uint("trials")?,
-        },
-        good,
-        bad,
+        at_most: o.opt_uint("at_most")?.unwrap_or(trials),
+        good: (rate(&mut o, "p_good")?, rate(&mut o, "pass_at_good")?),
+        bad: o.opt("p_bad", |o, k| Ok((rate(o, k)?, rate(o, "pass_at_bad")?)))?,
     };
     if rule.trials == 0 || rule.at_least > rule.at_most || rule.at_most > rule.trials {
         return Err(o.invariant("gates/oc", "trials", "no number of hits could pass"));
@@ -344,140 +345,85 @@ fn gate_row(mut g: Obj) -> R<GateRow> {
     let section = g.text("section")?;
     let phase = phase(&mut g, "phase")?;
     let phase_text = g.text("phase_text")?;
-    let kind = match g.opt_str("kind")? {
-        Some(k) => match GATE_KINDS
-            .iter()
-            .find(|(c, _)| k.len() == 1 && k.starts_with(*c))
-        {
-            Some((c, _)) => Some(*c),
-            None => {
-                return g.fail(
-                    ErrorKind::BadValue,
-                    "kind",
-                    format!("{k:?} is not one of P K R F I A D X"),
-                );
-            }
-        },
-        None => None,
-    };
-    let claim_kind = g.opt_str("claim_kind")?;
-    let kind_source = opt_text(&mut g, "kind_source")?;
-    let authority = g.opt_str("predicate_authority")?;
-    let home = opt_text(&mut g, "predicate_home")?;
-    let text = opt_text(&mut g, "predicate_text")?;
-    let digest = match g.opt_str("predicate_digest")? {
-        Some(d) => Some(hex64(&g, "predicate_digest", &d)?),
-        None => None,
-    };
-    let cited_only = g.opt_bool("cited_only")?;
-    let cited_note = opt_text(&mut g, "cited_note")?;
-    let pointer_to = opt_key(&mut g, "pointer_to")?;
-    let cross_reference = opt_text(&mut g, "cross_reference")?;
-    let fail_to = opt_text(&mut g, "fail_to")?;
-    let owner = opt_text(&mut g, "owner")?;
-    let planted_honest = opt_text(&mut g, "planted_honest")?;
-    let subject = opt_text(&mut g, "subject")?;
-    let oc = oc(&mut g)?;
-    let aliases = match g.opt_strs("aliases")? {
-        Some(a) => {
-            if let Some(bad) = a.iter().find(|x| !is_gate_key(x)) {
-                return g.fail(
-                    ErrorKind::BadId,
-                    "aliases",
-                    format!("{bad:?} is not a gate key"),
-                );
-            }
-            a
+    let kind = g.opt("kind", |g, k| {
+        let s = g.str(k)?;
+        let mut all = GATE_KINDS.into_iter();
+        match all.find(|(letter, _)| s.len() == 1 && s.starts_with(*letter)) {
+            Some(found) => Ok(found),
+            None => g.bad(k, format!("{s:?} is not one of P K R F I A D X")),
         }
-        None => Vec::new(),
-    };
+    })?;
+    let (kind, want) = kind.unzip();
+    let want = want.flatten();
+    let claim_kind = g.opt_str("claim_kind")?;
+    let kind_source = g.opt("kind_source", Obj::text)?;
+    let authority = g.opt_str("predicate_authority")?;
+    let home = g.opt("predicate_home", Obj::text)?;
+    let text = g.opt("predicate_text", Obj::text)?;
+    let digest = g.opt("predicate_digest", hex64)?;
+    let cited_only = g.opt_bool("cited_only")?;
+    let cited_note = g.opt("cited_note", Obj::text)?;
+    let pointer_to = g.opt("pointer_to", key)?;
+    let cross_reference = g.opt("cross_reference", Obj::text)?;
+    let fail_to = g.opt("fail_to", Obj::text)?;
+    let owner = g.opt("owner", Obj::text)?;
+    let planted_honest = g.opt("planted_honest", Obj::text)?;
+    let subject = g.opt("subject", Obj::text)?;
+    let oc = oc(&mut g)?;
+    let aliases = g.opt_strs("aliases")?.unwrap_or_default();
+    if let Some(bad) = aliases.iter().find(|x| !is_gate_key(x)) {
+        let what = format!("{bad:?} is not a gate key");
+        return g.fail(ErrorKind::BadId, "aliases", what);
+    }
     let mut index = Vec::new();
     for b in g.opt_tables("index")? {
-        let (arm, bind) = binding(b)?;
-        if arm.is_some() {
-            return Err(g.invariant(
-                "gates/index-arm",
-                "index",
-                "an arm belongs in `arms`, not `index`",
-            ));
-        }
+        let (None, bind) = binding(b)? else {
+            let what = "an arm belongs in `arms`, not `index`";
+            return Err(g.invariant("gates/index-arm", "index", what));
+        };
         index.push(bind);
     }
     let mut arms = BTreeMap::new();
     for b in g.opt_tables("arms")? {
-        let (arm, bind) = binding(b)?;
-        let Some(arm) = arm else {
-            return g.fail(
-                ErrorKind::MissingField,
-                "arms.arm",
-                "every registered arm names its id",
-            );
+        let (Some(arm), bind) = binding(b)? else {
+            let what = "every registered arm names its id";
+            return g.fail(ErrorKind::MissingField, "arms.arm", what);
         };
         if arms.insert(arm.clone(), bind).is_some() {
-            return Err(g.invariant(
-                "gates/duplicate-arm",
-                "arms",
-                format!("arm {id}:{arm} is registered twice"),
-            ));
+            let what = format!("arm {id}:{arm} is registered twice");
+            return Err(g.invariant("gates/duplicate-arm", "arms", what));
         }
     }
     // §64.2: a claim gate names exactly its letter's claim kind; a control gate names none.
-    let want = kind.and_then(|k| {
-        GATE_KINDS
-            .iter()
-            .find(|(c, _)| *c == k)
-            .and_then(|(_, ck)| *ck)
-    });
     if claim_kind.as_deref() != want {
-        return Err(g.invariant(
-            "gates/claim-kind",
-            "claim_kind",
-            format!("kind {kind:?} requires claim kind {want:?}, found {claim_kind:?}"),
-        ));
+        let what = format!("kind {kind:?} requires claim kind {want:?}, found {claim_kind:?}");
+        return Err(g.invariant("gates/claim-kind", "claim_kind", what));
     }
     if kind.is_some() != kind_source.is_some() {
-        return Err(g.invariant(
-            "gates/claim-kind",
-            "kind_source",
-            "a kind names its source, and only a kind does",
-        ));
+        let what = "a kind names its source, and only a kind does";
+        return Err(g.invariant("gates/claim-kind", "kind_source", what));
     }
     if section == "index" && kind.is_some() {
-        return Err(g.invariant(
-            "gates/index-only",
-            "kind",
-            "an index-only key has no register kind",
-        ));
+        let what = "an index-only key has no register kind";
+        return Err(g.invariant("gates/index-only", "kind", what));
     }
     if section != "index" && kind.is_none() {
-        return g.fail(
-            ErrorKind::MissingField,
-            "kind",
-            "a register row carries its kind letter",
-        );
+        let what = "a register row carries its kind letter";
+        return g.fail(ErrorKind::MissingField, "kind", what);
     }
     let predicate = match (text, digest, authority.as_deref(), cited_only, cited_note) {
         (Some(text), Some(digest), Some(a @ ("register" | "summary")), None, None) => {
             // `predicate_home` is the register's § column; a summary row must name it, since that Part's
             // predicate is the authoritative one (§66.9)
-            let summary_home = match (a, home) {
-                ("summary", Some(h)) => Some(h),
-                ("summary", None) => {
-                    return Err(g.invariant(
-                        "gates/summary-home",
-                        "predicate_home",
-                        "a summary row names the Part whose predicate is authoritative",
-                    ));
-                }
-                _ => None,
-            };
+            let summary_home = home.filter(|_| a == "summary");
+            if a == "summary" && summary_home.is_none() {
+                let what = "a summary row names the Part whose predicate is authoritative";
+                return Err(g.invariant("gates/summary-home", "predicate_home", what));
+            }
             let recomputed = Digest32::of_content(text.as_bytes());
             if recomputed != digest {
-                return Err(g.invariant(
-                    "gates/predicate-digest",
-                    "predicate_digest",
-                    format!("registered {digest}, the text's BLAKE3 is {recomputed}"),
-                ));
+                let what = format!("registered {digest}, the text's BLAKE3 is {recomputed}");
+                return Err(g.invariant("gates/predicate-digest", "predicate_digest", what));
             }
             GatePredicate::Registered {
                 text,
@@ -487,19 +433,13 @@ fn gate_row(mut g: Obj) -> R<GateRow> {
         }
         (None, None, None, Some(true), Some(note)) => GatePredicate::CitedOnly { note },
         (_, _, Some(a), _, _) if a != "register" && a != "summary" => {
-            return g.fail(
-                ErrorKind::BadValue,
-                "predicate_authority",
-                format!("{a:?} is not register or summary"),
-            );
+            let what = format!("{a:?} is not register or summary");
+            return g.bad("predicate_authority", what);
         }
         _ => {
-            return Err(g.invariant(
-                "gates/predicate",
-                "predicate_text",
-                "a row either registers a predicate (text, digest, authority) or is cited only (cited_only = true \
-                 and a note), never both and never neither",
-            ));
+            let what = "a row either registers a predicate (text, digest, authority) or is cited only (cited_only = true \
+                        and a note), never both and never neither";
+            return Err(g.invariant("gates/predicate", "predicate_text", what));
         }
     };
     g.finish()?;
@@ -537,31 +477,29 @@ impl RegistrySchema for Gates {
         let t = document(NAME, bytes)?;
         let mut root = Obj::root(NAME, &t);
         root.version("schema_version", 1)?;
-        let predicate_digest_rule = root.text("predicate_digest_rule")?;
-        let predicate_canonical_form = root.text("predicate_canonical_form")?;
-        let alias_rule = root.text("alias_rule")?;
-        let source_register = root.text("source_register")?;
-        let s = root.str("source_register_blake3")?;
-        let source_register_blake3 = hex64(&root, "source_register_blake3", &s)?;
-        let source_index = root.text("source_index")?;
-        let s = root.str("source_index_blake3")?;
-        let source_index_blake3 = hex64(&root, "source_index_blake3", &s)?;
+        let mut rows = GatesRows {
+            predicate_digest_rule: root.text("predicate_digest_rule")?,
+            predicate_canonical_form: root.text("predicate_canonical_form")?,
+            alias_rule: root.text("alias_rule")?,
+            source_register: root.text("source_register")?,
+            source_register_blake3: hex64(&mut root, "source_register_blake3")?,
+            source_index: root.text("source_index")?,
+            source_index_blake3: hex64(&mut root, "source_index_blake3")?,
+            gates: BTreeMap::new(),
+            splits: Vec::new(),
+            retired: Vec::new(),
+            id_less_rows: Vec::new(),
+        };
+        let gates = &mut rows.gates;
         let gate_count: usize = root.uint("gate_count")?;
-        let mut gates = BTreeMap::new();
         for g in root.tables("gate")? {
             let row = gate_row(g)?;
             if gates.contains_key(&row.id) {
-                return Err(invariant(
-                    NAME,
-                    "gates/duplicate-id",
-                    &row.id,
-                    "id",
-                    "a second row for this gate",
-                ));
+                let what = "a second row for this gate";
+                return Err(invariant(NAME, "gates/duplicate-id", &row.id, "id", what));
             }
             gates.insert(row.id.clone(), row);
         }
-        let mut splits = Vec::new();
         for mut s in root.opt_tables("split")? {
             let from = key(&mut s, "from")?;
             s.set_row(from.clone());
@@ -571,79 +509,52 @@ impl RegistrySchema for Gates {
             }
             let note = s.text("note")?;
             s.finish()?;
-            splits.push(GateSplit { from, into, note });
+            rows.splits.push(GateSplit { from, into, note });
         }
-        let mut retired = Vec::new();
         for mut r in root.opt_tables("retired")? {
             let from = key(&mut r, "from")?;
             r.set_row(from.clone());
             if gates.contains_key(&from) {
-                return Err(r.invariant(
-                    "gates/alias",
-                    "from",
-                    "a retired id is not a canonical key",
-                ));
+                let what = "a retired id is not a canonical key";
+                return Err(r.invariant("gates/alias", "from", what));
             }
             let replacement = r.text("replacement")?;
             r.finish()?;
-            retired.push((from, replacement));
+            rows.retired.push((from, replacement));
         }
-        let mut id_less_rows = Vec::new();
         for mut r in root.opt_tables("id_less_row")? {
-            let section = r.text("section")?;
-            let cell = r.text("cell")?;
+            let row = (r.text("section")?, r.text("cell")?);
             r.text("note")?;
             r.finish()?;
-            id_less_rows.push((section, cell));
+            rows.id_less_rows.push(row);
         }
         root.finish()?;
         if gate_count != gates.len() {
-            return Err(invariant(
-                NAME,
-                "gates/gate-count",
-                "-",
-                "gate_count",
-                format!("gate_count {gate_count}, {} rows", gates.len()),
-            ));
+            let what = format!("gate_count {gate_count}, {} rows", gates.len());
+            return Err(invariant(NAME, "gates/gate-count", "-", "gate_count", what));
         }
         let mut seen: BTreeSet<&str> = BTreeSet::new();
         for row in gates.values() {
             for a in &row.aliases {
                 if gates.contains_key(a) || !seen.insert(a) {
-                    return Err(invariant(
-                        NAME,
-                        "gates/alias",
-                        &row.id,
-                        "aliases",
-                        format!("{a} is a canonical key or an alias of two rows"),
-                    ));
+                    let what = format!("{a} is a canonical key or an alias of two rows");
+                    return Err(invariant(NAME, "gates/alias", &row.id, "aliases", what));
                 }
             }
             if let Some(p) = &row.pointer_to
                 && !gates.contains_key(p)
             {
+                let what = format!("{p} has no row");
                 return Err(invariant(
                     NAME,
                     "gates/pointer",
                     &row.id,
                     "pointer_to",
-                    format!("{p} has no row"),
+                    what,
                 ));
             }
         }
-        Ok(GatesRows {
-            predicate_digest_rule,
-            predicate_canonical_form,
-            alias_rule,
-            source_register,
-            source_register_blake3,
-            source_index,
-            source_index_blake3,
-            gates,
-            splits,
-            retired,
-            id_less_rows,
-        })
+        Ok(rows)
     }
 
     fn count(rows: &GatesRows) -> usize {

@@ -210,6 +210,15 @@ class Honest(unittest.TestCase):
         self.assertEqual([r["from"] for r in self.doc["retired"]], ["G-PHASE-LOCK-Mk"])
         self.assertIn("C0 cross-ISA replay", [x["cell"] for x in self.doc["id_less_row"]])
 
+    def test_each_statistical_row_states_its_chances_or_leaves_them_to_the_study(self):
+        marked = {k: r["oc"] for k, r in self.rows.items() if r.get("statistical")}
+        self.assertEqual({k for k, r in self.rows.items() if "oc" in r}, set(marked))
+        study = {k for k, oc in marked.items() if oc == {"study_decl": True}}
+        self.assertEqual((len(marked), len(study)), (40, 29))
+        self.assertTrue({"G-M1-REVEALED-SLATE", "G-GYM-04", "G-MKT-02", "G-RET-05"} <= study)
+        self.assertEqual(marked["G-RET-06"], {"trials": 1000, "at_least": 0, "at_most": 38, "p_good": 0.025, "pass_at_good": 0.9949,
+                                              "p_bad": 0.05, "pass_at_bad": 0.0433})
+
     def test_the_xtask_reader_finds_g_ws_01(self):
         # xtask's registered_predicate_digest: exactly one row with that `id`, in any array of tables, 64 hex
         hits = [t for v in self.doc.values() if isinstance(v, list) for t in v if t.get("id") == "G-WS-01"]
@@ -297,6 +306,19 @@ class Planted(unittest.TestCase):
         rc, _, so, se = generate("ghost-out", plan)
         self.assertEqual(rc, 5, so + se)
         self.assertIn("index key G-NOPE-01 has no register row or alias", json.loads(se)["message"])
+
+    def test_a_rule_that_changed_and_a_new_statistical_gate(self):
+        # the plan's rule and the transcribed one must agree
+        plan = plan_copy("oc-moved", edit_register=lambda t: t.replace("accepts ≤ 38 alarms", "accepts ≤ 39 alarms"))
+        rc, _, so, se = generate("oc-moved-out", plan)
+        self.assertEqual(rc, 5, so + se)
+        self.assertIn("G-RET-06: '≤ 38 alarms' is no longer in its predicate", json.loads(se)["message"])
+        # a predicate that begins to speak of chances has to be put into one of the lists
+        plan = plan_copy("oc-new", edit_register=lambda t: t.replace(
+            "| G-WS-01 | §60.5 | commit 1 | I | Workspace lints:", "| G-WS-01 | §60.5 | commit 1 | I | A sign test over workspace lints:"))
+        rc, _, so, se = generate("oc-new-out", plan)
+        self.assertEqual(rc, 5, so + se)
+        self.assertIn("G-WS-01: its predicate speaks of statistics", json.loads(se)["message"])
 
     def test_an_unknown_kind_letter(self):
         plan = plan_copy("kind", edit_register=lambda t: t.replace("| G-M0-CROSSWALK | M0 | K |",

@@ -921,6 +921,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "forl-vv"
+version = "0.0.0"
+dependencies = [
+ "forl-registry",
+ "forl-types",
+ "forl-wire",
+]
+
+[[package]]
 name = "forl-warrant"
 version = "0.0.0"
 dependencies = [
@@ -2748,6 +2757,7 @@ dependencies = [
  "forl-src",
  "forl-store",
  "forl-types",
+ "forl-vv",
  "forl-wire",
  "proc-macro2",
  "serde_json",

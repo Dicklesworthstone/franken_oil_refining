@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "rows": [
+    {
+      "qoi": "quantity.fixture",
+      "context": "a second context for one gate",
+      "kind": "KnownAnswers",
+      "build": "M0",
+      "owner_crates": [
+        "forl-qty"
+      ],
+      "exactness": "XExact",
+      "determinism": "C4Uncontrolled",
+      "host_scope": "OneHost",
+      "implementation": "Partial",
+      "mandatory_gates": [
+        "G-QTY-01"
+      ],
+      "gates": [
+        {
+          "gate": "G-QTY-01",
+          "planted": "a sum over two axes",
+          "honest": "a sum over one axis"
+        }
+      ],
+      "wording": "A fixture: an M0 crate under an M0 gate."
+    }
+  ]
+}

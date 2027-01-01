@@ -11,7 +11,7 @@ rows. BD-032 compiles the owner-ruling lint that BD-001's Day-1 checker anticipa
 
 - `RegistrySchema`: one per registry (`NAME`, `SCHEMA_VERSION`, `PHASE`, `OWNER`, `parse(&[u8])`, `count`). The
   schemas live in `schemas`: aliases, archive_snapshots, calendars and priority (M0; schema owner BD-060), close_policy, crates, decision_classes and
-  human_acts (M0; schema owner BD-079), deps_allowlist, gates (BD-086), goals (RC-14), human_budget, loc_budget, milestones,
+  human_acts (M0; schema owner BD-079), deps_allowlist, gates and gate_runs (BD-086), goals (RC-14), human_budget, loc_budget, milestones,
   open_data_02_rows, owner_rulings, premise_attribution, refusals, sources (schema owner BD-035), tenants and units (M0; schema owner BD-043). `SCHEMAS` lists them; adding
   a registry means adding it there, which puts it under the fuzz test and the CI lint.
 - `hydrate::<S>(installed, bytes)` parses only when `S::PHASE` is installed; otherwise `NotInstalled`, without reading
@@ -48,7 +48,17 @@ rows. BD-032 compiles the owner-ruling lint that BD-001's Day-1 checker anticipa
   `priority/role-order`. `src/schemas/clock.rs` lists every rule.
 - `gates` (BD-086; §66, §70.17) holds each gate's phase, kind, arms, predicate text and digest. A row with `statistical = true` says how
   often the gate passes a good and a bad subject: a counting rule with both chances, or that the study declares them. Without either it is
-  `gates/oc-undeclared`, and a rule that nothing could pass is `gates/oc`.
+  `gates/oc-undeclared`, and a rule that nothing could pass is `gates/oc`. `schemas::admit_gates(gates, milestones)` refuses a gate that is
+  due before any of its crates exists (`gates/before-its-slice`, INV-VV-06).
+- `lgate::check(gates, beads, installed, all_phases)` (L-GATE, BD-086; §71.2 rule 4): every gate and arm has one producer bead of a
+  fitting phase, or points to a row that has one, and every `gate:` label resolves. A row that is only cited is held. The caller
+  passes the beads through `Labelled`, so the crate does no IO. It stands here and not in `forl-vv` because `xtask lint gates` runs
+  from week 0 on, and `forl-vv` begins with M0.
+- `gate_runs` (BD-086; §66.1, FE-41) holds each producer's record byte for byte beside its BLAKE3. The gate, the verdict and the rest are
+  read out of the record: `gate_runs/record-digest`, `gate_runs/record`, `gate_runs/duplicate`.
+- `schemas::read_claims(bytes)` (BD-086; §65.2) reads `forl-claims.json`, the only JSON file here and no entry of `SCHEMAS`. A row that lists no
+  gate, a mandatory gate that it does not bind, and a second row for one quantity, context and build are refused (`claims/no-gate`,
+  `claims/mandatory-unbound`, `claims/duplicate-key`). What the rows mean is `forl-vv`'s check.
 - `units` (BD-043.1; §57.4) is rendered from forl-qty's table and is not written by hand; that crate's
   `tests/bd_043_1.rs` compares the bytes. The parser takes no row for granted: a unit twice is `units/duplicate-id`, a
   unit of no dimension or a dimension without its base unit `units/dimension`, and a factor that is not a positive
@@ -97,8 +107,9 @@ runs them with the loader (`xtask lint registries --installed M0`) and writes `e
 ```charter
 families = [
   { name = "root", paths = ["src/lib.rs"] },
-  { name = "parser_core", paths = ["src/error.rs", "src/ids.rs", "src/nfc.rs", "src/nfc_tables.rs", "src/phase.rs", "src/read.rs", "src/toml.rs"], forbid_imports = ["schemas", "owner_lint"] },
+  { name = "parser_core", paths = ["src/error.rs", "src/ids.rs", "src/nfc.rs", "src/nfc_tables.rs", "src/phase.rs", "src/read.rs", "src/toml.rs"], forbid_imports = ["schemas", "owner_lint", "lgate"] },
   { name = "schemas", paths = ["src/schemas/**/*.rs"] },
+  { name = "lgate", paths = ["src/lgate.rs"] },
   { name = "owner_lint", paths = ["src/owner_lint.rs"] },
 ]
 ```

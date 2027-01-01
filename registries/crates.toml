@@ -1156,4 +1156,7 @@ first = "WK0"
 kloc_m6 = "cap"
 deps = []
 any_deps = true
+features = [
+    { name = "vv", phase = "M0", note = "Not in §60.4. BD-086: `check-forl-claims`, whose rules are forl-vv's. xtask begins with WK0 and forl-vv with M0" },
+]
 note = "lints, `archive` (WK0), matdb-pack driver, `loc`; dev only"

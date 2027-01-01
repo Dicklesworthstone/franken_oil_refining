@@ -1,0 +1,27 @@
+[package]
+name = "forl-vv"
+description = "Which gate holds which claim, what a gate run binds, and the lints over both (BD-086)"
+version.workspace = true
+edition.workspace = true
+license-file.workspace = true
+publish.workspace = true
+repository.workspace = true
+
+[features]
+# One set per phase. Each is empty until that phase's bead gives it the crates that its checks need.
+vv-m0 = []
+vv-m1 = []
+vv-m2 = []
+vv-m3 = []
+vv-m4 = []
+vv-m5 = []
+vv-m6 = []
+challenge = []
+
+[dependencies]
+forl-registry = { workspace = true }
+forl-types = { workspace = true }
+forl-wire = { workspace = true }
+
+[lints]
+workspace = true

@@ -263,7 +263,7 @@ fn snapshot(mut o: Obj<'_>) -> R<Snapshot> {
         return o.fail(
             ErrorKind::BadValue,
             "retrieved_utc",
-            format!("{retrieved_utc:?} is not YYYY-MM-DDTHH:MM:SSZ"),
+            format!("{retrieved_utc:?} is not YYYY-MM-DDTHH:MM:SSZ between 1677 and 2262"),
         );
     }
     let missing = o.strs("missing")?;
