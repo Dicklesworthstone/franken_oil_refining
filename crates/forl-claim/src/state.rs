@@ -103,6 +103,19 @@ pub enum EpistemicTag {
 }
 
 impl EpistemicTag {
+    pub const ALL: [Self; 10] = [
+        Self::Known,
+        Self::Estimated,
+        Self::Stale,
+        Self::Pending,
+        Self::Unknown,
+        Self::NotObservable,
+        Self::Indeterminate,
+        Self::Conflicted,
+        Self::Redacted,
+        Self::NotApplicable,
+    ];
+
     /// Canonical stable string tag used in durable claim digests (never Rust `Debug`).
     #[must_use]
     pub const fn as_str(self) -> &'static str {

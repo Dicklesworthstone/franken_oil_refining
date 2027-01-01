@@ -27,6 +27,9 @@ use std::process::Command;
 /// The lint ids this module owns (BD-024 enters them in the workspace-lint roster).
 pub const LINT_IDS: &[&str] = &["L-1", "L-2", "L-4"];
 
+/// Who may make exact integers (INV-RET-14, BD-046): the crates that keep a ledger that closes, and the crate that defines them.
+const LEDGERS: [&str; 4] = ["forl-stream", "forl-balance", "forl-ledger", "forl-claim"];
+
 // ---------------------------------------------------------------------------------------------------------------------
 // Registry
 // ---------------------------------------------------------------------------------------------------------------------
@@ -327,6 +330,8 @@ pub struct Member {
     pub dir: String,
     pub deps: Vec<DeclDep>,
     pub features: BTreeMap<String, Vec<String>>,
+    /// What it switches on in other packages, as `PACKAGE/FEATURE`: at its dependencies or through its own features.
+    pub asks: BTreeSet<String>,
     /// Test targets a dev dependency reaches: `lib (unit tests)`, `tests/<name>`, `benches/<name>`, `examples/<name>`.
     pub test_targets: Vec<String>,
     /// Package key in `packages`.
@@ -450,6 +455,7 @@ pub fn workspace_from_metadata(meta: &Value) -> Result<Workspace, (i32, String)>
             })
             .unwrap_or_default();
         let mut deps = Vec::new();
+        let mut asks = BTreeSet::new();
         for d in p["dependencies"].as_array().cloned().unwrap_or_default() {
             let dname = d["name"].as_str().unwrap_or_default().to_string();
             let kind = match d["kind"].as_str() {
@@ -460,6 +466,13 @@ pub fn workspace_from_metadata(meta: &Value) -> Result<Workspace, (i32, String)>
             };
             let optional = d["optional"].as_bool().unwrap_or(false);
             let dep_key = d["rename"].as_str().unwrap_or(&dname).to_string();
+            let through = features.values().flatten().filter_map(|x| {
+                let (on, feature) = x.split_once('/')?;
+                (on.trim_end_matches('?') == dep_key).then_some(feature)
+            });
+            let at_once = d["features"].as_array().into_iter().flatten();
+            let asked = at_once.filter_map(Value::as_str).chain(through);
+            asks.extend(asked.map(|feature| format!("{dname}/{feature}")));
             deps.push(DeclDep {
                 enabled_by: if optional {
                     enabling_features(&features, &dep_key)
@@ -502,6 +515,7 @@ pub fn workspace_from_metadata(meta: &Value) -> Result<Workspace, (i32, String)>
                 dir,
                 deps,
                 features,
+                asks,
                 test_targets,
                 key,
             },
@@ -539,7 +553,7 @@ pub fn canonical_metadata(ws: &Workspace) -> Value {
         .values()
         .map(|m| {
             json!({
-                "name": m.name, "dir": m.dir, "features": m.features, "test_targets": m.test_targets,
+                "name": m.name, "dir": m.dir, "features": m.features, "asks": m.asks, "test_targets": m.test_targets,
                 "deps": m.deps.iter().map(|d| json!({"name": d.name, "kind": d.kind.as_str(), "optional": d.optional,
                     "enabled_by": d.enabled_by, "target": d.target})).collect::<Vec<_>>(),
             })
@@ -726,6 +740,17 @@ pub fn check_graph(
                 2,
                 format!("workspace crate `{m}` has no row in registries/crates.toml"),
             ));
+        }
+    }
+    for (name, m) in ws.members.iter().filter(|(name, _)| opts.covers(name)) {
+        // The crate itself may not lend it either, neither to its tests nor through another feature such as `default`.
+        let asks = m.asks.contains("forl-claim/c0-exact")
+            && (name == "forl-claim" || !LEDGERS.contains(&name.as_str()));
+        let mut on = m.features.values().flatten();
+        if opts.runs("L-4") && (asks || name == "forl-claim" && on.any(|f| f == "c0-exact")) {
+            let detail = format!("`{name}` switches on `c0-exact`; only a ledger may");
+            let found = finding("L-4", "c0_exact", name, "forl-claim", detail);
+            report.findings.push(found);
         }
     }
     let planner = reg.planner_side();
@@ -1187,6 +1212,17 @@ pub fn lint_with(
             };
             let scan = deps_source::scan(&text, in_test_dir, &reg.formats)
                 .map_err(|e| (2, format!("source {rel} does not parse: {e}")))?;
+            // Cargo lends a feature to the whole build, so the constructor is looked for in every other crate's source too.
+            let at = |word: &str| scan.names.iter().find(|(name, _)| name == word);
+            if opts.runs("L-4")
+                && !LEDGERS.contains(&name.as_str())
+                && let (Some(_), Some((_, line))) = (at("ExactValue"), at("from_int"))
+            {
+                let detail = format!("`{name}` makes an exact integer; only a ledger may");
+                let mut found = finding("L-4", "c0_exact", name, "forl-claim", detail);
+                (found.file, found.line) = (rel.clone(), *line);
+                report.findings.push(found);
+            }
             for (used, line) in scan.names.iter().filter(|_| opts.runs("L-4")) {
                 if let Some(u) = named.get(used)
                     && let Some(only) = u.sole_importer.as_deref().filter(|only| only != name)

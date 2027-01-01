@@ -11,9 +11,15 @@ repository.workspace = true
 forl-types = { workspace = true }
 forl-qty = { workspace = true }
 
+# The exact integers of a ledger (INV-RET-14). Only forl-stream, forl-balance and forl-ledger may switch this on.
 [features]
 default = []
+c0-exact = []
 data-fitness = []
+
+[[test]]
+name = "exact"
+required-features = ["c0-exact"]
 
 [lints]
 workspace = true

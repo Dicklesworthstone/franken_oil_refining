@@ -42,11 +42,12 @@ creates = [
 ]
 # matdb is created as a manifest with no assay; its edge to forl-assay is the M1 `assay` feature (FE-02).
 # `forl-types/digest-probe` is a measuring aid for benchmarks (RC-12.1), listed here so that the closure check compiles it.
+# `forl-claim/c0-exact` is the constructor of exact integers, which only the ledgers' crates switch on (BD-046).
 # `forl-store/fsqlite` is the candidate that G-STORE-01 judges in this phase (BD-034.2, BD-294).
 # `xtask/vv` is `check-forl-claims`, `select-closure` and `beads import`, whose rules are forl-vv's (BD-086, BD-281, BD-036.1).
 features = [
     "forl-vv/vv-m0", "forl-warrant/invariants", "forl-signer/custody-proof", "forl-types/digest-probe",
-    "forl-store/fsqlite", "xtask/vv",
+    "forl-claim/c0-exact", "forl-store/fsqlite", "xtask/vv",
 ]
 
 [[milestone]]

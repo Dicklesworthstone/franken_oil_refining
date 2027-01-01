@@ -25,10 +25,23 @@ pub struct TransferRequest {
     pub at: AxisStamp,
 }
 
-/// Verified citation returned when [`TransferValidation::admits`] succeeds.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+/// What [`TransferValidation::admits`] answers. Nothing else makes one, and it holds for the claim that was asked about only.
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub struct TransferCitation {
-    pub transfer_validation_id: Digest32,
+    record: Digest32,
+    asked: TransferRequest,
+}
+
+impl TransferCitation {
+    #[must_use]
+    pub const fn transfer_validation_id(&self) -> Digest32 {
+        self.record
+    }
+
+    #[must_use]
+    pub const fn asked(&self) -> &TransferRequest {
+        &self.asked
+    }
 }
 
 /// §8.6 versioned transfer-validation record (type in `forl-claim`, admitted by `forl-calib` from M2).
@@ -245,7 +258,8 @@ impl TransferValidation {
             });
         }
         Ok(TransferCitation {
-            transfer_validation_id: self.id,
+            record: self.id,
+            asked: req.clone(),
         })
     }
 }

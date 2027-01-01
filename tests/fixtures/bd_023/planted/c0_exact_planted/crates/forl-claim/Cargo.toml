@@ -1,0 +1,12 @@
+[package]
+name = "forl-claim"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[lib]
+path = "src/lib.rs"
+
+[features]
+c0-exact = []
+default = ["c0-exact"]

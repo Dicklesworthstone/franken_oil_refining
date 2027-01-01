@@ -4,16 +4,19 @@ Layer K (tier K0, pure kernel), codename Retain. First slice scheduled at M0 (§
 
 ## Charter
 
-Universal epistemic envelope (`Claim<T>`, `ClaimBody<T>`, `ClaimWire<T>`, derived `ClaimId`), partial-order `EvidenceClass` and minimal antichain `EvidenceFloor`, distinct FE-23 enums `EvidenceLane` / `LaneSet` and `EventObservationClass`, FE-38 fields (`SubjectWorld`, `ClaimKind`, `ValidationScope`), computed `gate_eligible_for_site_claim`, `TransferValidation` pure admission (`TV-1..5`, `LN-2a`), §11.1 `ClaimState` -> §9.6 `KnowledgeState` projection, and typed NL-1..8 no-laundering checks.
+Universal epistemic envelope (`Claim<T>`, `ClaimBody<T>`, `ClaimWire`, derived `ClaimId`), partial-order `EvidenceClass` and minimal antichain `EvidenceFloor`, distinct FE-23 enums `EvidenceLane` / `LaneSet` and `EventObservationClass`, FE-38 fields (`SubjectWorld`, `ClaimKind`, `ValidationScope`), computed `gate_eligible_for_site_claim`, `TransferValidation` pure admission (`TV-1..5`, `LN-2a`), §11.1 `ClaimState` -> §9.6 `KnowledgeState` projection, and typed NL-1..8 no-laundering checks.
 
 ## API
 
 - `evidence`: `EvidenceClass`, `EvidenceFloor`, `EvidenceLane`, `LaneSet`, `EventObservationClass`, `SubjectWorld`, `ClaimKind`, `ClaimColor`, `ClaimOrigin`, `ClaimError`, `compose_color`, `project_color`.
 - `state`: `ClaimState<T>` (10 variants), `KnowledgeState<T>` (5 channel variants), `conjoin_states` (NL-5).
 - `transfer`: `TransferValidation`, `TransferRequest`, `TransferCitation`, `RevalidationTrigger`.
-- `claim`: `ClaimId`, `ValidationScope`, `ClaimBody<T>`, `Claim<T>`, `ClaimWire<T>`, `ExactInt` (sealed integer-only trait), `ExactValue<I>`.
+- `claim`: `ClaimId`, `ValidationScope`, `ClaimBody<T>`, `Claim<T>`.
+- `value`: `ClaimPayload`, `Representation<T>`, `IntervalKind`, `ExactInt` (sealed integer-only trait), `ExactValue`.
+- `wire`: `ClaimWire`.
 - `filtration`: `InfoKey`, `History`, `InfoFiltrationId`, `partition`. A history's decision key at an instant covers only what was released by then. A later correction, a scenario label or a private run id cannot change it.
-- `no_launder`: `EdgeKind`, `DerivedInput`, `derive_epistemic`, `compute_calibration_score` (NL-8).
+- `entry`: `Statement<T>`, `Vouch`, `Nobody`, `Claim::from_origin`, `Claim::to_wire`, `Claim::from_wire`, `Claim::parent`.
+- `no_launder`: `EdgeKind` (the seven edges of §7.3), `Parent`, `DerivedParent`, `derive_epistemic`, `compute_calibration_score` (NL-8).
 
 ## Invariants
 
@@ -21,10 +24,19 @@ Universal epistemic envelope (`Claim<T>`, `ClaimBody<T>`, `ClaimWire<T>`, derive
 - K0 Cx-free kernel: no clock, no RNG, no IO, no `asupersync` (INV-RT-03).
 - `EvidenceLane` and `EventObservationClass` are distinct enums, never merged (FE-23).
 - Non-promotable lanes and world subjects always compute `gate_eligible_for_site_claim = false` unless admitted via a current, in-scope `TransferValidation` for `Forecast` or `Counterfactual` (LN-1, LN-2, LN-2a).
+- Nobody mints evidence by writing it down (§7.3, PO-RET-07). A `ClaimBody` is plain data; a `Claim` is not. A measurement needs a record that the caller's `Vouch` holds. A computed claim takes floor, lanes, kind, rights and tenant from its `Parent`s, which only claims can make. `from_wire` accepts more than an unreviewed `Assertion` only for a claim that `Vouch` issued.
+- A claim with a pilot has that pilot in the tenants of its rights, built here or sent (LN-5, §7.6).
+- A `TransferCitation` comes only from `TransferValidation::admits` and counts for the site, unit, kind and time that it was asked about.
+- A claim about an archetype or a synthetic world always carries that lane. It may train or calibrate a model of a real site and never enters the numbers of one.
+- Decided here because the plan leaves it open: a computed claim has the least settled kind of its inputs, and the data of two pilots do not enter one claim.
+- A claim travels as `ClaimWire` (`forl.claim_wire.v1`): the sender's id and the canonical body. Each body has one spelling, and any other bytes refuse 902 `canonical_decode_rejected`. A wrong id refuses 505 `derived_id_mismatch`, a named evidence class 208.
+- `ExactValue::from_int` stands behind the feature `c0-exact`. `xtask lint deps` refuses the feature and the constructor to every crate but `forl-stream`, `forl-balance` and `forl-ledger`. The bytes of an exact integer give one back only inside a claim that `Vouch::issued` knows. Whoever reads such a claim can copy its value into another one.
+- `ClaimError::refusal` gives the registered refusal (202, 208, 212, 505, 902). No row fits a missing pilot tenant, an axis mix, an absorbed refusal, a state that no channel has, a calibration score or a malformed value at construction. These say so instead of taking a code.
+- Not done yet (BD-046): no store implements `Vouch`, so which records and issued claims exist is still the caller's word. `Representation` has no closed distribution, because no crate defines one.
 - Empty `LaneSet` refuses at construction.
 - `ClaimId = BLAKE3("forl.claim.v1" || canonical(ClaimBody))`; wrong asserted id refuses on wire decode.
 - `ExactValue` holds only sealed integer types (`i64`, `i128`; INV-RET-14).
-- FORL dependencies: `forl-types`, `forl-qty` (§60.3). Features: `data-fitness` (M2, off by default).
+- FORL dependencies: `forl-types`, `forl-qty` (§60.3). Features, both off by default: `c0-exact` (M0) and `data-fitness` (M2).
 
 ## Determinism
 
@@ -39,7 +51,7 @@ C0/C1 pure deterministic functions over canonical bytes and sorted sets (`BTreeS
 ```charter
 families = [
   { name = "root", paths = ["src/lib.rs"] },
-  { name = "claim_core", paths = ["src/claim.rs", "src/evidence.rs", "src/state.rs"] },
+  { name = "claim_core", paths = ["src/claim.rs", "src/entry.rs", "src/evidence.rs", "src/state.rs", "src/value.rs", "src/wire.rs"] },
   { name = "guards", paths = ["src/no_launder.rs", "src/transfer.rs"] },
   { name = "information", paths = ["src/filtration.rs"], forbid_imports = ["claim_core", "guards"] },
 ]

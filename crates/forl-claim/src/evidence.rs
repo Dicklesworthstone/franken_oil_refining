@@ -1,7 +1,10 @@
 //! Evidence classes, antichain `EvidenceFloor`, FE-23 `EvidenceLane`/`LaneSet`/
 //! `EventObservationClass`, FE-38 subject/kind tags, and claim colours (§7.4–§7.5, §8.2; BD-046).
 
-use forl_types::{Digest32, Encoder, TenantId};
+use crate::no_launder::Parent;
+use forl_types::{
+    DecodeError, Digest32, DigestMismatch, Encoder, Refusal, RefusalAdapterError, TenantId,
+};
 use std::cmp::Ordering;
 use std::collections::BTreeSet;
 use std::fmt;
@@ -13,11 +16,10 @@ pub enum ClaimError {
     EmptyLaneSet,
     /// Caller attempted to construct or override an evidence class/kind directly (PO-RET-07).
     CallerSetEvidenceRefused { detail: &'static str },
+    /// Nobody vouches for the record or the claim that this evidence is said to come from.
+    NotVouchedFor { what: &'static str },
     /// Wire decode failed integrity check (`ClaimId` != recomputed canonical body digest).
-    DerivedIdMismatch {
-        expected: Digest32,
-        actual: Digest32,
-    },
+    DerivedIdMismatch(DigestMismatch),
     /// World lane (`ArchetypeSimulated` or `SyntheticTruth`) cannot become a real-target
     /// `Observation` or `AdministrativeRecord` (LN-1, LN-2).
     WorldOriginPromotionRefused { detail: &'static str },
@@ -39,8 +41,52 @@ pub enum ClaimError {
     RefusalAbsorbing,
     /// NL-8: hand-entered or non-fixed-slot calibration score refused.
     CalibrationScoreInvalid { detail: &'static str },
-    /// Missing required wire field.
+    /// A field holds what its type does not allow.
     WireMalformed { field: &'static str },
+    /// These bytes are no claim.
+    Undecodable(DecodeError),
+}
+
+impl ClaimError {
+    /// The registered refusal of this error (§60.9). An error that has no row there says so instead of inventing a code.
+    pub fn refusal(&self) -> Result<Refusal, RefusalAdapterError> {
+        let (code, subcase) = match self {
+            Self::EmptyLaneSet => (208, Some("lane_set_empty")),
+            Self::CallerSetEvidenceRefused { .. } | Self::NotVouchedFor { .. } => (208, None),
+            Self::WorldOriginPromotionRefused { .. } => (202, None),
+            Self::TransferValidationMissing => (212, Some("transfer_validation_missing")),
+            Self::TransferValidationExpired { .. } => (212, Some("transfer_validation_expired")),
+            Self::OutsideValidationScope { .. } => (212, Some("outside_validation_scope")),
+            Self::HoldoutNotIndependent { .. } => (212, Some("holdout_not_independent")),
+            Self::DerivedIdMismatch(error) => return Refusal::try_from(error),
+            Self::Undecodable(error) => return Refusal::try_from(error),
+            Self::PilotTenantRequired
+            | Self::NotChannelRepresentable { .. }
+            | Self::TimeAxisMismatch
+            | Self::RefusalAbsorbing
+            | Self::CalibrationScoreInvalid { .. }
+            | Self::WireMalformed { .. } => {
+                return Err(RefusalAdapterError::Unregistered {
+                    kind: "ClaimError",
+                    what: self.to_string(),
+                });
+            }
+        };
+        let what = self.to_string();
+        Ok(Refusal::new(code, subcase, "forl-claim", what)?)
+    }
+}
+
+impl From<DigestMismatch> for ClaimError {
+    fn from(error: DigestMismatch) -> Self {
+        Self::DerivedIdMismatch(error)
+    }
+}
+
+impl From<DecodeError> for ClaimError {
+    fn from(error: DecodeError) -> Self {
+        Self::Undecodable(error)
+    }
 }
 
 impl fmt::Display for ClaimError {
@@ -53,12 +99,8 @@ impl fmt::Display for ClaimError {
             Self::CallerSetEvidenceRefused { detail } => {
                 write!(f, "caller-set evidence or class refused: {detail}")
             }
-            Self::DerivedIdMismatch { expected, actual } => {
-                write!(
-                    f,
-                    "derived_id_mismatch: asserted {expected}, recomputed {actual}"
-                )
-            }
+            Self::NotVouchedFor { what } => write!(f, "nobody vouches for {what}"),
+            Self::DerivedIdMismatch(error) => error.fmt(f),
             Self::WorldOriginPromotionRefused { detail } => {
                 write!(f, "non-promotion violation (LN-1/LN-2): {detail}")
             }
@@ -101,6 +143,7 @@ impl fmt::Display for ClaimError {
             Self::WireMalformed { field } => {
                 write!(f, "ClaimWire missing or invalid field: {field}")
             }
+            Self::Undecodable(error) => error.fmt(f),
         }
     }
 }
@@ -361,6 +404,12 @@ pub enum EventObservationClass {
 }
 
 impl EventObservationClass {
+    pub const ALL: [Self; 3] = [
+        Self::ObservedRegulatorOrSatellite,
+        Self::ReportedDisclosure,
+        Self::InferredFromAggregates,
+    ];
+
     pub const fn as_str(self) -> &'static str {
         match self {
             Self::ObservedRegulatorOrSatellite => "ObservedRegulatorOrSatellite",
@@ -413,6 +462,14 @@ pub enum ClaimKind {
 }
 
 impl ClaimKind {
+    pub const ALL: [Self; 5] = [
+        Self::Observation,
+        Self::Forecast,
+        Self::Counterfactual,
+        Self::ArithmeticIdentity,
+        Self::AdministrativeRecord,
+    ];
+
     pub const fn as_str(self) -> &'static str {
         match self {
             Self::Observation => "Observation",
@@ -463,23 +520,31 @@ pub fn project_color(floor: &EvidenceFloor, has_calibration_admission: bool) -> 
 /// Fixes evidence class, kind, and FE-38 fields so callers can never launder evidence classes.
 #[derive(Clone, Debug)]
 pub enum ClaimOrigin {
-    /// Instrument, lab QA, or `forl-observe` channel value -> `Measured`, `Observation`.
+    /// Instrument, lab QA, or `forl-observe` channel value -> `Measured`, `Observation`. `record` is the QA record or
+    /// the channel value; the caller's [`Vouch`](crate::Vouch) has to know it.
     InstrumentOrLabQa {
+        record: Digest32,
         lane: EvidenceLane,
         subject: SubjectWorld,
         observation_class: Option<EventObservationClass>,
         pilot_tenant: Option<TenantId>,
     },
-    /// Registered deterministic transform -> `Derived` ceiling over parent floors.
+    /// Registered deterministic transform -> `Derived` ceiling. Floor, lanes, kind, rights and tenant come from the
+    /// claims that it computes with.
     DeterministicTransform {
-        parent_floors: Vec<EvidenceFloor>,
-        parent_lanes: Vec<LaneSet>,
+        parents: Vec<Parent>,
         subject: SubjectWorld,
-        kind: ClaimKind,
-        pilot_tenant: Option<TenantId>,
     },
-    /// Uncalibrated kernel/model output -> `ModelledUncalibrated`.
+    /// An integer ledger that closes -> an `ArithmeticIdentity` with the class of what it adds up. Its value has to be exact,
+    /// and only the crates that keep such ledgers can make one (INV-RET-14).
+    LedgerClosure {
+        parents: Vec<Parent>,
+        subject: SubjectWorld,
+    },
+    /// Uncalibrated kernel/model output -> `ModelledUncalibrated`, or less if an input is less. `inputs` are the claims
+    /// that it computes with, was trained on or is calibrated by.
     ModelKernel {
+        inputs: Vec<Parent>,
         subject: SubjectWorld,
         lanes: LaneSet,
         kind: ClaimKind,

@@ -4,14 +4,20 @@
 #![forbid(unsafe_code)]
 
 mod claim;
+mod entry;
 mod evidence;
 pub mod filtration;
 mod no_launder;
 mod state;
 mod transfer;
+mod value;
+mod wire;
 
 pub use claim::*;
+pub use entry::*;
 pub use evidence::*;
 pub use no_launder::*;
 pub use state::*;
 pub use transfer::*;
+pub use value::*;
+pub use wire::*;

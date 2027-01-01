@@ -1,33 +1,77 @@
 //! Typed no-laundering checks NL-1..8 (§8.4; BD-047).
 
+use crate::claim::ClaimId;
 use crate::evidence::{
-    ClaimColor, ClaimError, EvidenceFloor, LaneSet, compose_color, project_color,
+    ClaimColor, ClaimError, ClaimKind, EvidenceFloor, LaneSet, SubjectWorld, compose_color,
+    project_color,
 };
 use crate::state::{EpistemicTag, conjoin_epistemic};
-use forl_types::RightsLabel;
+use forl_types::{RightsLabel, TenantId};
 
-/// Provenance edge kind governing what propagates across a derivation (§7.3, §8.4, EDR C05).
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+/// How one claim enters another (the table of §7.3; EDR C05). Rights pass along every edge (NL-7).
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub enum EdgeKind {
     NumericDependency,
     ObservationSupport,
     ModelTraining,
+    /// The record that resolved the model's forecasts. It says how good the model is and adds no evidence of its own.
     Calibration,
-    /// Documentation/review edges propagate rights (NL-7) but NEVER upgrade value/floor/colour.
+    /// A document about a value. It neither contaminates nor improves it.
     OriginDocumentation,
+    /// The earlier claim that this one replaces. Its evidence stays its own.
+    Supersession,
+    /// A person's review of an import. By itself it raises nothing (§12.2).
+    Review,
 }
 
 impl EdgeKind {
+    pub const ALL: [Self; 7] = [
+        Self::NumericDependency,
+        Self::ObservationSupport,
+        Self::ModelTraining,
+        Self::Calibration,
+        Self::OriginDocumentation,
+        Self::Supersession,
+        Self::Review,
+    ];
+
     #[must_use]
     pub const fn propagates_epistemic_floor(self) -> bool {
         matches!(
             self,
-            Self::NumericDependency
-                | Self::ObservationSupport
-                | Self::ModelTraining
-                | Self::Calibration
+            Self::NumericDependency | Self::ObservationSupport | Self::ModelTraining
         )
     }
+
+    #[must_use]
+    pub const fn propagates_lanes(self) -> bool {
+        !matches!(self, Self::OriginDocumentation | Self::Review)
+    }
+
+    /// The name that a claim's digest covers.
+    #[must_use]
+    pub const fn as_str(self) -> &'static str {
+        match self {
+            Self::NumericDependency => "NumericDependency",
+            Self::ObservationSupport => "ObservationSupport",
+            Self::ModelTraining => "ModelTraining",
+            Self::Calibration => "Calibration",
+            Self::OriginDocumentation => "OriginDocumentation",
+            Self::Supersession => "Supersession",
+            Self::Review => "Review",
+        }
+    }
+}
+
+/// A claim as an input of another one. Only [`Claim::parent`](crate::Claim::parent) makes one, so nobody can write down
+/// an input that was never claimed.
+#[derive(Clone, Debug)]
+pub struct Parent {
+    pub(crate) id: ClaimId,
+    pub(crate) kind: ClaimKind,
+    pub(crate) world: SubjectWorld,
+    pub(crate) tenant: Option<TenantId>,
+    pub(crate) hands_on: DerivedParent,
 }
 
 /// Summary of one parent claim feeding a derivation.
@@ -64,17 +108,13 @@ pub fn derive_epistemic(
         return Err(ClaimError::WireMalformed { field: "parents" });
     }
     // NL-6: any refused input absorbs unless a declared fallback exists.
-    if parents.iter().any(|p| p.refused) && !declared_fallback_for_refusal {
+    let refused = |p: &DerivedParent| p.refused && p.edge.propagates_epistemic_floor();
+    if parents.iter().any(refused) && !declared_fallback_for_refusal {
         return Err(ClaimError::RefusalAbsorbing);
     }
 
     // NL-7: rights take monotone union along EVERY edge (including OriginDocumentation).
     let rights = RightsLabel::union(parents.iter().map(|p| &p.rights));
-    let mut lanes = parents[0].lanes;
-    for p in &parents[1..] {
-        lanes = lanes.union(p.lanes);
-    }
-
     let epistemic_parents: Vec<&DerivedParent> = parents
         .iter()
         .filter(|p| p.edge.propagates_epistemic_floor())
@@ -83,6 +123,11 @@ pub fn derive_epistemic(
         return Err(ClaimError::WireMalformed {
             field: "epistemic_parents",
         });
+    }
+
+    let mut lanes = epistemic_parents[0].lanes;
+    for p in parents.iter().filter(|p| p.edge.propagates_lanes()) {
+        lanes = lanes.union(p.lanes);
     }
 
     // NL-2: minimal antichain of parent floors, capped at Derived.

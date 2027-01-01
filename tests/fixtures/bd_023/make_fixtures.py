@@ -43,7 +43,8 @@ def crate_manifest(name, c):
         for d in c.get(kind, []):
             path = f"../../stubs/{d}" if d in STUBS else f"../{d}"
             opt = ", optional = true" if d in c.get("optional", {}) and kind == "deps" else ""
-            sections[key].append(dep_line(d, f'path = "{path}"{opt}'))
+            asked = f", features = {json.dumps(c['asks'][d])}" if d in c.get("asks", {}) else ""
+            sections[key].append(dep_line(d, f'path = "{path}"{opt}{asked}'))
     for key, lines in sections.items():
         if lines:
             out.append(f"\n[{key}]\n" + "".join(lines))
@@ -116,6 +117,9 @@ same_layer = [{ to = "forl-ka", declared = "K1->K1" }]
 F = lambda lint, sub, crate, to="": {"lint": lint, "subcase": sub, "crate": crate, "edge_to": to}
 FF = lambda lint, sub, crate, file: {"lint": lint, "subcase": sub, "crate": crate, "file": file}
 
+CLAIM = {"features": {"c0-exact": []}}
+EXACT = LIB + "use forl_claim::ExactValue as Cents;\n\npub fn paid() -> Cents {\n    Cents::from_int(5_i64)\n}\n"
+
 # case name -> (kind, crates, expected exit, expected findings, extras)
 CASES = {
     # --- L-1 planted
@@ -154,6 +158,14 @@ CASES = {
                                     [F("L-4", "confinement", "forl-stream", "asupersync")], {}),
     "dev_only_fs_qty_planted": ("planted", {"forl-stream": {"dev": ["fs-qty"]}}, 8,
                                 [F("L-4", "confinement", "forl-stream", "fs-qty")], {}),
+    "c0_exact_planted": ("planted", {"forl-ledger": {"deps": ["forl-claim"], "asks": {"forl-claim": ["c0-exact"]}, "src": EXACT},
+                                     "forl-world": {"dev": ["forl-claim"], "asks": {"forl-claim": ["c0-exact"]}},
+                                     "forl-plan": {"deps": ["forl-claim"], "features": {"exact": ["forl-claim/c0-exact"]}},
+                                     "forl-recon": {"deps": ["forl-claim"], "src": EXACT},
+                                     "forl-claim": {"features": {"c0-exact": [], "default": ["c0-exact"]}}}, 8,
+                         [F("L-4", "c0_exact", "forl-world", "forl-claim"), F("L-4", "c0_exact", "forl-plan", "forl-claim"),
+                          F("L-4", "c0_exact", "forl-claim", "forl-claim"),
+                          FF("L-4", "c0_exact", "forl-recon", "crates/forl-recon/src/lib.rs")], {}),
     # --- L-2 planted
     "source_only_mutation_planted": ("planted", {"forl-types": {}, "forl-registry": {
         "deps": ["forl-types"], "src": LIB + "pub fn load() -> Vec<u8> {\n    std::fs::read(\"x\").unwrap_or_default()\n}\n"}}, 8,
@@ -183,6 +195,9 @@ CASES = {
     "m0_to_m1_with_feature_honest": ("honest", {"forl-matdb": {"deps": ["forl-assay"], "optional": {"forl-assay": "assay"}},
                                                 "forl-assay": {}}, 0, [], {}),
     "confinement_honest": ("honest", {"forl-runtime": {"deps": ["asupersync"]}}, 0, [], {}),
+    "c0_exact_honest": ("honest", {"forl-ledger": {"deps": ["forl-claim"], "asks": {"forl-claim": ["c0-exact"]}, "src": EXACT},
+                                   "forl-recon": {"deps": ["forl-claim"], "src": LIB + "pub fn read(held: forl_claim::ExactValue) -> i128 {\n"
+                                                                                  "    held.value()\n}\n"}, "forl-claim": CLAIM}, 0, [], {}),
     "fs_qty_confinement_honest": ("honest", {"forl-qty": {"deps": ["fs-qty"]}}, 0, [], {}),
     "surface_to_gym_contract_honest": ("honest", {"forl-surface": {"deps": ["forl-gym-contract"]},
                                                   "forl-gym-contract": {}}, 0, [], {}),

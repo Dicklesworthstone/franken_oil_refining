@@ -2,6 +2,47 @@
  "bead": "BD-023",
  "cases": [
   {
+   "case": "c0_exact_honest",
+   "dir": "honest/c0_exact_honest",
+   "exit": 0,
+   "findings": [],
+   "kind": "honest",
+   "registry": null
+  },
+  {
+   "case": "c0_exact_planted",
+   "dir": "planted/c0_exact_planted",
+   "exit": 8,
+   "findings": [
+    {
+     "crate": "forl-world",
+     "edge_to": "forl-claim",
+     "lint": "L-4",
+     "subcase": "c0_exact"
+    },
+    {
+     "crate": "forl-plan",
+     "edge_to": "forl-claim",
+     "lint": "L-4",
+     "subcase": "c0_exact"
+    },
+    {
+     "crate": "forl-claim",
+     "edge_to": "forl-claim",
+     "lint": "L-4",
+     "subcase": "c0_exact"
+    },
+    {
+     "crate": "forl-recon",
+     "file": "crates/forl-recon/src/lib.rs",
+     "lint": "L-4",
+     "subcase": "c0_exact"
+    }
+   ],
+   "kind": "planted",
+   "registry": null
+  },
+  {
    "case": "codec_impl_honest",
    "dir": "honest/codec_impl_honest",
    "exit": 0,

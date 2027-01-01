@@ -340,7 +340,10 @@ first = "M0"
 kloc_m6 = "10-16"
 deps = ["forl-types", "forl-qty"]
 upstream = ["fs-evidence"]
-features = [{ name = "data-fitness", phase = "M2" }]
+features = [
+    { name = "c0-exact", phase = "M0", note = "INV-RET-14: the constructor of exact integers. Only forl-stream, forl-balance and forl-ledger may switch it on (xtask lint deps)" },
+    { name = "data-fitness", phase = "M2" },
+]
 
 [[crate]]
 name = "forl-basis"

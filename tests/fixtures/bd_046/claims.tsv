@@ -1,0 +1,11 @@
+file	issued	exit	code	subcase	claim	gate_eligible
+import		0			f8a11b5fa7700e810c7cc0de8222e19569775ebbba1e3e524b3df0e7b98b11c2	no
+measured	e837e38b187cb24ce3c82594cddd7b9047bd7f38b6be097e8da0f3583482d6e1	0			e837e38b187cb24ce3c82594cddd7b9047bd7f38b6be097e8da0f3583482d6e1	yes
+measured		3	208			
+measured	f8a11b5fa7700e810c7cc0de8222e19569775ebbba1e3e524b3df0e7b98b11c2	3	208			
+wrong_id	f8a11b5fa7700e810c7cc0de8222e19569775ebbba1e3e524b3df0e7b98b11c2	8	505	derived_id_mismatch		
+named_class	f8a11b5fa7700e810c7cc0de8222e19569775ebbba1e3e524b3df0e7b98b11c2	3	208			
+unknown_field		5	902	canonical_decode_rejected		
+other_schema		5	902	canonical_decode_rejected		
+no_lanes		3	208	lane_set_empty		
+world_as_real	ace51af7a5b2dde0273be45a602e588221e74f7284648c56000118a5cc130a26	3	202			
