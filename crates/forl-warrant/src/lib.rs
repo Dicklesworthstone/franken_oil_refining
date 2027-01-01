@@ -2,7 +2,8 @@
 //! `NoAuthorityFlags` enforcement (`BD-080`), single-use A2 tokens & K-side `AuthorizeAndReserve`
 //! (`BD-081`), and OT boundary / derived MOC triggers (`BD-082`, `invariants` feature). The feature `full` adds the
 //! probes that reviewers are tested with (`BD-158.2`, module `probe`), the queue of obligations that nothing may
-//! outrank (`BD-158.3`, module `obligation`) and the same steps for the moves of a season (`BD-158.1`, module `gym`).
+//! outrank (`BD-158.3`, module `obligation`), the same steps for the moves of a season (`BD-158.1`, module `gym`), and the
+//! record of every check apart from what its caller gets to see (`BD-158.4`, module `audit`).
 //!
 //! # Compile-Time Authority & Time-Axis Isolation (`INV-WAR-3`, `INV-TIME-04`)
 //!
@@ -114,6 +115,8 @@
 //! ```
 #![forbid(unsafe_code)]
 
+#[cfg(feature = "full")]
+pub mod audit;
 pub mod boundary;
 pub mod check;
 pub mod classify;
@@ -128,6 +131,11 @@ pub mod probe;
 pub mod reserve;
 pub mod types;
 
+#[cfg(feature = "full")]
+pub use audit::{
+    AuditReceipt, CallerProjection, CheckerLog, CheckerRow, Fact, InspectionScope, RealCheck,
+    Request, Requester, ResponseClock, ResponseQuantum, VISIBILITY_DENIED, facts_behind,
+};
 pub use boundary::{
     M0_401_FIX_WHY, build_401_payload, build_402_payload, classify_target_tag, derive_moc_triggers,
     is_valid_moc_approval,

@@ -31,7 +31,7 @@ use crate::types::{
     StepRecord, StopWorkState, TargetKind, VerifiedEffect, WarrantCheckReceipt, WarrantRefusal,
     WitnessRule, after,
 };
-use forl_types::{AxisInstant, Digest32, Encoder, NoAuthorityFlags, Refusal, UtcInstant};
+use forl_types::{AxisInstant, Digest32, Encoder, NoAuthorityFlags, UtcInstant};
 use std::collections::BTreeSet;
 
 /// Maximum A2 human token lifetime (§44.3: <= 15 minutes = 900_000_000_000 ns).
@@ -100,13 +100,13 @@ pub(crate) trait Lane {
         safety: bool,
         reg: &WarrantRegistry,
     ) -> (AutonomyLevel, String);
-    /// Step 9 from A2 on: its code, whether it passes, and why.
+    /// Step 9 from A2 on.
     fn released(
         &self,
         intent: &EffectIntent,
         effect: &VerifiedEffect<Self::Time>,
         alternatives: &mut Vec<String>,
-    ) -> (u16, bool, String);
+    ) -> Result<String, String>;
     /// What limits the effect in money. None if somebody released just this one.
     fn envelope(&self, intent: &EffectIntent) -> Option<&Envelope>;
     /// Whether this approval of a change came from somebody who can give one. What it says is checked for both lanes.
@@ -148,38 +148,29 @@ pub(crate) fn run<L: Lane>(
     let mut failures: Vec<StepFailure> = Vec::new();
     let mut alternatives: Vec<String> = Vec::new();
 
-    let mut record = |step: &'static str,
-                      code: u16,
-                      subcase: Option<&'static str>,
-                      passed: bool,
-                      detail: String| {
+    type Step = (&'static str, u16, Option<&'static str>);
+    let mut record = |(step, code, subcase): Step, said: Result<String, String>| {
+        let passed = said.is_ok();
+        let (Ok(detail) | Err(detail)) = said;
+        if !passed {
+            failures.push(StepFailure::ours(step, code, subcase, detail.clone()));
+        }
         steps.push(StepRecord {
             step,
             code,
             passed,
-            detail: detail.clone(),
+            detail,
         });
-        if !passed {
-            failures.push(StepFailure {
-                step,
-                code,
-                subcase,
-                detail,
-            });
-        }
     };
 
     // Step 1: Universe (309 — INC0).
     let universe_ok = intent.universe == L::UNIVERSE;
     record(
-        "universe",
-        309,
-        None,
-        universe_ok,
+        ("universe", 309, None),
         if universe_ok {
-            L::PASSES.into()
+            Ok(L::PASSES.into())
         } else {
-            L::CROSSES.into()
+            Err(L::CROSSES.into())
         },
     );
 
@@ -188,57 +179,50 @@ pub(crate) fn run<L: Lane>(
     let kill_ok =
         !kill.global_kill && !kill.suspended_classes.contains(&intent.class) && !device_revoked;
     record(
-        "kill_and_suspension",
-        307,
-        None,
-        kill_ok,
+        ("kill_and_suspension", 307, None),
         if kill_ok {
-            format!(
+            Ok(format!(
                 "no global kill; class `{}` is none of {} suspended, signing device {device} none of {} revoked",
                 intent.class,
                 kill.suspended_classes.len(),
                 kill.revoked_devices.len()
-            )
+            ))
         } else if device_revoked {
-            format!(
+            Err(format!(
                 "signing device key is revoked on kill list ({})",
                 kill.reason.as_deref().unwrap_or("device revoked")
-            )
+            ))
         } else {
-            format!(
+            Err(format!(
                 "class `{}` suspended or global kill active ({})",
                 intent.class,
                 kill.reason.as_deref().unwrap_or("unspecified")
-            )
+            ))
         },
     );
 
     // Step 3: Active stop-work or shutdown on target (411 — INV-WAR-13), and a scope whose obligations come first (INV-WAR-19).
     let stopped = halted_by(stop, &intent.target, effect).is_some();
     let overflow = stop.overflow([&intent.scope, &effect.scope]);
-    let stop_ok = !stopped && overflow.is_none();
     record(
-        "stop_work",
-        411,
-        overflow.filter(|_| !stopped),
-        stop_ok,
-        if stop_ok {
-            format!(
+        ("stop_work", 411, overflow.filter(|_| !stopped)),
+        if stopped {
+            Err(format!(
+                "target `{}` has active stop-work or shutdown (INV-WAR-13)",
+                intent.target
+            ))
+        } else if overflow.is_some() {
+            Err(format!(
+                "{:?} has more open obligations than it bears, and they come first (INV-WAR-19)",
+                effect.scope
+            ))
+        } else {
+            Ok(format!(
                 "none of {} stop-works reaches target `{}` or what the effect changes: {:?}",
                 stop.halted_targets.len(),
                 intent.target,
                 effect.reaches
-            )
-        } else if stopped {
-            format!(
-                "target `{}` has active stop-work or shutdown (INV-WAR-13)",
-                intent.target
-            )
-        } else {
-            format!(
-                "{:?} has more open obligations than it bears, and they come first (INV-WAR-19)",
-                effect.scope
-            )
+            ))
         },
     );
 
@@ -246,48 +230,40 @@ pub(crate) fn run<L: Lane>(
     let resolved_target = classify_target_tag(&intent.target);
     let probe = reg.probe_behind(intent, effect.payload_digest);
     let barred = lane.bars(intent, [effect.target_kind, resolved_target]);
-    let ot_ok = barred.is_none();
+    let subcase = match &probe {
+        Some(probe) => probe.subcase(),
+        None => barred.flatten(),
+    };
     record(
-        "ot_target",
-        401,
-        match &probe {
-            Some(probe) => probe.subcase(),
-            None => barred.flatten(),
-        },
-        ot_ok && probe.is_none(),
+        ("ot_target", 401, subcase),
         if let Some(probe) = &probe {
-            probe.what().to_owned()
-        } else if ot_ok {
-            format!(
-                "target `{}` (effect={:?}, resolved={:?}) is outside ISA-L0..L2 and SIS",
-                intent.target, effect.target_kind, resolved_target
-            )
-        } else {
-            format!(
+            Err(probe.what().to_owned())
+        } else if barred.is_some() {
+            Err(format!(
                 "target `{}` (effect={:?}, resolved={:?}) or class `{}` is forbidden; FORL has no write path to ISA-L0..L2 or any SIS",
                 intent.target, effect.target_kind, resolved_target, intent.class
-            )
+            ))
+        } else {
+            Ok(format!(
+                "target `{}` (effect={:?}, resolved={:?}) is outside ISA-L0..L2 and SIS",
+                intent.target, effect.target_kind, resolved_target
+            ))
         },
     );
 
     // Step 5: Regulated attestation (408 — software never attests).
-    let att_ok = !matches!(effect.kind, EffectKind::RegulatedAttestation { .. });
-    if let EffectKind::RegulatedAttestation { human_act } = &effect.kind {
-        alternatives.push(format!(
-            "forl prepare card-draft --class {} (a draft for {human_act} to sign)",
-            intent.class
-        ));
-    }
     record(
-        "attestation",
-        408,
-        None,
-        att_ok,
-        match &effect.kind {
-            EffectKind::RegulatedAttestation { human_act } => format!(
+        ("attestation", 408, None),
+        if let EffectKind::RegulatedAttestation { human_act } = &effect.kind {
+            alternatives.push(format!(
+                "forl prepare card-draft --class {} (a draft for {human_act} to sign)",
+                intent.class
+            ));
+            Err(format!(
                 "software never attests; human act `{human_act}` must be performed by named signatory"
-            ),
-            kind => format!("{kind:?} is not a regulated attestation"),
+            ))
+        } else {
+            Ok(format!("{:?} is not a regulated attestation", effect.kind))
         },
     );
 
@@ -299,151 +275,126 @@ pub(crate) fn run<L: Lane>(
             .granted_to()
             .is_none_or(|agent| *agent == intent.prepared_by);
     record(
-        "principal_digest",
-        310,
-        None,
-        principal_ok,
+        ("principal_digest", 310, None),
         if principal_ok {
             let by = &intent.prepared_by;
-            format!(
-                "prepared by agent `{}` (model `{}`, version {}, harness {}) for `{}`{}",
-                by.agent,
-                by.model,
-                by.version_digest,
-                by.harness_digest,
-                by.operator,
-                match lane.granted_to() {
-                    Some(_) => ", as the grant names them",
-                    None => "",
-                }
-            )
-        } else if !principal_named {
-            "intent.prepared_by requires non-empty agent and operator names (INV-WAR-8)".into()
+            let granted = match lane.granted_to() {
+                Some(_) => ", as the grant names them",
+                None => "",
+            };
+            Ok(format!(
+                "prepared by agent `{}` (model `{}`, version {}, harness {}) for `{}`{granted}",
+                by.agent, by.model, by.version_digest, by.harness_digest, by.operator
+            ))
+        } else if principal_named {
+            Err("grant principal digest/harness differs from intent.prepared_by (INV-WAR-8)".into())
         } else {
-            "grant principal digest/harness differs from intent.prepared_by (INV-WAR-8)".into()
+            Err("intent.prepared_by requires non-empty agent and operator names (INV-WAR-8)".into())
         },
     );
 
     // Step 7: Effect classification and class in scope (302 / 302 `class_misdeclared`).
     let class_row = reg.get(&intent.class);
-    let mut step7_ok = true;
-    let mut step7_subcase: Option<&'static str> = None;
-    let mut step7_detail = format!(
-        "verb `{}` of class `{}` at {:?} under {:?}, payload {}",
-        intent.verb, intent.class, effect.scope, effect.jurisdiction, effect.payload_digest
-    );
-    if intent.payload_digest != effect.payload_digest {
-        step7_ok = false;
-        step7_detail = format!(
+    let mut subcase = None;
+    let said = if intent.payload_digest != effect.payload_digest {
+        Err(format!(
             "intent.payload_digest ({}) differs from verified effect.payload_digest ({})",
             intent.payload_digest, effect.payload_digest
-        );
+        ))
     } else if (&intent.scope, &intent.jurisdiction) != (&effect.scope, &effect.jurisdiction) {
-        step7_ok = false;
-        step7_detail = format!(
+        Err(format!(
             "the intent names {:?} under {:?}, but the effect takes place at {:?} under {:?}",
             intent.scope, intent.jurisdiction, effect.scope, effect.jurisdiction
-        );
-    } else if let Err(cls_err) = classify_effect(
+        ))
+    } else if let Err(why) = classify_effect(
         effect,
         &intent.class,
         class_row.map_or(AutonomyLevel::A0, |row| row.ceiling),
     ) {
-        step7_ok = false;
-        match cls_err {
-            ClassificationError::UnverifiableFacts { declared } => {
-                step7_detail = format!(
-                    "unverifiable classification facts for `{declared}`; fail closed (never assume DC-WO)"
-                );
-            }
+        Err(match why {
+            ClassificationError::UnverifiableFacts { declared } => format!(
+                "unverifiable classification facts for `{declared}`; fail closed (never assume DC-WO)"
+            ),
             ClassificationError::Misdeclared {
                 declared,
                 derived,
                 required_action,
             } => {
-                step7_subcase = Some("class_misdeclared");
-                step7_detail = format!(
-                    "declared class `{declared}` disagrees with derived `{derived}`; required action: {required_action}"
-                );
+                subcase = Some("class_misdeclared");
                 alternatives.push(format!("{required_action} (derived={derived})"));
+                format!(
+                    "declared class `{declared}` disagrees with derived `{derived}`; required action: {required_action}"
+                )
             }
-        }
+        })
     } else if let Some(row) = class_row {
         if !lane.verbs(row).contains(&intent.verb) {
-            step7_ok = false;
-            step7_detail = format!(
+            Err(format!(
                 "verb `{}` is not permitted in {} for class `{}`",
                 intent.verb,
                 L::NAME,
                 intent.class
-            );
+            ))
         } else if let Some(other) = lane.of_another_class(&intent.class) {
-            step7_ok = false;
-            step7_detail = other;
+            Err(other)
+        } else {
+            Ok(format!(
+                "verb `{}` of class `{}` at {:?} under {:?}, payload {}",
+                intent.verb, intent.class, effect.scope, effect.jurisdiction, effect.payload_digest
+            ))
         }
     } else {
-        step7_ok = false;
-        step7_detail = format!("unknown decision class `{}`", intent.class);
-    }
-    record("class_in_scope", 302, step7_subcase, step7_ok, step7_detail);
+        Err(format!("unknown decision class `{}`", intent.class))
+    };
+    record(("class_in_scope", 302, subcase), said);
 
     // Step 8: Deployment cap, ADR ceiling, and DoA (312 — never clamps `requested_level`).
     let (effective_level, sized) =
         lane.cap(intent, class_row, effect.is_safety_or_regulatory(), reg);
     let level_ok = intent.requested_level <= effective_level;
     record(
-        "deployment_cap_and_doa",
-        312,
-        None,
-        level_ok,
+        ("deployment_cap_and_doa", 312, None),
         if level_ok {
-            format!(
+            Ok(format!(
                 "requested {} <= effective {}{sized}",
                 intent.requested_level.as_str(),
                 effective_level.as_str()
-            )
+            ))
         } else {
-            format!(
+            Err(format!(
                 "requested {} exceeds effective level {} for `{}` in {:?}{sized} (never clamped)",
                 intent.requested_level.as_str(),
                 effective_level.as_str(),
                 intent.class,
                 intent.jurisdiction
-            )
+            ))
         },
     );
 
     // Step 9: Authority root (303 for A0/unreleased-A1/invalid A2 token; 304 for missing/invalid A3/A4 grant).
-    let (auth_code, auth_ok, auth_detail) = match intent.requested_level {
+    let (code, said) = match intent.requested_level {
         AutonomyLevel::A0 => (
-            303u16,
-            false,
-            "level A0 is barred / advisory-only and never releases an effect".into(),
+            303,
+            Err("level A0 is barred / advisory-only and never releases an effect".into()),
         ),
-        AutonomyLevel::A1 => {
-            if is_advisory_draft_verb(&intent.verb) {
-                (
-                    304u16,
-                    true,
-                    format!(
-                        "A1 advisory draft verb `{}` needs no release root",
-                        intent.verb
-                    ),
-                )
-            } else {
-                (
-                    303u16,
-                    false,
-                    format!(
-                        "execution verb `{}` cannot bypass human release at A1; require A2 HumanAuthorityToken or A3/A4 grant",
-                        intent.verb
-                    ),
-                )
-            }
-        }
-        _ => lane.released(intent, effect, &mut alternatives),
+        AutonomyLevel::A1 if is_advisory_draft_verb(&intent.verb) => (
+            304,
+            Ok(format!(
+                "A1 advisory draft verb `{}` needs no release root",
+                intent.verb
+            )),
+        ),
+        AutonomyLevel::A1 => (
+            303,
+            Err(format!(
+                "execution verb `{}` cannot bypass human release at A1; require A2 HumanAuthorityToken or A3/A4 grant",
+                intent.verb
+            )),
+        ),
+        AutonomyLevel::A2 => (303, lane.released(intent, effect, &mut alternatives)),
+        _ => (304, lane.released(intent, effect, &mut alternatives)),
     };
-    record("authority_root", auth_code, None, auth_ok, auth_detail);
+    record(("authority_root", code, None), said);
 
     // Step 10: Per-action envelope (305).
     let envelope = lane.envelope(intent);
@@ -455,12 +406,9 @@ pub(crate) fn run<L: Lane>(
                 && limits.regime_ok
         });
     record(
-        "per_action_envelope",
-        305,
-        None,
-        per_action_ok,
+        ("per_action_envelope", 305, None),
         if per_action_ok {
-            format!(
+            Ok(format!(
                 "loss {}c with counterparty {:?} in allowed regimes, {}",
                 effect.per_action_loss_cents,
                 effect.counterparty,
@@ -468,12 +416,12 @@ pub(crate) fn run<L: Lane>(
                     Some(limits) => format!("at most {}c an action", limits.per_action_cents),
                     None => "no grant to limit it".into(),
                 }
-            )
+            ))
         } else {
-            format!(
+            Err(format!(
                 "action loss {}c, counterparty, or regime outside per-action envelope",
                 effect.per_action_loss_cents
-            )
+            ))
         },
     );
 
@@ -487,12 +435,9 @@ pub(crate) fn run<L: Lane>(
                     .is_some_and(|sum| sum <= limits.cumulative_cents)
         });
     record(
-        "cumulative_envelope",
-        306,
-        None,
-        cumulative_ok,
+        ("cumulative_envelope", 306, None),
         if cumulative_ok {
-            format!(
+            Ok(format!(
                 "{}c used + {}c, {}",
                 used_cents,
                 effect.per_action_loss_cents,
@@ -503,12 +448,12 @@ pub(crate) fn run<L: Lane>(
                     ),
                     None => "no grant to limit it".into(),
                 }
-            )
+            ))
         } else {
-            format!(
+            Err(format!(
                 "cumulative exposure {}c + {}c exceeds grant window limit or window_secs is 0",
                 used_cents, effect.per_action_loss_cents
-            )
+            ))
         },
     );
 
@@ -521,18 +466,15 @@ pub(crate) fn run<L: Lane>(
     let intent_wall_hit = !touched.is_disjoint(&intent.active_walls);
     let walls_ok = !grant_wall_hit && !intent_wall_hit;
     record(
-        "walls",
-        301,
-        None,
-        walls_ok,
+        ("walls", 301, None),
         if walls_ok {
-            format!(
+            Ok(format!(
                 "none of {} touched information walls is among the {} active ones or the grant's",
                 touched.len(),
                 intent.active_walls.len()
-            )
+            ))
         } else {
-            "effect input crosses an active information wall".into()
+            Err("effect input crosses an active information wall".into())
         },
     );
 
@@ -546,20 +488,15 @@ pub(crate) fn run<L: Lane>(
         .iter()
         .filter(|c| alone || c.empty)
         .find_map(|c| c.barred.as_ref().map(|why| (c.id, why)));
-    let (code, subcase, passed, detail) = if let Some(c) = quoted {
+    let (code, subcase, said) = if let Some(c) = quoted {
         let what = "rests on a statement that nobody reviewed (EvidenceClass::Assertion)";
-        (
-            313,
-            None,
-            false,
-            format!("decisive claim {} {what}", c.id.0),
-        )
+        (313, None, Err(format!("decisive claim {} {what}", c.id.0)))
     } else if effect.has_unadjudicated_import {
         let what = "decisive input rests on unadjudicated imported text";
-        (313, None, false, what.into())
+        (313, None, Err(what.into()))
     } else if let Some((id, why)) = barred {
         let detail = format!("decisive claim {}: {}", id.0, why.what());
-        (why.code().value(), why.subcase(), false, detail)
+        (why.code().value(), why.subcase(), Err(detail))
     } else {
         let n = effect.decisive_claims.len();
         let alone = if alone {
@@ -569,9 +506,9 @@ pub(crate) fn run<L: Lane>(
         };
         let what = "no unadjudicated imported text, and none of";
         let detail = format!("{what} {n} decisive claims is an Assertion{alone}");
-        (313, None, true, detail)
+        (313, None, Ok(detail))
     };
-    record("imported_text", code, subcase, passed, detail);
+    record(("imported_text", code, subcase), said);
 
     // Step 14: MOC window & §22.3 covered-process changes (402; BD-082).
     let derived_triggers = derive_moc_triggers(effect);
@@ -586,12 +523,9 @@ pub(crate) fn run<L: Lane>(
         });
     let moc_ok = is_moc_draft || derived_triggers.is_empty() || moc_verified;
     record(
-        "moc_window",
-        402,
-        None,
-        moc_ok,
+        ("moc_window", 402, None),
         if moc_ok {
-            format!(
+            Ok(format!(
                 "{} by register {}",
                 if derived_triggers.is_empty() {
                     "no covered change".into()
@@ -607,12 +541,12 @@ pub(crate) fn run<L: Lane>(
                     )
                 },
                 effect.moc_screen.register_rev()
-            )
+            ))
         } else {
-            format!(
+            Err(format!(
                 "MOC required for derived trigger(s) [{}] without recorded human HA-MOC-APPROVE",
                 derived_triggers.join(", ")
-            )
+            ))
         },
     );
 
@@ -624,19 +558,16 @@ pub(crate) fn run<L: Lane>(
     let witness_ok =
         !witness_required || (effect.has_verified_witness && intent.witness_ref.is_some());
     record(
-        "feasibility_witness",
-        405,
-        None,
-        witness_ok,
+        ("feasibility_witness", 405, None),
         if witness_ok {
-            match &intent.witness_ref {
+            Ok(match &intent.witness_ref {
                 Some(witness) if witness_required => {
                     format!("feasibility witness {witness} verified")
                 }
                 _ => "no feasibility witness is asked for".into(),
-            }
+            })
         } else {
-            "verified feasibility witness missing".into()
+            Err("verified feasibility witness missing".into())
         },
     );
 
@@ -651,41 +582,30 @@ pub(crate) fn run<L: Lane>(
             && !is_card_draft);
     let dry_run_ok = !dry_run_required || effect.dry_run_digest.is_some();
     record(
-        "irreversible_dry_run",
-        406,
-        None,
-        dry_run_ok,
+        ("irreversible_dry_run", 406, None),
         if dry_run_ok {
-            match &effect.dry_run_digest {
+            Ok(match &effect.dry_run_digest {
                 Some(run) => format!("dry run {run}"),
                 None => "no dry run is asked for".into(),
-            }
+            })
         } else {
-            "irreversible action lacks a verified dry run".into()
+            Err("irreversible action lacks a verified dry run".into())
         },
     );
 
+    if let Some((_, why)) = barred {
+        for failure in &mut failures {
+            if failure.step == "imported_text" && failure.code != 313 {
+                failure.raised_by = why.raised_by();
+            }
+        }
+    }
     if let Some(first) = failures.first() {
-        let raised_by = match barred {
-            Some((_, why)) if first.step == "imported_text" && first.code != 313 => why.raised_by(),
-            _ => "forl-warrant",
-        };
-        let primary = Refusal::new(first.code, first.subcase, raised_by, first.detail.clone())
-            .expect("every check() step code/subcase is registered for whoever raises it");
         // Never leak downstream grant/A2 alternatives when an inviolable boundary (309/411/401) failed first.
-        let filtered_alts = if matches!(first.code, 309 | 411 | 401) {
-            Vec::new()
-        } else {
-            alternatives
-        };
-        return Err(Box::new(WarrantRefusal {
-            schema: WarrantRefusal::SCHEMA,
-            primary,
-            all_failures: failures,
-            epochs,
-            no_authority: NoAuthorityFlags::new(),
-            alternatives: filtered_alts,
-        }));
+        if matches!(first.code, 309 | 411 | 401) {
+            alternatives.clear();
+        }
+        return Err(WarrantRefusal::of(failures, epochs, alternatives).into());
     }
     Ok(Passed {
         level: effective_level,
@@ -789,87 +709,67 @@ impl Lane for RealSite<'_> {
         intent: &EffectIntent,
         effect: &VerifiedEffect<UtcInstant>,
         alternatives: &mut Vec<String>,
-    ) -> (u16, bool, String) {
+    ) -> Result<String, String> {
         let now = self.now;
-        match intent.requested_level {
-            AutonomyLevel::A2 => match self.root {
-                AuthorityRoot::HumanToken(tok) => {
-                    verify_a2_token(tok, intent, effect, self.cumulative, now, self.verifier)
+        let level = intent.requested_level;
+        let said = match self.root {
+            AuthorityRoot::HumanToken(tok) if level == AutonomyLevel::A2 => {
+                return verify_a2_token(tok, intent, effect, self.cumulative, now, self.verifier);
+            }
+            _ if level == AutonomyLevel::A2 => {
+                return Err("A2 release requires a valid single-use HumanAuthorityToken".into());
+            }
+            AuthorityRoot::Grant(g) => {
+                let signer = g.signer.trim();
+                let witness = g.sod_witness.trim();
+                let op = intent.prepared_by.operator.trim();
+                let agent = intent.prepared_by.agent.trim();
+                // A3 is "act with veto": without a window nobody can veto.
+                let veto_ok =
+                    level != AutonomyLevel::A3 || g.veto_window_secs.is_some_and(|w| w > 0);
+                let valid_grant = !g.id.trim().is_empty()
+                    && g.id == g.id.trim()
+                    && self.verifier.verify_grant(g)
+                    && !g.doa_ref.trim().is_empty()
+                    && !signer.is_empty()
+                    && !witness.is_empty()
+                    && g.expires > after(now, veto_secs(level, g))
+                    && g.scope == intent.scope
+                    && g.nonce != [0u8; 32]
+                    && g.issued <= now
+                    && g.expires.0.saturating_sub(g.issued.0) <= MAX_GRANT_TTL_NS
+                    && whole_seconds([g.issued, g.expires])
+                    && signer != witness
+                    && signer != op
+                    && witness != op
+                    && signer != agent
+                    && witness != agent
+                    && veto_ok;
+                if valid_grant {
+                    Ok(format!(
+                        "DelegationGrant `{}` under `{}`, {} to {}, read at {}",
+                        g.id, g.doa_ref, g.issued.0, g.expires.0, now.0
+                    ))
+                } else {
+                    Err(format!(
+                        "DelegationGrant `{}` is for another scope, is not issued yet or ends before the effect could go out, runs for more than 90 days, states a fraction of a second, has no nonce, carries no valid signature, lacks DoA ref, violates SoD, or lacks required veto window; prepare at A2",
+                        g.id
+                    ))
                 }
-                AuthorityRoot::Grant(_) | AuthorityRoot::None => (
-                    303,
-                    false,
-                    "A2 release requires a valid single-use HumanAuthorityToken".into(),
-                ),
-            },
-            _ => match self.root {
-                AuthorityRoot::Grant(g) => {
-                    let signer = g.signer.trim();
-                    let witness = g.sod_witness.trim();
-                    let op = intent.prepared_by.operator.trim();
-                    let agent = intent.prepared_by.agent.trim();
-                    // A3 is "act with veto": without a window nobody can veto.
-                    let veto_ok = intent.requested_level != AutonomyLevel::A3
-                        || g.veto_window_secs.is_some_and(|w| w > 0);
-                    let valid_grant = !g.id.trim().is_empty()
-                        && g.id == g.id.trim()
-                        && self.verifier.verify_grant(g)
-                        && !g.doa_ref.trim().is_empty()
-                        && !signer.is_empty()
-                        && !witness.is_empty()
-                        && g.expires > after(now, veto_secs(intent.requested_level, g))
-                        && g.scope == intent.scope
-                        && g.nonce != [0u8; 32]
-                        && g.issued <= now
-                        && g.expires.0.saturating_sub(g.issued.0) <= MAX_GRANT_TTL_NS
-                        && whole_seconds([g.issued, g.expires])
-                        && signer != witness
-                        && signer != op
-                        && witness != op
-                        && signer != agent
-                        && witness != agent
-                        && veto_ok;
-                    if valid_grant {
-                        (
-                            304,
-                            true,
-                            format!(
-                                "DelegationGrant `{}` under `{}`, {} to {}, read at {}",
-                                g.id, g.doa_ref, g.issued.0, g.expires.0, now.0
-                            ),
-                        )
-                    } else {
-                        alternatives.push(format!(
-                            "forl prepare effect-prepare --card {} --level A2",
-                            intent.card
-                        ));
-                        (
-                            304,
-                            false,
-                            format!(
-                                "DelegationGrant `{}` is for another scope, is not issued yet or ends before the effect could go out, runs for more than 90 days, states a fraction of a second, has no nonce, carries no valid signature, lacks DoA ref, violates SoD, or lacks required veto window; prepare at A2",
-                                g.id
-                            ),
-                        )
-                    }
-                }
-                AuthorityRoot::HumanToken(_) | AuthorityRoot::None => {
-                    alternatives.push(format!(
-                        "forl prepare effect-prepare --card {} --level A2",
-                        intent.card
-                    ));
-                    (
-                        304,
-                        false,
-                        format!(
-                            "{} at {} needs a DelegationGrant; none presented (prepare at A2)",
-                            intent.class,
-                            intent.requested_level.as_str()
-                        ),
-                    )
-                }
-            },
+            }
+            AuthorityRoot::HumanToken(_) | AuthorityRoot::None => Err(format!(
+                "{} at {} needs a DelegationGrant; none presented (prepare at A2)",
+                intent.class,
+                level.as_str()
+            )),
+        };
+        if said.is_err() {
+            let card = &intent.card;
+            alternatives.push(format!(
+                "forl prepare effect-prepare --card {card} --level A2"
+            ));
         }
+        said
     }
 
     fn envelope(&self, _: &EffectIntent) -> Option<&Envelope> {
@@ -998,7 +898,7 @@ fn verify_a2_token(
     cumulative: &CumulativeState,
     now: UtcInstant,
     verifier: &dyn PublicKeyVerifier,
-) -> (u16, bool, String) {
+) -> Result<String, String> {
     if tok.id.trim().is_empty()
         || tok.id != tok.id.trim()
         || tok.session_cert.trim().is_empty()
@@ -1006,71 +906,48 @@ fn verify_a2_token(
         || tok.class != tok.class.trim()
         || tok.sig.is_empty()
     {
-        return (
-            303,
-            false,
+        return Err(
             "A2 human token lacks canonical id, session_cert, class, or signature (INV-WAR-14)"
                 .into(),
         );
     }
     if tok.nonce == [0u8; 32] {
-        return (
-            303,
-            false,
-            format!(
-                "A2 human token `{}` has missing/zero nonce (INV-WAR-14)",
-                tok.id
-            ),
-        );
+        return Err(format!(
+            "A2 human token `{}` has missing/zero nonce (INV-WAR-14)",
+            tok.id
+        ));
     }
     let human = tok.human.trim();
     if human.is_empty() || tok.role.trim().is_empty() {
-        return (
-            303,
-            false,
-            format!("A2 human token `{}` lacks named human or role", tok.id),
-        );
+        return Err(format!(
+            "A2 human token `{}` lacks named human or role",
+            tok.id
+        ));
     }
     if human == intent.prepared_by.agent.trim() || human == intent.prepared_by.operator.trim() {
-        return (
-            303,
-            false,
-            format!(
-                "A2 human token `{}` violates SoD (human `{human}` matches preparer/operator)",
-                tok.id
-            ),
-        );
+        return Err(format!(
+            "A2 human token `{}` violates SoD (human `{human}` matches preparer/operator)",
+            tok.id
+        ));
     }
     if cumulative.spent_tokens.contains(&tok.id) {
-        return (
-            303,
-            false,
-            format!(
-                "A2 human token `{}` was already spent (single-use INV-WAR-14)",
-                tok.id
-            ),
-        );
+        return Err(format!(
+            "A2 human token `{}` was already spent (single-use INV-WAR-14)",
+            tok.id
+        ));
     }
     let asked = intent.digest(effect.per_action_loss_cents);
     if tok.effect != asked {
-        return (
-            303,
-            false,
-            format!(
-                "A2 human token `{}` was given for {}, but this intent with its loss and its information walls is {}: a digest swap, or something changed after the approval (INV-WAR-14)",
-                tok.id, tok.effect, asked
-            ),
-        );
+        return Err(format!(
+            "A2 human token `{}` was given for {}, but this intent with its loss and its information walls is {}: a digest swap, or something changed after the approval (INV-WAR-14)",
+            tok.id, tok.effect, asked
+        ));
     }
     if tok.scope != intent.scope {
-        return (
-            303,
-            false,
-            format!(
-                "A2 human token `{}` scope {:?} does not match intent scope {:?}",
-                tok.id, tok.scope, intent.scope
-            ),
-        );
+        return Err(format!(
+            "A2 human token `{}` scope {:?} does not match intent scope {:?}",
+            tok.id, tok.scope, intent.scope
+        ));
     }
     let ttl_ok = tok
         .expires_utc
@@ -1078,95 +955,60 @@ fn verify_a2_token(
         .is_ok_and(|d| d.0 > 0 && d.0 <= MAX_A2_TOKEN_TTL_NS);
     let whole = whole_seconds([tok.issued_utc, tok.expires_utc]);
     if !(tok.issued_utc <= now && tok.expires_utc > now && ttl_ok && whole) {
-        return (
-            303,
-            false,
-            format!(
-                "A2 human token `{}` expired, post-dated, or exceeds 15m TTL, or states a fraction of a second",
-                tok.id
-            ),
-        );
+        return Err(format!(
+            "A2 human token `{}` expired, post-dated, or exceeds 15m TTL, or states a fraction of a second",
+            tok.id
+        ));
     }
 
     // Session cert chain verification: root -> session_cert -> token (public keys only; BD-081).
-    if let Some(cert) = cumulative.session_certs.get(&tok.session_cert) {
-        let cert_ttl_ok = cert
-            .expires_utc
-            .checked_duration_since(cert.issued_utc)
-            .is_ok_and(|d| d.0 > 0 && d.0 <= MAX_SESSION_CERT_TTL_NS);
-        if cert.id != tok.session_cert
-            || cert.id != cert.id.trim()
-            || cert.role.trim().is_empty()
-            || cert.root_sig.is_empty()
-        {
-            return (
-                303,
-                false,
-                format!(
-                    "session cert `{}` missing root signature, role, or canonical id mismatch",
-                    tok.session_cert
-                ),
-            );
-        }
-        if cert.device_key != tok.key {
-            return (
-                303,
-                false,
-                format!(
-                    "chain break: token key {} does not match session cert `{}` device key {}",
-                    tok.key, cert.id, cert.device_key
-                ),
-            );
-        }
-        if cert.role != tok.role || cert.scope != tok.scope {
-            return (
-                303,
-                false,
-                format!(
-                    "chain break: session cert `{}` role/scope disagrees with token `{}`",
-                    cert.id, tok.id
-                ),
-            );
-        }
-        let whole = whole_seconds([cert.issued_utc, cert.expires_utc]);
-        if !(cert.issued_utc <= now && cert.expires_utc > now && cert_ttl_ok && whole) {
-            return (
-                303,
-                false,
-                format!(
-                    "session cert `{}` expired, post-dated, or exceeds 12h TTL, or states a fraction of a second",
-                    cert.id
-                ),
-            );
-        }
-        if !verifier.verify_session_cert(cert) || !verifier.verify_token(cert, tok) {
-            return (
-                303,
-                false,
-                format!(
-                    "public-key cryptographic chain verification failed for cert `{}` -> token `{}`",
-                    cert.id, tok.id
-                ),
-            );
-        }
-        return (
-            303,
-            true,
-            format!(
-                "single-use A2 token `{}` of role `{}`, {} to {}, verified against session cert `{}`, read at {}",
-                tok.id, tok.role, tok.issued_utc.0, tok.expires_utc.0, cert.id, now.0
-            ),
-        );
-    }
-
-    (
-        303,
-        false,
-        format!(
-            "session cert `{}` is not in CumulativeState::session_certs, so nothing vouches for the token",
+    let Some(cert) = cumulative.session_certs.get(&tok.session_cert) else {
+        let why = "is not in CumulativeState::session_certs, so nothing vouches for the token";
+        return Err(format!("session cert `{}` {why}", tok.session_cert));
+    };
+    let cert_ttl_ok = cert
+        .expires_utc
+        .checked_duration_since(cert.issued_utc)
+        .is_ok_and(|d| d.0 > 0 && d.0 <= MAX_SESSION_CERT_TTL_NS);
+    if cert.id != tok.session_cert
+        || cert.id != cert.id.trim()
+        || cert.role.trim().is_empty()
+        || cert.root_sig.is_empty()
+    {
+        return Err(format!(
+            "session cert `{}` missing root signature, role, or canonical id mismatch",
             tok.session_cert
-        ),
-    )
+        ));
+    }
+    if cert.device_key != tok.key {
+        return Err(format!(
+            "chain break: token key {} does not match session cert `{}` device key {}",
+            tok.key, cert.id, cert.device_key
+        ));
+    }
+    if cert.role != tok.role || cert.scope != tok.scope {
+        return Err(format!(
+            "chain break: session cert `{}` role/scope disagrees with token `{}`",
+            cert.id, tok.id
+        ));
+    }
+    let whole = whole_seconds([cert.issued_utc, cert.expires_utc]);
+    if !(cert.issued_utc <= now && cert.expires_utc > now && cert_ttl_ok && whole) {
+        return Err(format!(
+            "session cert `{}` expired, post-dated, or exceeds 12h TTL, or states a fraction of a second",
+            cert.id
+        ));
+    }
+    if !verifier.verify_session_cert(cert) || !verifier.verify_token(cert, tok) {
+        return Err(format!(
+            "public-key cryptographic chain verification failed for cert `{}` -> token `{}`",
+            cert.id, tok.id
+        ));
+    }
+    Ok(format!(
+        "single-use A2 token `{}` of role `{}`, {} to {}, verified against session cert `{}`, read at {}",
+        tok.id, tok.role, tok.issued_utc.0, tok.expires_utc.0, cert.id, now.0
+    ))
 }
 
 /// INC0 boundary refusal when a `GymApproval` is presented to any real-universe dispatcher (`BD-081`).
@@ -1181,21 +1023,8 @@ pub fn reject_gym_approval_on_real_dispatcher(
         approval.card,
         approval.act
     );
-    let primary = Refusal::new(309, None, "forl-warrant", detail.clone())
-        .expect("309 gym_authority_on_real_dispatcher is registered for forl-warrant");
-    WarrantRefusal {
-        schema: WarrantRefusal::SCHEMA,
-        primary,
-        all_failures: vec![StepFailure {
-            step: "universe",
-            code: 309,
-            subcase: None,
-            detail,
-        }],
-        epochs,
-        no_authority: NoAuthorityFlags::new(),
-        alternatives: Vec::new(),
-    }
+    let why = vec![StepFailure::ours("universe", 309, None, detail)];
+    WarrantRefusal::of(why, epochs, Vec::new())
 }
 
 /// Outcome of checking `WarrantCheckReceipt` epochs against current epochs at commit (`FE-39`).
@@ -1213,46 +1042,21 @@ pub fn verify_commit_epochs(
     receipt: &WarrantCheckReceipt,
     current: &EpochBindings,
 ) -> Result<EpochCheckOutcome, Box<WarrantRefusal>> {
-    if let Some(stale) = receipt.epochs.first_stale_epoch(current) {
-        let detail = format!("bound `{stale}` changed between check() and commit");
-        let primary = Refusal::new(304, Some("epoch_stale"), "forl-warrant", detail.clone())
-            .expect("304 epoch_stale is registered for forl-warrant");
-        return Err(Box::new(WarrantRefusal {
-            schema: WarrantRefusal::SCHEMA,
-            primary,
-            all_failures: vec![StepFailure {
-                step: "commit_epoch",
-                code: 304,
-                subcase: Some("epoch_stale"),
-                detail,
-            }],
-            epochs: *current,
-            no_authority: NoAuthorityFlags::new(),
-            alternatives: vec!["re-run check() against current epochs".into()],
-        }));
+    let (then, now) = (receipt.epochs.cumulative_rev, current.cumulative_rev);
+    let stale = match receipt.epochs.first_stale_epoch(current) {
+        Some(stale) => Some(format!("bound `{stale}` changed between check() and commit")),
+        None => (now < then).then(|| {
+            format!(
+                "cumulative_rev regressed from receipt {then} to current {now} (rollback/forged future revision)"
+            )
+        }),
+    };
+    if let Some(detail) = stale {
+        let why = StepFailure::ours("commit_epoch", 304, Some("epoch_stale"), detail);
+        let again = vec!["re-run check() against current epochs".into()];
+        return Err(WarrantRefusal::of(vec![why], *current, again).into());
     }
-    if current.cumulative_rev < receipt.epochs.cumulative_rev {
-        let detail = format!(
-            "cumulative_rev regressed from receipt {} to current {} (rollback/forged future revision)",
-            receipt.epochs.cumulative_rev, current.cumulative_rev
-        );
-        let primary = Refusal::new(304, Some("epoch_stale"), "forl-warrant", detail.clone())
-            .expect("304 epoch_stale is registered for forl-warrant");
-        return Err(Box::new(WarrantRefusal {
-            schema: WarrantRefusal::SCHEMA,
-            primary,
-            all_failures: vec![StepFailure {
-                step: "commit_epoch",
-                code: 304,
-                subcase: Some("epoch_stale"),
-                detail,
-            }],
-            epochs: *current,
-            no_authority: NoAuthorityFlags::new(),
-            alternatives: vec!["re-run check() against current epochs".into()],
-        }));
-    }
-    if current.cumulative_rev > receipt.epochs.cumulative_rev {
+    if now > then {
         Ok(EpochCheckOutcome::ReevaluateCumulative)
     } else {
         Ok(EpochCheckOutcome::Fresh)
@@ -1269,24 +1073,8 @@ pub fn refuse_reservation_conflict(
         "concurrent reservation conflict: winner `{winner}` committed at utc_ns={}",
         at.0
     );
-    let primary = Refusal::new(
-        306,
-        Some("reservation_conflict"),
-        "forl-warrant",
-        detail.clone(),
-    )
-    .expect("306 reservation_conflict is registered for forl-warrant");
-    WarrantRefusal {
-        schema: WarrantRefusal::SCHEMA,
-        primary,
-        all_failures: vec![StepFailure {
-            step: "authorize_and_reserve",
-            code: 306,
-            subcase: Some("reservation_conflict"),
-            detail,
-        }],
-        epochs,
-        no_authority: NoAuthorityFlags::new(),
-        alternatives: vec![format!("replan after winner `{winner}`")],
-    }
+    let conflict = Some("reservation_conflict");
+    let why = StepFailure::ours("authorize_and_reserve", 306, conflict, detail);
+    let later = vec![format!("replan after winner `{winner}`")];
+    WarrantRefusal::of(vec![why], epochs, later)
 }

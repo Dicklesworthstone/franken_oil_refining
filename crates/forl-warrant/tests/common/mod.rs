@@ -84,7 +84,7 @@ pub fn session_cert(
 }
 
 /// Takes every signature that is there at all, for the tests of the other steps. `bd_081` tests the signatures.
-struct AnySignature;
+pub struct AnySignature;
 
 impl PublicKeyVerifier for AnySignature {
     fn verify_session_cert(&self, cert: &ApproverSessionCert) -> bool {

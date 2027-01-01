@@ -46,6 +46,12 @@ Pure authority verification kernel enforcing human-root doctrine (§44.2):
 - A never-delegable act is never a move (408, or 302 as a verb). `SimPrincipal::act` does it, for an act that the register of human acts knows and that the principal was cast for, and what comes of it is a `GymApproval`. The same holds for a change that needs a management of change: only a principal with `HA-MOC-APPROVE` approves one.
 - A `GymCheckReceipt` is a record. Only `check_gym()` makes one, and no reservation takes it. The host has to count what it names: the loss in `GymUse::used_cents` and a released card in `GymUse::released_cards`. Whoever fills in the mandate, the use and the effect from the world is trusted; the season host (BD-159.2) does not exist yet.
 - INV-WAR-13: `countermands()` holds the log of a season against its stop-works and shutdowns by the rule of step 3, and names each move that went against one. One of them makes the season invalid. Nothing marks a season's row yet (BD-159.1).
+- Two outputs (feature `full`, INV-WAR-20, §44.3, §44.11). Whoever answers a request asks through a `Request`, never through `check()` or `check_gym()` itself; `xtask/tests/bd_158_4_callers.rs` holds all shipped code to that. The `AuditReceipt` with every failed step goes to the host's `CheckerLog`, and only when that has it does the caller get a `CallerProjection`. If the log does not take it, there is no answer. The log of lane G is the same trait, and forl-gym's own look at a move (§41.11) writes there through `AuditReceipt::of_precheck`.
+- What a caller sees follows from its `InspectionScope`: which `Fact`s (stop-works, equipment, grants, changes) it may inspect at which place. `facts_behind` says which of them each step rests on, by what the step reads; a step with a hidden fact behind it is not shown. In its place stands one 301 `diagnostic_visibility_denied`, with the same words in every world. It is there as well when nothing failed, because its absence would tell. So a caller that may not see everything never learns that a check passed, and nothing may go out on the strength of its answer: that is our reading of §44.3.
+- A caller whose intent names one place and whose effect takes place at another sees only what it may see at both, and that the two differ only if it may read the register of the equipment. The whole company is a place of its own.
+- Which records a caller may inspect is the word of the host. Nothing fills in a scope, a log or a clock yet (BD-159.2 for seasons, BD-223.2 for the daemon), and who may read the log is §63.7's.
+- The answer leaves on a whole `ResponseQuantum` after the request came, as does the error of a log that is full. The host has to choose one that is longer than any check: an answer that misses a beat leaves on the next, and that shows. `ResponseClock` is the host's; this crate reads none.
+- A caller's own words, the public registers, the walls it names itself and the claims that decide its effect count as known to it. An error at the reservation (304, 306) does not go through a projection yet: it names an epoch that changed or the winner of a race (BD-223.2).
 
 ## Invariants
 
@@ -68,5 +74,6 @@ families = [
   { name = "probes", paths = ["src/probe.rs"], forbid_imports = ["checker"] },
   { name = "obligations", paths = ["src/obligation.rs"], forbid_imports = ["checker"] },
   { name = "season", paths = ["src/gym.rs"] },
+  { name = "outputs", paths = ["src/audit.rs"] },
 ]
 ```

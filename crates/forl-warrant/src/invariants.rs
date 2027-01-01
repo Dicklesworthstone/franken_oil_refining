@@ -168,31 +168,19 @@ impl WarrantRegistry {
         class: &DecisionClass,
         jurisdiction: &Jurisdiction,
     ) -> AutonomyLevel {
-        let mut cap = class.ceiling;
-        // Deployment option cap (OPEN-OWN-01): under option (a), no class exceeds A2.
-        let opt_cap = match self.deployment_option {
-            DeploymentOption::A => AutonomyLevel::A2,
-            DeploymentOption::B => {
-                // Under (b), FORL-ledger classes (DC-DQ, DC-FCST) may reach A4 from M2+ (Pilot or Public); others A2.
+        // Deployment option cap (OPEN-OWN-01): under (a) no class exceeds A2, and under (c) none does before M5. Under (b) the classes of FORL's
+        // own ledger may reach A4 from M2 on (Pilot or Public), and the others stay at A2.
+        let most = match self.deployment_option {
+            DeploymentOption::B
                 if matches!(class.id.as_str(), "DC-DQ" | "DC-FCST")
-                    && self.installed_phase.ordinal() >= Milestone::M2Pilot.ordinal()
-                {
-                    AutonomyLevel::A4
-                } else {
-                    AutonomyLevel::A2
-                }
+                    && self.installed_phase.ordinal() >= Milestone::M2Pilot.ordinal() =>
+            {
+                AutonomyLevel::A4
             }
-            DeploymentOption::C => {
-                if Milestone::M5.reached(self.installed_phase) {
-                    AutonomyLevel::A4
-                } else {
-                    AutonomyLevel::A2
-                }
-            }
+            DeploymentOption::C if Milestone::M5.reached(self.installed_phase) => AutonomyLevel::A4,
+            DeploymentOption::A | DeploymentOption::B | DeploymentOption::C => AutonomyLevel::A2,
         };
-        if opt_cap < cap {
-            cap = opt_cap;
-        }
+        let mut cap = class.ceiling.min(most);
         // Canadian sites stay at A2 + P until OPEN-OWN-21 is ruled (§44.6).
         if jurisdiction.is_canadian() && !self.open_own_21_ruled && cap > AutonomyLevel::A2 {
             cap = AutonomyLevel::A2;
@@ -423,31 +411,20 @@ pub fn check_sod_at_commit(
     let p = preparer.trim();
     let s = signer.trim();
     let w = sod_witness.trim();
-    if p.is_empty() || s.is_empty() || w.is_empty() {
-        return Err(Box::new(
-            Refusal::new(
-                308,
-                None,
-                "forl-warrant",
-                "SoD commit check requires non-empty preparer, signer, and independent witness (INV-WAR-7)".into(),
-            )
-            .expect("308 sod_violation is registered for forl-warrant"),
-        ));
-    }
-    if p == s || p == w || s == w {
-        return Err(Box::new(
-            Refusal::new(
-                308,
-                None,
-                "forl-warrant",
-                format!(
-                    "SoD violation (INV-WAR-7): preparer `{p}`, signer `{s}`, and witness `{w}` must be distinct principals"
-                ),
-            )
-            .expect("308 sod_violation is registered for forl-warrant"),
-        ));
-    }
-    Ok(NoAuthorityFlags::new())
+    let what = if p.is_empty() || s.is_empty() || w.is_empty() {
+        "SoD commit check requires non-empty preparer, signer, and independent witness (INV-WAR-7)"
+            .into()
+    } else if p == s || p == w || s == w {
+        format!(
+            "SoD violation (INV-WAR-7): preparer `{p}`, signer `{s}`, and witness `{w}` must be distinct principals"
+        )
+    } else {
+        return Ok(NoAuthorityFlags::new());
+    };
+    let refusal = Refusal::new(308, None, "forl-warrant", what);
+    Err(Box::new(
+        refusal.expect("308 sod_violation is registered for forl-warrant"),
+    ))
 }
 
 fn verbs(list: &[&str]) -> BTreeSet<String> {

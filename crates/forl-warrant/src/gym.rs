@@ -359,28 +359,20 @@ impl Lane for Season<'_> {
         intent: &EffectIntent,
         effect: &VerifiedEffect<SimTimeNs>,
         _: &mut Vec<String>,
-    ) -> (u16, bool, String) {
+    ) -> Result<String, String> {
         let mandate = self.desk.mandate;
-        let code = match intent.requested_level {
-            AutonomyLevel::A2 => 303,
-            _ => 304,
-        };
         let held = (mandate.from..mandate.until).contains(&self.now);
-        let said = if mandate.scope != effect.scope {
+        if mandate.scope != effect.scope {
             Err(format!("seat {} sits at {:?}", mandate.seat, mandate.scope))
         } else if !held {
             Err(format!(
                 "season `{}` runs from {} to {}, and it is {}",
                 mandate.season, mandate.from.0, mandate.until.0, self.now.0
             ))
-        } else if code == 303 {
+        } else if intent.requested_level == AutonomyLevel::A2 {
             self.released_by_principal(intent)
         } else {
             self.delegated(intent.requested_level)
-        };
-        match said {
-            Ok(detail) => (code, true, detail),
-            Err(detail) => (code, false, detail),
         }
     }
 

@@ -827,7 +827,33 @@ pub struct StepFailure {
     pub step: &'static str,
     pub code: u16,
     pub subcase: Option<&'static str>,
+    /// This crate, or whoever refused the claim that decides the effect (step 13).
+    pub raised_by: &'static str,
     pub detail: String,
+}
+
+impl StepFailure {
+    /// A reason of this crate's own.
+    pub(crate) fn ours(
+        step: &'static str,
+        code: u16,
+        subcase: Option<&'static str>,
+        detail: String,
+    ) -> Self {
+        Self {
+            step,
+            code,
+            subcase,
+            raised_by: "forl-warrant",
+            detail,
+        }
+    }
+
+    pub(crate) fn refusal(&self) -> Refusal {
+        let detail = self.detail.clone();
+        Refusal::new(self.code, self.subcase, self.raised_by, detail)
+            .expect("every step's code and subcase are registered for whoever raises them")
+    }
 }
 
 /// What released the effect that a receipt names. A reservation spends exactly this.
@@ -889,6 +915,22 @@ pub struct WarrantRefusal {
 
 impl WarrantRefusal {
     pub const SCHEMA: &'static str = "forl.warrant.refusal.v1";
+
+    /// The first failure gives the refusal its code.
+    pub(crate) fn of(
+        all_failures: Vec<StepFailure>,
+        epochs: EpochBindings,
+        alternatives: Vec<String>,
+    ) -> Self {
+        Self {
+            schema: Self::SCHEMA,
+            primary: all_failures[0].refusal(),
+            all_failures,
+            epochs,
+            no_authority: NoAuthorityFlags::new(),
+            alternatives,
+        }
+    }
 
     pub fn code(&self) -> u16 {
         self.primary.code().value()

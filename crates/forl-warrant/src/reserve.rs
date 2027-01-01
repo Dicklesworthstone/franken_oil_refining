@@ -172,21 +172,8 @@ impl ReservationLedger {
     }
 
     fn refuse(&self, step: &'static str, code: u16, detail: String) -> Box<WarrantRefusal> {
-        let primary = Refusal::new(code, None, "forl-warrant", detail.clone())
-            .expect("303, 304 and 306 are registered for forl-warrant");
-        Box::new(WarrantRefusal {
-            schema: WarrantRefusal::SCHEMA,
-            primary,
-            all_failures: vec![StepFailure {
-                step,
-                code,
-                subcase: None,
-                detail,
-            }],
-            epochs: self.epochs,
-            no_authority: NoAuthorityFlags::new(),
-            alternatives: Vec::new(),
-        })
+        let why = vec![StepFailure::ours(step, code, None, detail)];
+        Box::new(WarrantRefusal::of(why, self.epochs, Vec::new()))
     }
 
     /// Pure `AuthorizeAndReserve` decision (§44.11, FE-39, FX-EDR-08, P2R R3 T7_2-PE1):

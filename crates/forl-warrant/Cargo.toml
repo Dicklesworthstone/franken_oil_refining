@@ -10,7 +10,7 @@ repository.workspace = true
 [features]
 default = ["invariants"]
 invariants = []
-# M1 (BD-158): the probes that reviewers are tested with, the queue of obligations, and the checks for a season's moves.
+# M1 (BD-158): the probes that reviewers are tested with, the queue of obligations, the checks for a season's moves, and what a caller sees.
 full = []
 
 [dependencies]
@@ -28,6 +28,10 @@ required-features = ["full"]
 
 [[test]]
 name = "bd_158_3"
+required-features = ["full"]
+
+[[test]]
+name = "bd_158_4"
 required-features = ["full"]
 
 [lints]
