@@ -9,7 +9,8 @@ use forl_flowsheet::network::caloric::{
 use forl_flowsheet::network::published::ModelError;
 use forl_flowsheet::network::*;
 use forl_flowsheet::yields::{
-    Holds, Hydrogen, Product, YieldError, YieldKernel, YieldOperation, YieldRun, YieldVector,
+    Holds, Hydrogen, Oxygen, Product, YieldError, YieldKernel, YieldOperation, YieldRun,
+    YieldVector,
 };
 use forl_unitops::l0::{
     DeltaBaseFraction, L0ConversionError, L0Credit, L0Mode, L0Variable, delta_base,
@@ -23,6 +24,8 @@ const NH3: ComponentIx = ComponentIx(3);
 const FEED: ComponentIx = ComponentIx(4);
 const LIGHT: ComponentIx = ComponentIx(5);
 const HEAVY: ComponentIx = ComponentIx(6);
+const O2: ComponentIx = ComponentIx(7);
+const WATER: ComponentIx = ComponentIx(8);
 /// Of carbon, hydrogen, sulfur, nitrogen, oxygen, nickel and vanadium, in grams.
 const GRAMS: [f64; 7] = [12.011, 1.008, 32.06, 14.007, 15.999, 58.693, 50.942];
 const ATOMIC: [u8; 7] = [6, 1, 16, 7, 8, 28, 23];
@@ -55,6 +58,8 @@ fn lab() -> Lab {
         (FEED, cut("feed")),
         (LIGHT, cut("light")),
         (HEAVY, cut("heavy")),
+        (O2, molecule("O2", vec![(8, 2)])),
+        (WATER, molecule("H2O", vec![(1, 2), (8, 1)])),
     ];
     let layout = ComponentLayout::new(revision.clone(), slots).unwrap();
     let mut weights: Vec<_> = (ATOMIC.iter().zip(GRAMS))
@@ -79,7 +84,7 @@ fn lab() -> Lab {
         };
         CaloricCard::new(reference, law, domain).unwrap()
     };
-    let cards = (0..7).map(|ix| (ComponentIx(ix), card(f64::from(ix))));
+    let cards = (0..9).map(|ix| (ComponentIx(ix), card(f64::from(ix))));
     let caloric =
         CaloricPackage::new(&layout, reference, cards.collect(), BTreeMap::new()).unwrap();
     Lab {
@@ -117,6 +122,11 @@ impl Lab {
     fn gas(&self, umol: i64) -> ProcessStream {
         let carry_nmol = 0;
         self.stream(vec![(H2, MaterialAmount::Species { umol, carry_nmol })])
+    }
+
+    fn air(&self, umol: i64) -> ProcessStream {
+        let carry_nmol = 0;
+        self.stream(vec![(O2, MaterialAmount::Species { umol, carry_nmol })])
     }
 
     fn kernel(
@@ -253,6 +263,7 @@ fn cracker() -> YieldVector {
             component: H2,
             takes: [0.0, 5.0],
         }),
+        oxygen: None,
         closes_within: 1.0,
     }
 }
@@ -385,6 +396,7 @@ fn without_a_stream_of_hydrogen_the_oils_share_what_there_is() {
     let lab = lab();
     let vector = YieldVector {
         hydrogen: None,
+        oxygen: None,
         closes_within: 3.0,
         ..cracker()
     };
@@ -612,6 +624,108 @@ fn a_card_that_contradicts_itself_is_none() {
         nameless,
         Some(YieldError::Line(L0ConversionError::UnexpectedInput(_)))
     ));
+}
+
+/// An asphalt blown with air: 2.25 kg of water for each 100 kg of oil, whose oxygen is the air's.
+fn blower() -> YieldVector {
+    let products = vec![
+        product("water", WATER, Holds::Molecules),
+        product(
+            "blown",
+            HEAVY,
+            Holds::Oil {
+                hydrogen: 10.0,
+                beside: [1.0; 5],
+            },
+        ),
+    ];
+    YieldVector {
+        variables: BTreeMap::new(),
+        modes: mode([2.25, 99.75].map(|b| line(b, &[])).into()),
+        products,
+        hydrogen: None,
+        oxygen: Some(Oxygen {
+            component: O2,
+            takes: [0.0, 3.0],
+        }),
+        closes_within: 0.01,
+    }
+}
+
+#[test]
+fn air_gives_the_oxygen_and_the_oil_gives_the_hydrogen() {
+    let lab = lab();
+    // The oil holds oxygen of its own, and keeps it.
+    let held = [857.0, 110.0, 29.0, 2.0, 1.9, 0.03, 0.07];
+    let air = |umol| lab.air(umol);
+    let run = lab.run(blower(), &[lab.oil(held), air(1_000_000_000)]);
+    let run = run.unwrap();
+    let [gas, blown] = &run.output.outlets[..] else {
+        panic!("a gas and an oil");
+    };
+    let water = molecules(gas, WATER);
+    let used = 1_000_000_000 - molecules(gas, O2);
+    // 22.5 kg of water from a ton, and half a molecule of oxygen in each, rounded up.
+    let by_hand = (22.5 / 18.015 * 1e9_f64).round() as i64;
+    assert!((water - by_hand).abs() < 200, "{water} {by_hand}");
+    assert_eq!(used, (water + 1) / 2);
+    let [before, after] = [bulk(&lab.oil(held), FEED), bulk(blown, HEAVY)];
+    assert_eq!(after[1], before[1] - 2 * water);
+    assert_eq!(after[4], before[4] + 2 * used - water);
+    for i in [0, 2, 3, 5, 6] {
+        assert_eq!(after[i], before[i], "{i}");
+    }
+    assert!((run.oxygen - 1.9983).abs() < 1e-3, "{}", run.oxygen);
+    assert_eq!(run.hydrogen, 0.0);
+    let limit = run
+        .output
+        .limits
+        .iter()
+        .find(|one| one.name == "oxygen-uptake");
+    assert!(limit.is_some());
+
+    // One molecule less than it needs, and more than the card bears.
+    assert!(lab.run(blower(), &[lab.oil(held), air(used)]).is_ok());
+    let short = lab.run(blower(), &[lab.oil(held), air(used - 1)]);
+    let short = short.unwrap_err();
+    assert_eq!(short.refusal_code(), Some(106), "{short}");
+    assert!(short.to_string().contains("that came"), "{short}");
+    let mut vector = blower();
+    vector.oxygen.as_mut().unwrap().takes = [0.0, 1.9];
+    let much = lab.run(vector, &[lab.oil(held), air(1_000_000_000)]);
+    let much = much.unwrap_err();
+    assert_eq!(much.refusal_code(), Some(106), "{much}");
+    assert!(much.to_string().contains("use up"), "{much}");
+
+    // What the card says of its air has to be right, and is in its digest.
+    let digest = |vector| {
+        let kernel = lab.kernel(vector, &[]).unwrap();
+        kernel.spec().card.unit_card().digest
+    };
+    let mut wider = blower();
+    wider.oxygen.as_mut().unwrap().takes[1] = 3.01;
+    assert_ne!(digest(blower()), digest(wider));
+    type Change = fn(&mut YieldVector);
+    let wrong: [(&str, Change); 4] = [
+        ("oxygen that is none", |v| {
+            v.oxygen.as_mut().unwrap().component = WATER
+        }),
+        ("the bounds of the oxygen", |v| {
+            v.oxygen.as_mut().unwrap().takes = [2.0, 1.0]
+        }),
+        ("the bounds of the oxygen", |v| {
+            v.oxygen.as_mut().unwrap().takes = [-1.0, 1.0]
+        }),
+        ("hydrogen and air together", |v| {
+            v.hydrogen = cracker().hydrogen
+        }),
+    ];
+    for (why, change) in wrong {
+        let mut vector = blower();
+        change(&mut vector);
+        let error = lab.kernel(vector, &[]).err();
+        assert_eq!(error, Some(YieldError::Card(why)));
+    }
 }
 
 /// A receipt names the card by its digest, so every number of the vector has to be in it.

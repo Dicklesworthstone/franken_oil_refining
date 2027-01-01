@@ -9,6 +9,8 @@
 //! 3. **Hydrogen.** Each oil gets what it should hold beside its carbon. A stream of hydrogen gives what is missing or takes what is over, within the bounds
 //!    of the card ([`Hydrogen`]). Without such a stream the oils share what there is.
 //!
+//! Where the second stream is air, the oxygen of the molecules comes out of it and not out of the oil ([`Oxygen`]).
+//!
 //! [`Made::off`] tells how far the weights came out from the vector's. A card says how much of that it bears, and an oil that is further from the one it was
 //! measured with is refused (106). No molecule and no coke takes up a difference.
 
@@ -61,6 +63,14 @@ pub struct Hydrogen {
     pub takes: [f64; 2],
 }
 
+/// The stream that brings oxygen, which is air. All oxygen in the vector's molecules comes from it, and the oils keep what the feed held.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Oxygen {
+    pub component: ComponentIx,
+    /// Kilograms of it that 100 kg of oil use up, at least and at most.
+    pub takes: [f64; 2],
+}
+
 /// A card's own numbers.
 #[derive(Clone, Debug, PartialEq)]
 pub struct YieldVector {
@@ -69,6 +79,7 @@ pub struct YieldVector {
     pub modes: BTreeMap<String, L0Mode>,
     pub products: Vec<Product>,
     pub hydrogen: Option<Hydrogen>,
+    pub oxygen: Option<Oxygen>,
     /// No product may come out further from what the vector tells, in kilograms from 100 kg of oil.
     pub closes_within: f64,
 }
@@ -156,6 +167,8 @@ pub struct YieldRun {
     pub made: Vec<Made>,
     /// Kilograms of hydrogen gas that 100 kg of oil took up.
     pub hydrogen: f64,
+    /// Kilograms of oxygen gas that 100 kg of oil used up.
+    pub oxygen: f64,
     /// A planner and the truth read the same vector, so nobody earns anything for knowing this unit better.
     pub credit: L0Credit,
 }
@@ -182,6 +195,7 @@ fn bytes(vector: &YieldVector, operation: &YieldOperation) -> Vec<u8> {
     }
     let gas = vector.hydrogen.map(|h| h.component.0);
     all.field(format!("{gas:?}").as_bytes());
+    all.field(format!("{:?}", vector.oxygen).as_bytes());
     all.field(operation.mode.as_bytes());
     for (name, value) in &operation.inputs {
         all.field(name.as_bytes());
@@ -195,7 +209,7 @@ fn bytes(vector: &YieldVector, operation: &YieldOperation) -> Vec<u8> {
 }
 
 impl<'a> YieldKernel<'a> {
-    /// For streams on `layout` and no other. The first inlet is the oil and the second, if the card takes up hydrogen, the gas.
+    /// For streams on `layout` and no other. The first inlet is the oil and the second, if the card takes up hydrogen or oxygen, the gas.
     pub fn new(
         source: &EnergyCard,
         layout: &ComponentLayout,
@@ -244,6 +258,17 @@ impl<'a> YieldKernel<'a> {
                 return Err(YieldError::Card("the bounds of the hydrogen"));
             }
         }
+        if let Some(Oxygen { component, takes }) = vector.oxygen {
+            if formula(layout, component) != Some([0, 0, 0, 0, 2, 0, 0]) {
+                return Err(YieldError::Card("oxygen that is none"));
+            }
+            if !(takes.iter().all(|x| x.is_finite()) && 0.0 <= takes[0] && takes[0] <= takes[1]) {
+                return Err(YieldError::Card("the bounds of the oxygen"));
+            }
+            if vector.hydrogen.is_some() {
+                return Err(YieldError::Card("hydrogen and air together"));
+            }
+        }
         for mode in vector.modes.values() {
             let places = 0..vector.products.len() as u32;
             if !mode.conversions.keys().copied().eq(places) {
@@ -280,7 +305,7 @@ impl<'a> YieldKernel<'a> {
             "forl.flowsheet.yield-card.provisional.v1",
             &parameters.into_bytes(),
         )?;
-        let gas = vector.hydrogen.is_some_and(|h| h.takes[1] > 0.0);
+        let gas = vector.oxygen.is_some() || vector.hydrogen.is_some_and(|h| h.takes[1] > 0.0);
         let spec = KernelSpec {
             card,
             rung: Rung::L0,
@@ -358,6 +383,22 @@ impl<'a> YieldKernel<'a> {
             };
             made.push([told, here]);
             gas.insert(product.component, umol);
+        }
+        // Air brings what the molecules hold of oxygen. It comes in pairs, so the oils may get one atom that nobody asked for.
+        let mut burned = 0.0;
+        if let Some(Oxygen { component, takes }) = self.vector.oxygen {
+            let pairs = (fed[4] - left[4] + 1) / 2;
+            left[4] += 2 * pairs;
+            burned = weight(&[0, 0, 0, 0, 2 * pairs, 0, 0]) / feed * 100.0;
+            if !(takes[0]..=takes[1]).contains(&burned) {
+                return Err(ModelError::OutsideRange {
+                    variable: "oxygen that 100 kg of oil use up, kg",
+                    value: burned,
+                    supported: takes,
+                }
+                .into());
+            }
+            *gas.entry(component).or_default() -= pairs;
         }
         // All but hydrogen, which may still come.
         let short = (0..7).find(|&i| i != 1 && left[i] < 0);
@@ -469,12 +510,13 @@ impl<'a> YieldKernel<'a> {
             let MaterialAmount::Species { umol: there, .. } = rows.entry(ix).or_insert(none) else {
                 return Err(ModelError::UncharacterizedComponent(ix).into());
             };
+            let came = *there;
             *there += umol;
             if *there < 0 {
                 return Err(ModelError::OutsideRange {
-                    variable: "hydrogen that came, µmol",
-                    value: (*there + taken) as f64,
-                    supported: [taken as f64, f64::INFINITY],
+                    variable: "hydrogen or oxygen that came, µmol",
+                    value: came as f64,
+                    supported: [-umol as f64, f64::INFINITY],
                 }
                 .into());
             }
@@ -517,17 +559,18 @@ impl<'a> YieldKernel<'a> {
         output.heat_into_unit_j = i64::try_from(heat).map_err(|_| ModelError::Overflow)?;
         output.apportionment_receipts = shares.receipts;
         let hydrogen = weight(&[0, 2 * taken, 0, 0, 0, 0, 0]) / feed * 100.0;
-        output.limits = self.limits(&made, hydrogen);
+        output.limits = self.limits(&made, hydrogen, burned);
         Ok(YieldRun {
             output,
             made,
             hydrogen,
+            oxygen: burned,
             credit: L0Credit::DecisionOnly,
         })
     }
 
     /// Where the vector was measured, and how far it is from closing.
-    fn limits(&self, made: &[Made], hydrogen: f64) -> Vec<LimitUse> {
+    fn limits(&self, made: &[Made], hydrogen: f64, oxygen: f64) -> Vec<LimitUse> {
         let vector = &self.vector;
         let off = made
             .iter()
@@ -544,6 +587,14 @@ impl<'a> YieldKernel<'a> {
                 "hydrogen that 100 kg of oil take up, kg",
                 hydrogen,
                 gas.takes,
+            )
+        }));
+        limits.extend(vector.oxygen.map(|air| {
+            LimitUse::of_model(
+                "oxygen-uptake",
+                "oxygen that 100 kg of oil use up, kg",
+                oxygen,
+                air.takes,
             )
         }));
         limits

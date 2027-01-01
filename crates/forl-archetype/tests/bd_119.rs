@@ -3,7 +3,7 @@
 use forl_archetype::site::refinery::plant::{figures, plant};
 use forl_archetype::site::refinery::{Basis, H2, cards};
 use forl_archetype::site::vectors::{
-    AMMONIA, CARDS, CUBIC_METERS, FRACTIONS, Parting, hydrocracker, hydrocracker_basis,
+    AMMONIA, CARDS, CUBIC_METERS, FRACTIONS, Parting, blower, hydrocracker, hydrocracker_basis,
     hydrocracker_day, hydrocracker_yields, hydrogen, oil, visbreaker,
 };
 use forl_balance::closure::StepMaterials;
@@ -328,5 +328,8 @@ fn each_card_has_its_unit() {
     let residue = visbreaker::basis();
     let coil = visbreaker::visbreaker(&residue, plant("visbreaker/cartagena", "feed_density"));
     ids.push(coil.unwrap().spec().card.unit_card().id.as_str().to_owned());
+    let asphalt = blower::basis();
+    let still = blower::blower(&asphalt, 1.0).unwrap();
+    ids.push(still.spec().card.unit_card().id.as_str().to_owned());
     assert_eq!(ids, CARDS);
 }

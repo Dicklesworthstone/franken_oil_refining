@@ -171,3 +171,10 @@ assumed = "The feed brings normal paraffins only. The methylpentanes are counted
 species = { diisopropyl = "C6H14", hexane = "C6H14", isopentane = "C5H12", neohexane = "C6H14", pentane = "C5H12" }
 reactions = { diisopropyl = "hexane -> diisopropyl", isopentane = "pentane -> isopentane", neohexane = "hexane -> neohexane" }
 proof = "blake3:8a0759c82711463292612a2c250252924076038604110e3b87ec49d59031cb08"
+
+[[card]]
+id = "card:asphaltblow:l0:oxygen-of-a-stirred-still@1.0.0"
+model = "An asphalt still: water for the oxygen that is used up, and how hard the asphalt gets by it, from one run at 200 °C in a stirred laboratory still"
+energy_ref = "elements-298k15"
+rests_on = ["us-9447327", "asphalt/stirred-200", "asphalt/tia-juana", "nbs-report-8660"]
+assumed = "All oxygen leaves as water, so no carbon dioxide forms and none stays in the asphalt. The air carries off no oil. The patent's liters are at 0 °C and one atmosphere. What the asphalt is made of was not printed: it is that of a flux from Tía Juana that softens at the same temperature"

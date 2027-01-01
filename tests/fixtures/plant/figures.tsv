@@ -7123,3 +7123,79 @@ isomerization/nist	2.2-dimethylbutane_formation	-185.6	kJ/mol, gas	measured	nist
 isomerization/nist	2.3-dimethylbutane_formation	-177.8	kJ/mol, gas	measured	nist-webbook-23-dimethylbutane	-
 isomerization/nasa	C5H12,n-pentane_entropy	2.265544053e+02	1, constant b2	correlation	nasa-cea	-
 isomerization/nasa	C5H12,i-pentane_entropy	2.309518218e+02	1, constant b2	correlation	nasa-cea	-
+asphalt/stirred-200	1_air	0	liters/kg, since the start	measured	us-9447327	-
+asphalt/stirred-200	1_oxygen	10.8	vol% of the gas that leaves	measured	us-9447327	-
+asphalt/stirred-200	1_softens	39.1	°C, softening point	measured	us-9447327	-
+asphalt/stirred-200	2_air	50	liters/kg, since the start	measured	us-9447327	-
+asphalt/stirred-200	2_oxygen	15.1	vol% of the gas that leaves	measured	us-9447327	-
+asphalt/stirred-200	2_softens	44.4	°C, softening point	measured	us-9447327	-
+asphalt/stirred-200	3_air	100	liters/kg, since the start	measured	us-9447327	-
+asphalt/stirred-200	3_oxygen	15.5	vol% of the gas that leaves	measured	us-9447327	-
+asphalt/stirred-200	3_softens	49.6	°C, softening point	measured	us-9447327	-
+asphalt/stirred-200	4_air	150	liters/kg, since the start	measured	us-9447327	-
+asphalt/stirred-200	4_oxygen	16.1	vol% of the gas that leaves	measured	us-9447327	-
+asphalt/stirred-200	4_softens	55.0	°C, softening point	measured	us-9447327	-
+asphalt/stirred-200	5_air	200	liters/kg, since the start	measured	us-9447327	-
+asphalt/stirred-200	5_oxygen	16.3	vol% of the gas that leaves	measured	us-9447327	-
+asphalt/stirred-200	5_softens	60.2	°C, softening point	measured	us-9447327	-
+asphalt/stirred-200	6_air	250	liters/kg, since the start	measured	us-9447327	-
+asphalt/stirred-200	6_oxygen	16.3	vol% of the gas that leaves	measured	us-9447327	-
+asphalt/stirred-200	6_softens	66.0	°C, softening point	measured	us-9447327	-
+asphalt/stirred-250	1_air	0	liters/kg, since the start	measured	us-9447327	-
+asphalt/stirred-250	1_oxygen	5.7	vol% of the gas that leaves	measured	us-9447327	-
+asphalt/stirred-250	1_softens	39.1	°C, softening point	measured	us-9447327	-
+asphalt/stirred-250	2_air	50	liters/kg, since the start	measured	us-9447327	-
+asphalt/stirred-250	2_oxygen	8.1	vol% of the gas that leaves	measured	us-9447327	-
+asphalt/stirred-250	2_softens	48.7	°C, softening point	measured	us-9447327	-
+asphalt/stirred-250	3_air	100	liters/kg, since the start	measured	us-9447327	-
+asphalt/stirred-250	3_oxygen	9.5	vol% of the gas that leaves	measured	us-9447327	-
+asphalt/stirred-250	3_softens	59.3	°C, softening point	measured	us-9447327	-
+asphalt/still-250	1_air	0	liters/kg, since the start	measured	us-9447327	-
+asphalt/still-250	1_oxygen	10.5	vol% of the gas that leaves	measured	us-9447327	-
+asphalt/still-250	1_softens	39.1	°C, softening point	measured	us-9447327	-
+asphalt/still-250	2_air	50	liters/kg, since the start	measured	us-9447327	-
+asphalt/still-250	2_oxygen	19.4	vol% of the gas that leaves	measured	us-9447327	-
+asphalt/still-250	3_air	150	liters/kg, since the start	measured	us-9447327	-
+asphalt/still-250	3_oxygen	19.4	vol% of the gas that leaves	measured	us-9447327	-
+asphalt/still-250	4_air	250	liters/kg, since the start	measured	us-9447327	-
+asphalt/still-250	4_oxygen	19.4	vol% of the gas that leaves	measured	us-9447327	-
+asphalt/still-250	5_air	350	liters/kg, since the start	measured	us-9447327	-
+asphalt/still-250	5_oxygen	19.5	vol% of the gas that leaves	measured	us-9447327	-
+asphalt/still-250	5_softens	44.7	°C, softening point	measured	us-9447327	-
+asphalt/still-250	6_air	650	liters/kg, since the start	measured	us-9447327	-
+asphalt/still-250	6_oxygen	19.5	vol% of the gas that leaves	measured	us-9447327	-
+asphalt/still-250	6_softens	49.1	°C, softening point	measured	us-9447327	-
+asphalt/jet	1_air	0	liters/kg, since the start	measured	us-9447327	-
+asphalt/jet	1_softens	38.0	°C, softening point	measured	us-9447327	-
+asphalt/jet	2_air	24	liters/kg, since the start	measured	us-9447327	-
+asphalt/jet	2_softens	42.2	°C, softening point	measured	us-9447327	-
+asphalt/jet	3_air	62	liters/kg, since the start	measured	us-9447327	-
+asphalt/jet	4_air	93	liters/kg, since the start	measured	us-9447327	-
+asphalt/jet	4_oxygen	1.5	vol% of the gas that leaves	measured	us-9447327	-
+asphalt/jet	4_softens	55.2	°C, softening point	measured	us-9447327	-
+asphalt/jet	5_air	100	liters/kg, since the start	measured	us-9447327	-
+asphalt/jet	5_oxygen	1.4	vol% of the gas that leaves	measured	us-9447327	-
+asphalt/jet	5_softens	57.6	°C, softening point	measured	us-9447327	-
+asphalt/bare-jet	1_air	0	liters/kg, since the start	measured	us-9447327	-
+asphalt/bare-jet	1_softens	38.8	°C, softening point	measured	us-9447327	-
+asphalt/bare-jet	2_air	9	liters/kg, since the start	measured	us-9447327	-
+asphalt/bare-jet	2_oxygen	17.5	vol% of the gas that leaves	measured	us-9447327	-
+asphalt/bare-jet	3_air	18	liters/kg, since the start	measured	us-9447327	-
+asphalt/bare-jet	3_oxygen	18.0	vol% of the gas that leaves	measured	us-9447327	-
+asphalt/bare-jet	3_softens	39.8	°C, softening point	measured	us-9447327	-
+asphalt/bare-jet	4_air	36	liters/kg, since the start	measured	us-9447327	-
+asphalt/bare-jet	4_oxygen	18.2	vol% of the gas that leaves	measured	us-9447327	-
+asphalt/bare-jet	4_softens	41.3	°C, softening point	measured	us-9447327	-
+asphalt/bare-jet	5_air	55	liters/kg, since the start	measured	us-9447327	-
+asphalt/bare-jet	5_oxygen	15.0	vol% of the gas that leaves	measured	us-9447327	-
+asphalt/bare-jet	5_softens	43.3	°C, softening point	measured	us-9447327	-
+asphalt/bare-jet	6_air	64	liters/kg, since the start	measured	us-9447327	-
+asphalt/bare-jet	6_oxygen	11.7	vol% of the gas that leaves	measured	us-9447327	-
+asphalt/bare-jet	7_air	73	liters/kg, since the start	measured	us-9447327	-
+asphalt/bare-jet	7_oxygen	10.4	vol% of the gas that leaves	measured	us-9447327	-
+asphalt/bare-jet	7_softens	44.8	°C, softening point	measured	us-9447327	-
+asphalt/tia-juana	gravity	1.004	1, specific gravity at 77 °F	measured	nbs-report-8660	11
+asphalt/tia-juana	sulfur	2.9	wt%	measured	nbs-report-8660	11
+asphalt/tia-juana	softens	104	°F, softening point	measured	nbs-report-8660	11
+asphalt/bureau	stirred_loss_least	0.5	% of the charge, printed in words	measured	nbs-report-7420	29
+asphalt/bureau	stirred_loss_most	1	% of the charge, printed in words	measured	nbs-report-7420	29

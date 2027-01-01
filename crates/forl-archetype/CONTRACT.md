@@ -22,7 +22,7 @@ stood in example programs, which no command and no other crate could call.
 - `sulfur_trip::trip`: one of the two sulfur trains stops, and the crude comes down until the other takes all hydrogen sulfide. It says what a flare burns until then.
 - `trip::sheds`: the high steam main after the boilers lose their fire, and which users have to give up their steam, and how soon, so that the rest go on.
 - `site::vectors`: units that FORL has no model of, each as the yields of a plant's own day (BD-119). So far a hydrocracker for gas oil, a
-  deasphalter, the extraction of lubricating oil and a visbreaker (`site::vectors::visbreaker`). The refinery has none of them, and no other module uses one.
+  deasphalter, the extraction of lubricating oil, a visbreaker (`site::vectors::visbreaker`) and an asphalt still (`site::vectors::blower`). The refinery has none of them, and no other module uses one.
 - `site::alkylation`: an alkylation told by its reactions, one isobutane for each olefin (BD-119). The refinery has none either.
 - `site::isomerization`: two reactors for pentane and hexane, told by lines over their outlet's temperature (BD-119). The refinery has none either.
 - `site::sulfur`: the plant that makes liquid sulfur of both acid gases (RC-60). `balanced` runs one with the caller's gases, beds and pressures, and finds the air.

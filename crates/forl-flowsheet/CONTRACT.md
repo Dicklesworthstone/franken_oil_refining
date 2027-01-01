@@ -753,12 +753,13 @@ It has no fitted number and no platform mathematics. `scripts/plant/leona_refere
 measured with them, and one set of lines for each way in which the unit is run. Level 0.
 
 - **What it promises.** Every element and every joule leaves, on any oil. Gases come by their yields, hydrogen sulfide and ammonia by the part of the sulfur and the
-  nitrogen that is taken out, and the oils share the rest. A stream of hydrogen gives what they miss or takes what is over. Each split has its receipt
+  nitrogen that is taken out, and the oils share the rest. A stream of hydrogen gives what they miss or takes what is over. Where air is blown in instead, all oxygen
+  of the molecules comes from it, and the oils keep what the feed held. Each split has its receipt
   (`forl-balance::ModelWeights`), and the network replays the whole as reactions.
-- **What it tells beside the products.** `YieldRun::made` says for each product how far it came out from the vector, and `YieldRun::hydrogen` how much hydrogen went
-  in. Both are limits of the unit too: `off-balance` and `hydrogen-uptake`. `YieldRun::credit` is `DecisionOnly`: planner and truth read the same vector.
+- **What it tells beside the products.** `YieldRun::made` says for each product how far it came out from the vector, and `YieldRun::hydrogen` and `YieldRun::oxygen` how much
+  of each was used. All are limits of the unit too: `off-balance`, `hydrogen-uptake` and `oxygen-uptake`. `YieldRun::credit` is `DecisionOnly`: planner and truth read the same vector.
 - **What it refuses (106).** An oil outside what was measured, one with which a product would miss its yield by more than the card bears, and a hydrogen uptake
-  outside the card's bounds, an element in the feed of which the vector does not say where it goes, or less hydrogen than the unit takes up.
+  outside the card's bounds, an element in the feed of which the vector does not say where it goes, or less hydrogen or oxygen than the unit takes up.
 - **What it does not know.** Why a yield is what it is. Another temperature or another catalyst is another vector. Ash is refused.
 
 `forl_unitops::l0::delta_base` is the law of the lines, the one that `L0ConversionCard` had for itself. 8.1 with the columns 1.0 and 3.6 at the activities 1 and 0.5

@@ -85,6 +85,7 @@ unit names that row (BD-111).
 | Desalter, pressure-swing unit | 0 | Supplied removal curves. The two pressure-swing units of the refinery below recover 89% of the hydrogen, as IEAGHG prints for a steam reformer's gas. How they split the other gases is assumed | Set the curves on the plants below, and say what stays unknown |
 | Gas-oil hydrocracker, deasphalter, extraction of lubricating oil | 0 | A vector of yields for each, as one plant or pilot plant printed them, and the atoms close what the vector leaves open. The hydrocracker's hydrogen was not told to it and comes out 6.9% below the plant's. The split of sulfur from one run puts the sulfur of another oil's better half within 4 to 14%. No yield is foretold: another oil is refused | Runs of one plant on several oils, so that a yield has a slope |
 | Visbreaker | 0 | The yields of one run of Cartagena's refinery, brought from 101.6 to 100, and the atoms close them. Nobody told it what the residue holds: vanadium comes out 2.1% above the page, nitrogen 0.8% and sulfur 0.2% below. Nickel is 18% off, because 15% of it is missing on the page | Runs at several temperatures, and the gas of one |
+| Asphalt still | 0 | Water for the oxygen that the air loses, and hardness by that oxygen, from one run at 200 °C in a stirred laboratory still. It foretells where a run at 250 °C softens within 1.7 °C. By the air alone the two are 9.7 °C apart. Two other stills harden by a half and by three quarters of what it says | Carbon dioxide, the oil that the air carries off, and a law for stills of other shapes |
 | Alkylation | 0 | One isobutane for each olefin, and two for the 4.8% of the propylene that becomes propane. The isobutane comes out 2.0% and the alkylate 1.2% above the licensor's balance, and neither was told | A plant's own day, and the heats of the liquids |
 | Isomerization | 0 | Two straight lines for each of Sisak's two reactors, through five printed points each. Four points foretell the fifth within 0.5 points in the first reactor and within 2.6 in the second. By NASA's data the first stands at 96% of equilibrium, and one of its points and that equilibrium foretell the other four within 0.3 | Methylpentanes, rings and benzene, and a kinetic model |
 | Tanks | 0 | Stocks balance exactly. No loss to the air is computed | The EPA's loss equations, against the tanks below |
@@ -127,6 +128,7 @@ A plant to compare with does not raise a unit's level. These wait in `tests/fixt
 | Deasphalter | Two pilot runs with butane and pentane (US 6,673,234, tables 1 to 3) | Yield, density, carbon residue and sulfur of residue, oil and asphalt | Both products of the first run hold 17% less sulfur than its residue. The printed hydrogen of both runs leaves the asphalt an impossible amount, so it is not used. No metals |
 | Extraction of lubricating oil | Eight fractions of Kuwait crude with furfural (US 4,085,036, tables I and II) | Yield, gravity and sulfur of feed, raffinate and extract | Two of the eight miss their sulfur by 5 and 9.5%, the others by 2.2% at most. No gravity of the extract, no metals |
 | Visbreaker | A performance run of the unit in Cartagena, Colombia (González 2010, table 2) | Yield, density and sulfur of six liquids, metals, nitrogen and carbon residue of the residue before and after | The liquids' yields are volumes. What the gas is made of isn't printed. The heavy gas oil's sulfur stands there as 22,715 wt% |
+| Asphalt blowing | Five runs in small stills (US patent 9,447,327, tables 1 and 2); losses and seven fluxes of the National Bureau of Standards (Reports 7420 and 8660) | Air, oxygen left in the gas and softening point, several times in each run | The patent doesn't print what its asphalt is made of, nor how warm its liters of air are. The Bureau's losses are orders of magnitude |
 | Alkylation | Phillips's own balance and a planning model's vector (Jechura 2019, two lectures), a pilot plant's ranges (Albright 1993, abstract) | Two feeds and four products, substance by substance, and the alkylate's density and octane numbers | The balance names no plant and no unit of weight, so it counts as design. The vector doesn't say whether it counts weights or volumes |
 | Isomerization | The start-up of the unit in Sisak, Croatia, in January 2012 (Vuković 2013, tables 2 and 3) | Isopentane in the pentanes and 2,2-dimethylbutane in the hexanes at five outlet temperatures of each reactor | The feed and the methylpentanes aren't printed. The second reactor's outlet is printed 10 to 25 °C colder than its inlet |
 | A whole refinery | Taranto in 2005, Falconara and Rome in 2004, Sarroch in 2003 (permit files of 2007 to 2010) | Taranto: every flow that its block diagram prints, the fuel, power, steam and water of each unit, and the chimneys. The others: crude and the charges of their towers | Yearly sums without temperatures. Of all flows, the files call only those of the chimneys measured. Some of Taranto's numbers contradict each other (below) |
@@ -2538,6 +2540,31 @@ A visbreaker cracks a vacuum residue for a minute or two in a furnace coil. What
 - **It is one run.** The printed products weigh 101.6 kg from 100, and all are brought down alike. An oil whose density is more than 0.01 away is refused (106).
 
 `cargo test --locked -p forl-archetype --test bd_119_visbreaker -- --nocapture` prints these numbers.
+
+### An asphalt still that counts oxygen and not air
+
+Roofing asphalt is made by blowing air through a hot residue. Oxygen takes hydrogen away as water, and what is left is harder. This unit has the numbers of a patent's laboratory stills (BD-119). It isn't in
+FORL's refinery.
+
+**Count the oxygen, and a run at 200 °C foretells one at 250 °C.** The patent prints how much air went in and how much oxygen the gas still held. So the oxygen that was used follows, and each run can be read
+against it.
+
+| Stirred still at 250 °C | 50 liters of air for a kilogram | 100 liters |
+|---|---|---|
+| Softens at, printed | 48.7 °C | 59.3 °C |
+| By the run at 200 °C, for the same oxygen | 49.0 °C | 61.0 °C |
+| By the run at 200 °C, for the same air | 44.4 °C | 49.6 °C |
+
+- **A third still agrees.** A jet pump without its dip tube, run from 189 to 249 °C, comes within 1.8 °C at all four readings.
+- **Two stills don't.** Without a stirrer the asphalt hardened by 44% of what its oxygen says, and in the jet pump with its dip tube by 75%. FORL has no law for that.
+- **Oxygen is easily wasted.** The unstirred still used 11% of its air's oxygen, and the jet pump with its dip tube 94%.
+- **The loss is too small.** The asphalt loses 0.29 kg of hydrogen from 100 kg. Stirred stills at the National Bureau of Standards lost 0.5 to 1 kg, because air carries oil off too. FORL leaves that out.
+- **382 kJ of heat leave for each mole of oxygen,** by the heats of burning of an oil. No measured heat was held against that.
+- **Two things are guessed.** The patent doesn't say what its asphalt is made of, so it is one from Tía Juana that softens at the same temperature. Its liters count as liters at 0 °C. At 25 °C there would be 8% less
+  oxygen in every run alike.
+- **More oxygen than the run at 200 °C used is refused** (106), and so is more than the air holds.
+
+`cargo test --locked -p forl-archetype --test bd_119_blower -- --nocapture` prints these numbers.
 
 ### An isomerization unit that sits at equilibrium
 
