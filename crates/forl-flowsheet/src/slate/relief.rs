@@ -64,14 +64,14 @@ pub struct Pair {
 }
 
 #[derive(Clone, Debug, Eq, PartialEq)]
-pub struct Comparison {
+pub struct ReliefComparison {
     pub light: Pair,
     pub heavy: Pair,
     pub slack_light: Pair,
     pub slack_heavy: Pair,
 }
 
-impl Comparison {
+impl ReliefComparison {
     pub fn supports_swap(&self) -> bool {
         self.heavy.gain_micro_usd > self.light.gain_micro_usd
             && !self.heavy.binding.is_empty()
@@ -83,8 +83,8 @@ impl Comparison {
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct StudyResult {
     pub study: Digest32,
-    pub sulfur: Comparison,
-    pub bottoms: Comparison,
+    pub sulfur: ReliefComparison,
+    pub bottoms: ReliefComparison,
 }
 
 impl StudyResult {
@@ -241,8 +241,8 @@ impl ReliefStudy {
             return Err(ReliefError::IncomparableSlates);
         }
         let slack = self.slack_limits([light.1, heavy.1])?;
-        let mut arm = |vector: &Loads| -> Result<Comparison, ReliefError> {
-            let comparison = Comparison {
+        let mut arm = |vector: &Loads| -> Result<ReliefComparison, ReliefError> {
+            let comparison = ReliefComparison {
                 light: pair(light, &self.limits, vector, meter)?,
                 heavy: pair(heavy, &self.limits, vector, meter)?,
                 slack_light: pair(light, &slack, vector, meter)?,
