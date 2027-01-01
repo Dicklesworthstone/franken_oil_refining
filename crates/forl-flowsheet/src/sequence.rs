@@ -20,7 +20,8 @@ pub use transition::{
 use crate::network::{
     AtomicWeights, ComponentLayout, Digest32, DigestEncoder, ElementInventory,
     EnergyReferenceMismatch, EnthalpyReferenceId, Fields, FlowEnthalpyPort, InventoryError,
-    SimTimeNs, StoredEnergyPort, StreamInventory, UnitId, UnitKernel,
+    MaterialAmount, ProcessStream, SimTimeNs, StoredEnergyPort, StreamInventory, UnitId,
+    UnitKernel,
 };
 use crate::{FlowsheetGraph, FlowsheetResult, FlowsheetState, Port, RunError, StepContext};
 use std::collections::BTreeMap;
@@ -169,6 +170,8 @@ pub struct FlowsheetSequence {
     start: SimTimeNs,
     end: SimTimeNs,
     steps: u64,
+    /// How long the last interval was, ns. Its recycles are amounts over that time.
+    last_ns: Option<i128>,
     state: FlowsheetState,
     pins: Pins,
     maximum_cumulative_abs_residual_j: i128,
@@ -287,6 +290,55 @@ fn state_digest(
     Ok(bytes.digest())
 }
 
+/// What flows in `now` ns at the rate at which `stream` came in `before` ns. None if it cannot be written down.
+fn at_its_rate(
+    layout: &ComponentLayout,
+    reference: EnthalpyReferenceId,
+    stream: &ProcessStream,
+    [now, before]: [i128; 2],
+) -> Option<ProcessStream> {
+    let share = |amount: i64| {
+        i128::from(amount)
+            .checked_mul(now)
+            .and_then(|amount| i64::try_from(amount / before).ok())
+    };
+    let mut rows = Vec::with_capacity(stream.inventory.rows().len());
+    for (&component, &amount) in stream.inventory.rows() {
+        let amount = match amount {
+            MaterialAmount::Species { umol, .. } => MaterialAmount::Species {
+                umol: share(umol)?,
+                carry_nmol: 0,
+            },
+            MaterialAmount::Attributed { bulk_umol, ash_ug } => {
+                let mut bulk = bulk_umol;
+                for amount in &mut bulk {
+                    *amount = share(*amount)?;
+                }
+                MaterialAmount::Attributed {
+                    bulk_umol: bulk,
+                    ash_ug: share(ash_ug)?,
+                }
+            }
+        };
+        rows.push((component, amount));
+    }
+    let mut traces = Vec::with_capacity(stream.inventory.traces().len());
+    for (&account, &amount) in stream.inventory.traces() {
+        traces.push((account, share(amount)?));
+    }
+    let inventory = StreamInventory::new(layout, rows, traces).ok()?;
+    let here = stream.flow_enthalpy_on(reference).ok()?;
+    let joules = if empty(&inventory.elements(layout).ok()?) {
+        0
+    } else {
+        share(here)?
+    };
+    Some(ProcessStream {
+        inventory,
+        enthalpy: stream.enthalpy.add_heat(joules.checked_sub(here)?).ok()?,
+    })
+}
+
 impl FlowsheetSequence {
     /// Pin an initial physical checkpoint and a lifetime numerical error budget.
     /// The checkpoint is validated without evaluating a kernel or charging work.
@@ -392,6 +444,7 @@ impl FlowsheetSequence {
             start,
             end: start,
             steps: 0,
+            last_ns: None,
             state: initial,
             pins,
             maximum_cumulative_abs_residual_j: max_cumulative_abs_residual_j,
@@ -444,6 +497,12 @@ impl FlowsheetSequence {
     /// Advance exactly [context.step, end), using the accepted prior checkpoint.
     /// A refusal preserves state, time, totals and receipt. Consumed work remains
     /// charged to the caller's meter, including failed/trial evaluations.
+    ///
+    /// Recycle guesses that a unit refuses, or that go round in a circle, are stepped back from
+    /// (`FlowsheetGraph::run_interval_stepping_back`). Every such step uses up a pass, so `max_passes` bounds them as well.
+    ///
+    /// The first guess of a recycle is what came back in the last interval. If this one is longer or shorter, it is what
+    /// would have come back at the same rate.
     pub fn advance<E>(
         &mut self,
         graph: &FlowsheetGraph,
@@ -486,8 +545,23 @@ impl FlowsheetSequence {
         }
         let layout = context.layout;
         let feeds = context.feeds;
+        let retreats = context.max_passes;
+        let now_ns = i128::from(end.0) - i128::from(start.0);
+        let mut guessed = None;
+        if let Some(before_ns) = self.last_ns.filter(|&before_ns| before_ns != now_ns) {
+            let lengths = [now_ns, before_ns];
+            let tears = self.state.tears.iter().map(|(port, stream)| {
+                let guess = at_its_rate(layout, self.pins.reference, stream, lengths)?;
+                Some((port.clone(), guess))
+            });
+            guessed = tears.collect::<Option<_>>().map(|tears| FlowsheetState {
+                holdups: self.state.holdups.clone(),
+                tears,
+            });
+        }
+        let opening = guessed.as_ref().unwrap_or(&self.state);
         let result = graph
-            .run_interval(end, context, &self.state, kernels)
+            .run_interval_stepping_back(end, context, opening, kernels, retreats)
             .map_err(AdvanceError::Run)?;
         let mut totals = self.totals.clone();
         accumulate(
@@ -572,6 +646,7 @@ impl FlowsheetSequence {
         self.state = result.state.clone();
         self.end = end;
         self.steps = steps;
+        self.last_ns = Some(now_ns);
         self.totals = totals.clone();
         self.digest = history_digest;
         Ok(SequenceStep {

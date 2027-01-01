@@ -1584,6 +1584,20 @@ quantities use the existing exact stream mixing law.
 
     cargo test --locked -p forl-flowsheet --test bd_120_graph batch_accumulator
 
+## A drum at the end of a recycle (BD-120)
+
+`network::recycle_drum::RecycleDrum` holds a stock and hands on what comes. Its card pins the stock, its energy and the allowance: how far each
+account of the contents and their energy may stand from the stock. An opening further away than that is refused (106).
+
+- **By itself** it goes back to its stock. What it has too much goes along with the stream, and what it lacks stays, as far as enough of it comes.
+- **Asked to send a given outlet** (`evaluate_sending`) it makes up the difference from its contents, and says `None` if that would take an account
+  below zero or beyond the allowance. This is how a recycle settles whose whole counts never repeat themselves.
+- **Energy:** the contents keep the energy that came with them. The drum has no temperature, pressure or volume of its own, and no heat crosses its
+  wall.
+- **A cut's known structure** does not pass a drum that stands off its stock: the outlet is then known by its elements alone.
+
+    cargo test --locked -p forl-flowsheet --test bd_120_graph recycle_drum
+
 ## Slow states: fouling, the wall of a coke drum, an ageing catalyst (RC-33.6)
 
 Three states carry over from one step to the next, and a caller may cut the time into steps as it likes.

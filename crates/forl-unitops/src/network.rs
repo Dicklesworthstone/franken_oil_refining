@@ -22,6 +22,7 @@ pub mod l0;
 pub mod limits;
 pub mod psa;
 pub mod published;
+pub mod recycle_drum;
 pub mod reformer;
 pub mod smr;
 pub mod steam;
@@ -235,6 +236,18 @@ pub trait UnitKernel: Send + Sync {
     ) -> Result<KernelEvaluation, Self::Error> {
         self.evaluate_interval(start, end, layout, inputs, opening_holdup)
             .map(KernelEvaluation::from_output)
+    }
+
+    /// The same evaluation with these outlets, if the unit holds enough to make up the difference. A drum at the end of a recycle does
+    /// ([`recycle_drum`]), and a loop whose whole counts never repeat themselves settles through it. `None` is a unit that can only send what it makes.
+    fn evaluate_sending(
+        &self,
+        _layout: &ComponentLayout,
+        _inputs: &[ProcessStream],
+        _opening_holdup: &[ProcessHoldup],
+        _outlets: &[ProcessStream],
+    ) -> Option<KernelOutput> {
+        None
     }
 
     fn molecular_model<'a>(&'a self, _output: &'a KernelOutput) -> MolecularModel<'a> {
@@ -697,5 +710,16 @@ where
         self.inner
             .evaluate_interval_with_utilities(start, end, layout, inputs, opening_holdup)
             .map_err(&self.map_error)
+    }
+
+    fn evaluate_sending(
+        &self,
+        layout: &ComponentLayout,
+        inputs: &[ProcessStream],
+        opening_holdup: &[ProcessHoldup],
+        outlets: &[ProcessStream],
+    ) -> Option<KernelOutput> {
+        self.inner
+            .evaluate_sending(layout, inputs, opening_holdup, outlets)
     }
 }

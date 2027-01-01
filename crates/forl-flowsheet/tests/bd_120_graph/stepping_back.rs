@@ -1,7 +1,7 @@
 //! A recycle guess that a unit refuses, although the answer lies inside its range, and guesses that go round in a circle beside the answer.
 
 use super::*;
-use forl_flowsheet::FlowsheetResult;
+use forl_flowsheet::{FlowsheetResult, FlowsheetSequence};
 
 /// Sends back 1,400 less half of what it gets, so the guesses swing round 600.
 pub(super) fn halving(carbon: i64) -> i64 {
@@ -84,13 +84,16 @@ fn run(
     run_for(60, halving, limit, opening, retreats)
 }
 
-fn run_for(
+type Kernels<'a> = BTreeMap<UnitId, &'a dyn UnitKernel<Error = String>>;
+
+/// Hands the loop to `settle`: its graph and units, what may be spent on it, and its opening state.
+fn looped<T>(
     max_passes: u32,
     back: fn(i64) -> i64,
     limit: i64,
     opening: i64,
-    retreats: Option<u32>,
-) -> (Result<FlowsheetResult, RunError<String>>, u64) {
+    settle: impl FnOnce(&FlowsheetGraph, &Kernels<'_>, StepContext<'_>, &FlowsheetState) -> T,
+) -> (T, u64) {
     let f = Fixture::new();
     let mixer = MapError::new(Mixer::new(f.card("mixer"), 2).unwrap(), |error| {
         format!("{error:?}")
@@ -115,7 +118,7 @@ fn run_for(
             vec![port("SWING", 0)],
         )
         .unwrap();
-    let kernels: BTreeMap<_, &dyn UnitKernel<Error = String>> = BTreeMap::from([
+    let kernels: Kernels<'_> = BTreeMap::from([
         (id("MIX"), &mixer as &dyn UnitKernel<Error = String>),
         (id("SWING"), &unit as &dyn UnitKernel<Error = String>),
     ]);
@@ -138,15 +141,32 @@ fn run_for(
             max_cumulative_abs_residual_j: 0,
         },
     };
-    let end = SimTimeNs(3_600_000_000_000);
-    let result = match retreats {
-        Some(retreats) => {
-            graph.run_interval_stepping_back(end, context, &state, &kernels, retreats)
-        }
-        None => graph.run_interval(end, context, &state, &kernels),
-    };
+    let result = settle(&graph, &kernels, context, &state);
     assert_eq!(state, before);
     (result, 10_000 - meter.0)
+}
+
+const HOUR: SimTimeNs = SimTimeNs(3_600_000_000_000);
+
+fn run_for(
+    max_passes: u32,
+    back: fn(i64) -> i64,
+    limit: i64,
+    opening: i64,
+    retreats: Option<u32>,
+) -> (Result<FlowsheetResult, RunError<String>>, u64) {
+    looped(
+        max_passes,
+        back,
+        limit,
+        opening,
+        |graph, kernels, context, state| match retreats {
+            Some(retreats) => {
+                graph.run_interval_stepping_back(HOUR, context, state, kernels, retreats)
+            }
+            None => graph.run_interval(HOUR, context, state, kernels),
+        },
+    )
 }
 
 fn refusal(result: Result<FlowsheetResult, RunError<String>>) -> String {
@@ -258,6 +278,94 @@ fn a_loop_that_circles_on_one_side_of_its_answer_comes_in_from_the_other() {
         "{}",
         back(&settled)
     );
+}
+
+/// Whoever settles one interval after the other, as the world does, gets the same help. A world of its own recycles stood still without it (BD-094).
+#[test]
+fn a_sequence_steps_out_of_a_circle_too() {
+    let sequence = |back: fn(i64) -> i64| {
+        let settle = |graph: &FlowsheetGraph,
+                      kernels: &Kernels<'_>,
+                      context: StepContext<'_>,
+                      state: &FlowsheetState| {
+            let (layout, weights) = (context.layout, context.weights);
+            let opened =
+                FlowsheetSequence::new(graph, layout, weights, context.step, state.clone(), 0);
+            opened
+                .unwrap()
+                .advance(graph, HOUR, context, kernels)
+                .map(|step| step.result)
+        };
+        looped(300, back, i64::MAX, 0, settle).0
+    };
+    let settled = sequence(rounding_off).unwrap();
+    let alone = run_for(300, rounding_off, i64::MAX, 0, Some(300))
+        .0
+        .unwrap();
+    assert!(settled.receipt.retreats > 0);
+    assert_eq!(settled.receipt.digest(), alone.receipt.digest());
+    // There is no help where there is no answer.
+    assert!(sequence(|carbon| 600 + (carbon + 1) % 2).is_err());
+}
+
+/// Half of what the unit gets comes back, so the recycle is as large as the feed. Each interval has its seconds and its moles of carbon.
+fn settled_one_after_the_other(opening: i64, intervals: &[(i64, i64)]) -> Vec<FlowsheetResult> {
+    let settle = |graph: &FlowsheetGraph,
+                  kernels: &Kernels<'_>,
+                  context: StepContext<'_>,
+                  state: &FlowsheetState| {
+        let f = Fixture::new();
+        let (layout, weights) = (context.layout, context.weights);
+        let mut sequence =
+            FlowsheetSequence::new(graph, layout, weights, context.step, state.clone(), 0).unwrap();
+        let mut results = Vec::new();
+        for &(seconds, carbon) in intervals {
+            let feeds = BTreeMap::from([(port("MIX", 0), f.stream(carbon, -7 * carbon))]);
+            let step = sequence.end();
+            let context = StepContext {
+                step,
+                layout,
+                weights,
+                feeds: &feeds,
+                max_passes: context.max_passes,
+                meter: &mut *context.meter,
+                energy_budget: context.energy_budget,
+            };
+            let end = SimTimeNs(step.0 + seconds * 1_000_000_000);
+            let advanced = sequence.advance(graph, end, context, kernels);
+            results.push(advanced.unwrap().result);
+        }
+        results
+    };
+    looped(60, |carbon| carbon / 2, i64::MAX, opening, settle).0
+}
+
+fn passes(results: &[FlowsheetResult]) -> Vec<u32> {
+    results.iter().map(|one| one.receipt.passes).collect()
+}
+
+#[test]
+fn a_recycle_keeps_its_rate_when_the_next_interval_has_another_length() {
+    // An hour, five minutes, two hours and two hours again, always at one mole a second.
+    let seconds = [3_600, 300, 7_200, 7_200];
+    let results = settled_one_after_the_other(3_600, &seconds.map(|s| (s, s)));
+    assert_eq!(passes(&results), [1; 4]);
+    for (result, feed) in results.iter().zip(seconds) {
+        let back = &result.state.tears[&port("SWING", 1)];
+        assert_eq!(*back, Fixture::new().stream(feed, -7 * feed));
+        assert_eq!(result.receipt.energy.residual_j, 0);
+    }
+}
+
+#[test]
+fn a_recycle_too_small_for_the_next_interval_starts_from_nothing() {
+    // 300 moles an hour are none in a second, and then the guess has no energy either.
+    let results = settled_one_after_the_other(300, &[(3_600, 300), (1, 300), (1, 300)]);
+    let passes = passes(&results);
+    println!("{passes:?} passes");
+    assert_eq!((passes[0], passes[2]), (1, 1));
+    assert!(passes[1] > 5);
+    assert!(results.iter().all(|one| one.receipt.energy.residual_j == 0));
 }
 
 #[test]

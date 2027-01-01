@@ -1458,6 +1458,19 @@ times as far beyond, and so on by turns. Each such step uses up one of the allow
 repeat themselves exactly; which one a run finds depends on where it began, and the same run always finds the same. A circle that no step
 leaves ends in 107. Two hours of the day in RC-33.62 needed this.
 
+`FlowsheetSequence::advance` runs every interval that way, so the world that settles one interval after the other has the same way out.
+Each step back uses up a pass, and `max_passes` bounds both. Its first guess is what came back in the interval before. A recycle is an amount
+over an interval, so if the lengths differ the guess is what would have come back at the same rate. Two intervals of the same length hand it on
+as it is.
+
+There are intervals without an answer. A reactor makes whole molecules, so a few micromoles of hydrogen more can give as many less, and no
+amount repeats itself. Such an interval refuses (107), unless the recycle ends in a unit that holds material and may hold a trace more or
+less, `network::recycle_drum::RecycleDrum`. After each pass the loop asks the units behind the recycles that did not repeat themselves
+whether they can send the guess that the pass began with (`UnitKernel::evaluate_sending`). If all of them can, the pass is the answer. What
+was left between the guess and what came back is then in the closing holdups, where the unit's own audit and the site's closure count it.
+`FlowsheetReceipt::held` names these units, and the digest binds them: whoever replays the interval has to ask them the same question. A loop
+with such a unit ends as soon as the difference is within the unit's allowance, so it can end some passes earlier.
+
 Opening holdups stay fixed throughout all trial passes. Closing holdups are
 published only after convergence and all audits succeed. The input checkpoint
 is immutable, including on budget, capacity, kernel or audit failure. There is

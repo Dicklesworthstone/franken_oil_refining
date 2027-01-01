@@ -13,6 +13,8 @@ mod gross_utilities;
 mod limits;
 #[path = "bd_120_graph/rates.rs"]
 mod rates;
+#[path = "bd_120_graph/recycle_drum.rs"]
+mod recycle_drum;
 #[path = "bd_120_graph/stepping_back.rs"]
 mod stepping_back;
 #[path = "bd_120_graph/tears.rs"]

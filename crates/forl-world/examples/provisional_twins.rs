@@ -325,6 +325,7 @@ pub const FIELDS: &[(&str, &[(&str, Kind)])] = &[
         ("start", Open(CALENDAR)),
         ("end", Open(CALENDAR)),
         ("steps", Hidden),
+        ("last_ns", Open(CALENDAR)),
         ("state", Hidden),
         ("pins", Hidden),
         ("maximum_cumulative_abs_residual_j", Open(RULES)),

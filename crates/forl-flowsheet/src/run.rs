@@ -203,6 +203,9 @@ pub struct FlowsheetReceipt {
     pub passes: u32,
     /// How often the next pass stepped back, because a unit refused the last guess or because the guesses went round in a circle.
     pub retreats: u32,
+    /// The drums that took up what was left between the last guess and what came back. They sent the guess, and not what they would
+    /// have sent by themselves.
+    pub held: Vec<UnitId>,
     pub units: BTreeMap<UnitId, UnitStepReceipt>,
     pub material: MaterialClosure,
     pub energy: PlantEnergyReceipt,
@@ -541,6 +544,14 @@ impl FlowsheetGraph {
                 }
                 next_tears.insert(port.clone(), next);
             }
+            let drums =
+                self.sending_the_guess(&context, state, kernels, &tears, &unmatched, &done)?;
+            let held: Vec<_> = drums.keys().cloned().collect();
+            if !drums.is_empty() {
+                done.extend(drums);
+                unmatched.clear();
+                next_tears.clone_from(&tears);
+            }
             if unmatched.is_empty() {
                 for (id, unit) in done.iter().filter(|(_, unit)| unit.kept) {
                     let opening = state.holdups.get(id).map(Vec::as_slice).unwrap_or(&[]);
@@ -579,6 +590,7 @@ impl FlowsheetGraph {
                     state,
                     pass,
                     retreats,
+                    held,
                     all_inputs,
                     outputs,
                     receipts,
@@ -739,62 +751,124 @@ impl FlowsheetGraph {
                         source,
                     }
                 })?;
-            evaluation
-                .utilities
-                .check(&evaluation.output)
-                .map_err(|source| UtilityBalance {
-                    unit: id.clone(),
-                    source,
-                })?;
-            let output = evaluation.output;
-            // A unit refuses beyond a limit that it tells of. Builds with debug assertions see to that.
-            debug_assert!(
-                output.limits.iter().all(LimitUse::holds),
-                "{id:?} went beyond its own limit: {:?}",
-                output.limits
-            );
-            if kernel.spec() != &node.spec {
-                return Err(KernelPinMismatch(id.clone()));
-            }
-            count(id, "outlet", node.spec.outlet_count, output.outlets.len())?;
-            count(
-                id,
-                "closing_holdup",
-                node.spec.holdup_count,
-                output.closing_holdup.len(),
-            )?;
-            count(id, "sink", node.spec.sink_count, output.sinks.len())?;
-            for stream in output.outlets.iter().chain(&output.sinks) {
-                self.check_stream(id, stream, context.layout)?;
-            }
-            for holdup in &output.closing_holdup {
-                self.check_holdup(id, holdup, context.layout)?;
-            }
-            let receipt = audit::audit(
-                id,
-                context.step,
-                context.layout,
-                context.weights,
-                kernel,
-                &inputs,
-                opening,
-                &output,
-            )
-            .map_err(|source| UnitAudit {
-                unit: id.clone(),
-                source,
-            })?;
-            let unit = Done {
-                inputs,
-                output,
-                receipt,
-                utilities: evaluation.utilities,
-                capacity,
-                kept: false,
-            };
+            let unit = self.checked(context, id, kernel, inputs, opening, evaluation, capacity)?;
             done.insert(id.clone(), unit);
         }
         Ok(())
+    }
+
+    /// What a unit answered, if it has every port of its roster and keeps material and energy.
+    #[allow(
+        clippy::too_many_arguments,
+        reason = "an audit reads all that the unit had and gave"
+    )]
+    fn checked<E>(
+        &self,
+        context: &StepContext<'_>,
+        id: &UnitId,
+        kernel: &dyn UnitKernel<Error = E>,
+        inputs: Vec<ProcessStream>,
+        opening: &[ProcessHoldup],
+        evaluation: KernelEvaluation,
+        capacity: Option<LimitUse>,
+    ) -> Result<Done, RunError<E>> {
+        use RunError::*;
+        let node = &self.units[id];
+        evaluation
+            .utilities
+            .check(&evaluation.output)
+            .map_err(|source| UtilityBalance {
+                unit: id.clone(),
+                source,
+            })?;
+        let output = evaluation.output;
+        // A unit refuses beyond a limit that it tells of. Builds with debug assertions see to that.
+        debug_assert!(
+            output.limits.iter().all(LimitUse::holds),
+            "{id:?} went beyond its own limit: {:?}",
+            output.limits
+        );
+        if kernel.spec() != &node.spec {
+            return Err(KernelPinMismatch(id.clone()));
+        }
+        count(id, "outlet", node.spec.outlet_count, output.outlets.len())?;
+        count(
+            id,
+            "closing_holdup",
+            node.spec.holdup_count,
+            output.closing_holdup.len(),
+        )?;
+        count(id, "sink", node.spec.sink_count, output.sinks.len())?;
+        for stream in output.outlets.iter().chain(&output.sinks) {
+            self.check_stream(id, stream, context.layout)?;
+        }
+        for holdup in &output.closing_holdup {
+            self.check_holdup(id, holdup, context.layout)?;
+        }
+        let receipt = audit::audit(
+            id,
+            context.step,
+            context.layout,
+            context.weights,
+            kernel,
+            &inputs,
+            opening,
+            &output,
+        )
+        .map_err(|source| UnitAudit {
+            unit: id.clone(),
+            source,
+        })?;
+        Ok(Done {
+            inputs,
+            output,
+            receipt,
+            utilities: evaluation.utilities,
+            capacity,
+            kept: false,
+        })
+    }
+
+    /// The units behind these recycles as they are when each sends the guess that the pass began with. Nothing if one of them cannot do that.
+    fn sending_the_guess<E>(
+        &self,
+        context: &StepContext<'_>,
+        state: &FlowsheetState,
+        kernels: &BTreeMap<UnitId, &dyn UnitKernel<Error = E>>,
+        tears: &Guesses,
+        unmatched: &[Port],
+        done: &BTreeMap<UnitId, Done>,
+    ) -> Result<BTreeMap<UnitId, Done>, RunError<E>> {
+        let mut drums = BTreeMap::new();
+        for id in unmatched.iter().map(|port| &port.unit) {
+            if drums.contains_key(id) {
+                continue;
+            }
+            let unit = &done[id];
+            let mut outlets = unit.output.outlets.clone();
+            for port in unmatched.iter().filter(|port| port.unit == *id) {
+                outlets[port.index] = tears[port].clone();
+            }
+            let opening = state.holdups.get(id).map(Vec::as_slice).unwrap_or(&[]);
+            let sent =
+                kernels[id].evaluate_sending(context.layout, &unit.inputs, opening, &outlets);
+            let Some(output) = sent.filter(|sent| sent.outlets == outlets) else {
+                return Ok(BTreeMap::new());
+            };
+            let (inputs, capacity) = (unit.inputs.clone(), unit.capacity.clone());
+            let evaluation = KernelEvaluation::from_output(output);
+            let drum = self.checked(
+                context,
+                id,
+                kernels[id],
+                inputs,
+                opening,
+                evaluation,
+                capacity,
+            )?;
+            drums.insert(id.clone(), drum);
+        }
+        Ok(drums)
     }
 
     fn check_stream<E>(
@@ -864,6 +938,7 @@ impl FlowsheetGraph {
         opening: &FlowsheetState,
         passes: u32,
         retreats: u32,
+        held: Vec<UnitId>,
         inputs: BTreeMap<UnitId, Vec<ProcessStream>>,
         outputs: BTreeMap<UnitId, KernelOutput>,
         receipts: BTreeMap<UnitId, UnitStepReceipt>,
@@ -1053,6 +1128,13 @@ impl FlowsheetGraph {
             bytes.field(b"recycle-retreats-v1");
             bytes.field(&retreats.to_le_bytes());
         }
+        if !held.is_empty() {
+            bytes.field(b"recycle-held-v1");
+            bytes.field(&(held.len() as u64).to_le_bytes());
+            for id in &held {
+                bytes.field(id.as_str().as_bytes());
+            }
+        }
         if let Some(interval) = interval {
             bytes.field(b"physical-interval-v1");
             bytes.field(&interval.start.0.to_le_bytes());
@@ -1081,6 +1163,7 @@ impl FlowsheetGraph {
                 rate_envelopes,
                 passes,
                 retreats,
+                held,
                 units: receipts,
                 material,
                 energy,
