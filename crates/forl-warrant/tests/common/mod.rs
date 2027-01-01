@@ -9,7 +9,17 @@ use forl_warrant::{
     WarrantCheckReceipt, WarrantRefusal, WarrantRegistry,
 };
 
+/// From M1 on the checker wants to know every probe (BD-158.2). Here there is none.
 pub fn shipped(option: DeploymentOption, phase: Milestone) -> WarrantRegistry {
+    let registry = without_probes(option, phase);
+    #[cfg(feature = "full")]
+    if Milestone::M1.reached(phase) {
+        return registry.with_probes(forl_warrant::ProbeRegister::default());
+    }
+    registry
+}
+
+pub fn without_probes(option: DeploymentOption, phase: Milestone) -> WarrantRegistry {
     WarrantRegistry::load_from_toml(
         include_bytes!("../../../../registries/decision_classes.toml"),
         include_bytes!("../../../../registries/human_acts.toml"),

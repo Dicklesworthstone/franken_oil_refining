@@ -10,11 +10,17 @@ repository.workspace = true
 [features]
 default = ["invariants"]
 invariants = []
+# M1 (BD-158): the probes that reviewers are tested with.
+full = []
 
 [dependencies]
 forl-types.workspace = true
 forl-registry.workspace = true
 forl-claim.workspace = true
+
+[[test]]
+name = "bd_158_2"
+required-features = ["full"]
 
 [lints]
 workspace = true

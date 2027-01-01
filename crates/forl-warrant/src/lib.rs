@@ -1,6 +1,7 @@
 //! `forl-warrant` (K1, pure, C0): §44 authority checker, decision-class `INV-WAR-12` validation,
 //! `NoAuthorityFlags` enforcement (`BD-080`), single-use A2 tokens & K-side `AuthorizeAndReserve`
-//! (`BD-081`), and OT boundary / derived MOC triggers (`BD-082`, `invariants` feature).
+//! (`BD-081`), and OT boundary / derived MOC triggers (`BD-082`, `invariants` feature). The feature `full` adds the
+//! probes that reviewers are tested with (`BD-158.2`, module `probe`).
 //!
 //! # Compile-Time Authority & Time-Axis Isolation (`INV-WAR-3`, `INV-TIME-04`)
 //!
@@ -117,6 +118,8 @@ pub mod check;
 pub mod classify;
 pub mod envelope;
 pub mod invariants;
+#[cfg(feature = "full")]
+pub mod probe;
 pub mod reserve;
 pub mod types;
 
@@ -132,6 +135,12 @@ pub use check::{
 pub use classify::{ClassificationError, classify_effect};
 pub use envelope::Envelope;
 pub use invariants::{WarrantRegistry, check_sod_at_commit};
+#[cfg(feature = "full")]
+pub use probe::{
+    ApproverStudyId, Exit, InertSinkId, InertSinkRecord, NoProbe, PROBE_TO_LIVE_SINK,
+    PlantedDefectClass, ProbeBody, ProbeEffect, ProbeId, ProbeRegister, ProbeRow, ProbeVerifier,
+    Verdict, probe_guard, route_probe,
+};
 pub use reserve::{
     LimitId, LimitQuota, OutboxPlan, ReleaseBasis, Reservation, ReservationLedger, ReservationPlan,
     ReservationState, ReserveRequest, build_303_payload, build_epoch_stale_payload,

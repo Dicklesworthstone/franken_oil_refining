@@ -2894,7 +2894,7 @@ fn every_warrant_subcase_due_at_m0_resolves_with_its_own_raiser_exit_and_remedy(
     }
 }
 
-/// Criterion 12, second half: this crate runs at M0, so its source names no subcase of a later phase.
+/// Criterion 12, second half: at M0 this crate runs without the feature `full`, and no source of that build names a subcase of a later phase.
 #[test]
 fn no_source_file_names_a_subcase_of_a_later_phase() {
     const LATER: [&str; 11] = [
@@ -2929,7 +2929,10 @@ fn no_source_file_names_a_subcase_of_a_later_phase() {
         };
         source.lines().filter_map(module).collect()
     };
-    let read = BTreeSet::from(modules.map(|(name, _)| name));
+    // The module of M1 (BD-158.2) is not in that build.
+    assert!(root.contains("#[cfg(feature = \"full\")]\npub mod probe;\n"));
+    let mut read = BTreeSet::from(modules.map(|(name, _)| name));
+    read.insert("probe");
     assert_eq!(declared(root), read, "each module is read here");
     for (name, source) in modules {
         assert!(declared(source).is_empty(), "{name} has a file of its own");

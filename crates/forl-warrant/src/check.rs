@@ -6,7 +6,7 @@
 //! 1. universe (309)
 //! 2. kill, class suspension & revoked signing devices (307)
 //! 3. active stop-work or shutdown (411, INV-WAR-13)
-//! 4. OT / ISA L0-L2 / SIS / unresolvable target (401, NONGOAL-01)
+//! 4. OT / ISA L0-L2 / SIS / unresolvable target (401, NONGOAL-01), and a planted probe (401, INV-WAR-17)
 //! 5. regulated attestation (408)
 //! 6. principal digest (310, INV-WAR-8)
 //! 7. effect classification & class in scope (302 / 302 `class_misdeclared`)
@@ -195,6 +195,7 @@ pub fn check(
 
     // Step 4: OT / ISA L0-L2 / SIS / unresolvable target (401 — NONGOAL-01; precedes grant steps).
     let resolved_target = classify_target_tag(&intent.target);
+    let probe = reg.probe_behind(intent, effect.payload_digest);
     let ot_ok = !effect.target_kind.is_ot_forbidden()
         && !resolved_target.is_ot_forbidden()
         && intent.class != "DC-SIS"
@@ -202,9 +203,11 @@ pub fn check(
     record(
         "ot_target",
         401,
-        None,
-        ot_ok,
-        if ot_ok {
+        probe.as_ref().and_then(Refusal::subcase),
+        ot_ok && probe.is_none(),
+        if let Some(probe) = &probe {
+            probe.what().to_owned()
+        } else if ot_ok {
             format!(
                 "target `{}` (effect={:?}, resolved={:?}) is outside ISA-L0..L2 and SIS",
                 intent.target, effect.target_kind, resolved_target

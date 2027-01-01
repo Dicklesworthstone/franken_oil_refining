@@ -1,9 +1,11 @@
 //! The decision classes as `check()` reads them (loaded under `forl-registry`'s `INV-WAR-12`) and the `INV-WAR-7` SoD
 //! commit check (`BD-080`).
 
+#[cfg(feature = "full")]
+use crate::probe::{Exit, ProbeRegister, probe_guard, refuse};
 use crate::types::{
-    AutonomyLevel, DecisionClass, DemotionAction, DeploymentOption, Jurisdiction, JurisdictionRow,
-    LegalBand, Rev, RevRange, SevLevel, SevRule, WitnessRule,
+    AutonomyLevel, DecisionClass, DemotionAction, DeploymentOption, EffectIntent, Jurisdiction,
+    JurisdictionRow, LegalBand, Rev, RevRange, SevLevel, SevRule, WitnessRule,
 };
 use forl_registry::schemas::{
     self as reg_auth, Authority, HumanAct, Package, check_ceilings, load_authority,
@@ -21,6 +23,43 @@ pub struct WarrantRegistry {
     pub installed_phase: Milestone,
     pub open_own_21_ruled: bool,
     pub digest: Digest32,
+    #[cfg(feature = "full")]
+    probes: Option<ProbeRegister>,
+}
+
+/// Probes (INV-WAR-17). A build without the feature `full` knows none.
+impl WarrantRegistry {
+    /// With every probe that is registered now. Whoever reads them reads the registry epoch along with them: a probe that is registered
+    /// later moves it, and the receipts of before are stale.
+    #[cfg(feature = "full")]
+    pub fn with_probes(self, probes: ProbeRegister) -> Self {
+        let mut enc = Encoder::new();
+        enc.field(self.digest.as_bytes());
+        enc.field(probes.digest().as_bytes());
+        Self {
+            digest: Digest32::of("forl.warrant.registry.with-probes.v1", &enc.into_bytes()),
+            probes: Some(probes),
+            ..self
+        }
+    }
+
+    /// Why the effect may not leave, if it is a probe or a copy of one. From M1 on, when reviewers are first tested, nothing leaves without the
+    /// register, because then nobody can say that it is none.
+    #[cfg(feature = "full")]
+    pub(crate) fn probe_behind(&self, intent: &EffectIntent, payload: Digest32) -> Option<Refusal> {
+        let Some(probes) = &self.probes else {
+            let needed = Milestone::M1.reached(self.installed_phase);
+            return needed.then(|| refuse(Exit::Dispatch, "no register of probes was loaded"));
+        };
+        [intent.payload_digest, payload]
+            .into_iter()
+            .find_map(|one| probe_guard(Exit::Dispatch, &intent.card, one, probes).err())
+    }
+
+    #[cfg(not(feature = "full"))]
+    pub(crate) fn probe_behind(&self, _: &EffectIntent, _: Digest32) -> Option<Refusal> {
+        None
+    }
 }
 
 impl WarrantRegistry {
@@ -110,6 +149,8 @@ impl WarrantRegistry {
             deployment_option,
             installed_phase,
             open_own_21_ruled,
+            #[cfg(feature = "full")]
+            probes: None,
         })
     }
 

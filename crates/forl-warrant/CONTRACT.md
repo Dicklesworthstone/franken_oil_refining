@@ -1,6 +1,6 @@
 # `forl-warrant` contract
 
-Layer K (tier K1, pure kernel), codename Warrant (§44, §60.3, BD-080). Feature `invariants` (M0).
+Layer K (tier K1, pure kernel), codename Warrant (§44, §60.3, BD-080). Features `invariants` (M0) and `full` (M1: the probes, BD-158.2).
 
 ## Charter
 
@@ -30,6 +30,10 @@ Pure authority verification kernel enforcing human-root doctrine (§44.2):
 - Effect classification (`DC-WO`, `DC-DEFER` and `DC-MOC` from register facts, the other classes from the kind of effect) failing closed on unverifiable facts or misdeclared class (`302 class_misdeclared`).
 - `INV-WAR-12` is `forl-registry`'s rule and is asked at every load here (`forl_registry::schemas::check_ceilings`): its 902 `registry_load_rejected` comes back unchanged. This crate has no rule of its own for it.
 - `NoAuthorityFlags` (five hard-false S0 fields, zero bool constructor) carried on every receipt and refusal (`INV-WAR-1`; `xtask/tests/bd_080_flags.rs` finds each flag that anything but the definition and the envelope names), strict compile-time separation from `GymApproval` (`INV-WAR-3`), and verification-only surface with zero mint/sign/ratify/approve APIs (`INV-WAR-7`).
+- Probes (feature `full`, INV-WAR-17, §44.11). A `ProbeEffect` is a defect that is planted to test a reviewer. Nothing turns it into an effect, a proof or a place in the outbox; `route_probe` takes it, and the record names its inert sink, whether the reviewer approved it or not. `check()` refuses what carries a registered probe's body (step 4, 401 `probe_effect_to_live_sink`, never retried), whatever its card is called, whoever prepared it and whoever released it. A name that starts with `PROBE-` or `INERT-` is refused too.
+- From M1 on `check()` releases nothing until `WarrantRegistry::with_probes` has given it the register, because nobody could say then that an effect is no probe. Whoever reads the register reads the registry epoch with it. A probe that is registered later moves that epoch, and a receipt of before is stale at the reservation (304).
+- The guard knows a body by its digest. A copy in which one byte differs is another effect and passes. A probe whose body was digested under another tag than a real payload of its kind would not be known either; nothing digests real payloads yet, so nobody can check that tag.
+- `check()` is the one exit that exists. Policy export and packaging (BD-225), the daemon's exits (BD-223.2), copied drafts, the clipboard, mail and the loading of a controller each have to call `probe_guard` before anything leaves. `PolicyArtifact` and `DeploymentRecord` do not exist yet; that a probe turns into neither is tested where they are made. Nobody holds a study's keys yet, and no study counts the records (BD-233).
 
 ## Invariants
 
@@ -49,5 +53,6 @@ families = [
   { name = "root", paths = ["src/lib.rs"] },
   { name = "model", paths = ["src/types.rs", "src/envelope.rs", "src/invariants.rs"], forbid_imports = ["checker"] },
   { name = "checker", paths = ["src/classify.rs", "src/boundary.rs", "src/check.rs", "src/reserve.rs"] },
+  { name = "probes", paths = ["src/probe.rs"], forbid_imports = ["checker"] },
 ]
 ```
