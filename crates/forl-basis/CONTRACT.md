@@ -8,7 +8,7 @@ Versioned refinery component layouts (`ComponentLayout`, `ComponentKind`, `Compo
 
 ## API
 
-- `ComponentLayout`, `ComponentKind`, `FormulaColumn`, `ComponentIx`, `LayoutError`
+- `ComponentLayout`, `ComponentKind`, `FormulaColumn`, `ComponentIx`, `LayoutError`. `census` counts the slots of each kind and gives the dense width of a material, `bind_species` gives the molecule of a slot, and `bind_row` that of a crosswalk row (BD-376.1)
 - `TbpGrid`, `TbpBasisPair`, `TbpCurveError`, `TbpKnot`, `TbpShape`, `TbpLump`, `TbpSpecies`, `TbpSpeciesBinding`
 - `cut`: `CutAmounts` holds the 18 accounts of a cut (`CutAccount`) in whole units. `mixed` adds, `check` finds accounts that contradict each other, and `split` shares a cut out so that every bound of the cut holds in each child (BD-052)
 - `map`: `BasisMap` is one registered map (`identity`, `restriction`, `prolongation`) or several one after the other (`after`). `apply` takes a `CutTable` to the target grid (BD-052)
@@ -30,6 +30,7 @@ Versioned refinery component layouts (`ComponentLayout`, `ComponentKind`, `Compo
 ## Refusals
 
 - 104 `nonconservative_basis_map` (exit 3): a kernel gives away another amount than it had, no children in whole units keep every bound, the table is in another basis, or a sum leaves its range. `map::not_conservative` makes it for a crate that applies the same maps to a wider record; `forl-stream` does.
+- 917 `pseudo_bound_as_species` (exit 5): a lump (`lump_bound_as_molecule`), a cut or unresolved material is asked for its molecule, or a crosswalk row is of another kind than its slot (`isomer_class_kind_mismatch`). Coke handed on as elemental carbon is such a lump.
 - 105 `attribute_inconsistency` (exit 3): an account is negative, the parts of an amount are more than it, a test weighs more than the cut, or acids that are declared carboxylic have less than two atoms of oxygen each. On a real assay too little oxygen is reported (`OxygenShort`) and not refused.
 - The kernel's own refusal (102 `apportionment_domain_exceeded`) comes back as it is, with its raise site (P2R ruling R2-16).
 

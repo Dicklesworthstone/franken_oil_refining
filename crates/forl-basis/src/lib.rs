@@ -2,7 +2,9 @@
 #![forbid(unsafe_code)]
 
 mod layout;
-pub use layout::{ComponentKind, ComponentLayout, FormulaColumn, LayoutError, SplitColumns};
+pub use layout::{
+    Census, ComponentKind, ComponentLayout, FormulaColumn, LayoutError, SplitColumns,
+};
 
 mod tbp_named;
 pub use tbp_named::{TbpBindingError, TbpLump, TbpSpecies, TbpSpeciesBinding};

@@ -1,5 +1,5 @@
 //! Immutable material layouts and fixed-formula binding (§14.13).
-use crate::ComponentIx;
+use crate::{ComponentIx, IsomerClass, SpeciesCrosswalkRow, cut::CutAmounts};
 use forl_types::{DependencyRef, Digest32, DigestEncoder, Encoder, ReferenceKind, SpeciesToken};
 use std::{collections::BTreeMap, sync::Arc};
 
@@ -44,14 +44,21 @@ pub enum LayoutError {
     LumpBoundAsMolecule(ComponentIx),
     PseudoBoundAsSpecies(ComponentIx),
     UnresolvedSpecies(ComponentIx),
+    /// A crosswalk row for a species stands at a slot that is none, or a row for a lump at the slot of a species.
+    IsomerClassKindMismatch(ComponentIx),
+    /// A crosswalk row names another species than its slot, or the same one with other atoms or in another state.
+    RowOfAnotherSpecies(ComponentIx),
 }
 
 impl LayoutError {
-    /// The §60.9 molecular bind guard is owned by forl-basis. An unresolved
-    /// slot is a missing species identity, separate from a lump or cut.
+    /// The §60.9 molecular bind guard is owned by forl-basis. Nothing but a defined species is a molecule (INV-SP-17), and
+    /// material that nobody has characterized yet is none either.
     pub fn refusal_code(&self) -> Option<u16> {
         match self {
-            Self::LumpBoundAsMolecule(_) | Self::PseudoBoundAsSpecies(_) => Some(917),
+            Self::LumpBoundAsMolecule(_)
+            | Self::PseudoBoundAsSpecies(_)
+            | Self::UnresolvedSpecies(_)
+            | Self::IsomerClassKindMismatch(_) => Some(917),
             _ => None,
         }
     }
@@ -59,6 +66,7 @@ impl LayoutError {
     pub fn subcase(&self) -> Option<&'static str> {
         match self {
             Self::LumpBoundAsMolecule(_) => Some("lump_bound_as_molecule"),
+            Self::IsomerClassKindMismatch(_) => Some("isomer_class_kind_mismatch"),
             _ => None,
         }
     }
@@ -66,6 +74,32 @@ impl LayoutError {
 
 /// How many exact columns a slot has that is no defined species: seven elements and the ash. Unresolved material has them too.
 const ATTRIBUTED_COLUMNS: u8 = 8;
+
+/// How many slots of each kind a layout has.
+#[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
+pub struct Census {
+    pub species: usize,
+    pub lumps: usize,
+    pub cuts: usize,
+    pub unresolved: usize,
+}
+
+impl Census {
+    pub fn slots(&self) -> usize {
+        self.species + self.lumps + self.cuts + self.unresolved
+    }
+
+    /// What a material would take with every account of every slot written out (§14.4). A cut has the accounts of
+    /// [`CutAmounts`], a lump its elements, its ash and its volume, and a species its amount and its volume. Material that is
+    /// unresolved counts like a lump. Each is eight bytes. A stream takes less, because it keeps only the slots that it holds.
+    pub fn dense_bytes(&self) -> usize {
+        let of_a_lump = usize::from(ATTRIBUTED_COLUMNS) + 1;
+        let words = self.cuts * CutAmounts::LEN
+            + (self.lumps + self.unresolved) * of_a_lump
+            + self.species * 2;
+        words * size_of::<i64>()
+    }
+}
 
 /// The names of the columns that a split shares out, for an [`crate::ExactApportioner`]. A name binds the layout, what the
 /// column holds and which it is.
@@ -271,13 +305,54 @@ impl ComponentLayout {
         &self.slots
     }
 
+    pub fn census(&self) -> Census {
+        let mut census = Census::default();
+        for (_, kind) in &self.slots {
+            *match kind {
+                ComponentKind::DefinedSpecies { .. } => &mut census.species,
+                ComponentKind::AttributedLump { .. } => &mut census.lumps,
+                ComponentKind::Pseudocomponent { .. } => &mut census.cuts,
+                ComponentKind::Unresolved { .. } => &mut census.unresolved,
+            } += 1;
+        }
+        census
+    }
+
+    pub fn kind(&self, ix: ComponentIx) -> Result<&ComponentKind, LayoutError> {
+        self.slots
+            .binary_search_by_key(&ix, |slot| slot.0)
+            .map(|at| &self.slots[at].1)
+            .map_err(|_| LayoutError::MissingComponent(ix))
+    }
+
+    /// The molecule that a crosswalk row names for a slot (§54.2). First the row has to be of the slot's kind.
+    pub fn bind_row(
+        &self,
+        ix: ComponentIx,
+        row: &SpeciesCrosswalkRow,
+    ) -> Result<FormulaColumn, LayoutError> {
+        let kind = self.kind(ix)?;
+        let has_species = matches!(kind, ComponentKind::DefinedSpecies { .. });
+        if has_species != (row.isomer != IsomerClass::Lump) {
+            return Err(LayoutError::IsomerClassKindMismatch(ix));
+        }
+        if let ComponentKind::DefinedSpecies {
+            species,
+            atoms,
+            standard_state,
+        } = kind
+            && (species, &atoms[..], standard_state)
+                != (&row.token, &row.elements[..], &row.std_state)
+        {
+            return Err(LayoutError::RowOfAnotherSpecies(ix));
+        }
+        // A lump's row at a lump or a cut agrees with it, and still there is no molecule.
+        self.bind_species(ix)
+    }
+
     /// Obtain the admitted species and formula at an exact component index.
     pub fn bind_species(&self, ix: ComponentIx) -> Result<FormulaColumn, LayoutError> {
-        let i = self
-            .slots
-            .binary_search_by_key(&ix, |slot| slot.0)
-            .map_err(|_| LayoutError::MissingComponent(ix))?;
-        match &self.slots[i].1 {
+        match self.kind(ix)? {
             ComponentKind::DefinedSpecies { species, atoms, .. } => Ok(FormulaColumn {
                 component: ix,
                 species: species.clone(),

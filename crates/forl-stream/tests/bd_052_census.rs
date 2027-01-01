@@ -230,3 +230,29 @@ fn the_slots_have_a_fixed_order_and_the_ranges_lawful_names() {
             .all(|(_, kind)| matches!(kind, ComponentKind::AttributedLump { .. }))
     );
 }
+
+/// Why the two renewable fuels have a slot each (§14.3): a biodiesel is an ester and brings two atoms of oxygen a molecule, here methyl
+/// oleate, C19H36O2. Renewable diesel is a paraffin and brings none, here heptadecane, C17H36.
+#[test]
+fn only_the_ester_brings_oxygen() {
+    let pair = TbpBasisPair::refinery(&card("assay"), binding, lump).unwrap();
+    let (fine, coarse) = (TbpGrid::OneDegree, TbpGrid::FiveDegrees);
+    let row = |bulk_umol| MaterialAmount::Attributed {
+        bulk_umol,
+        ash_ug: 0,
+    };
+    let ester = row([19_000, 36_000, 0, 0, 2_000, 0, 0]);
+    let paraffin = row([17_000, 36_000, 0, 0, 0, 0, 0]);
+    let rows = [
+        (TbpLump::Fame.slot(fine), ester),
+        (TbpLump::RenewableDiesel.slot(fine), paraffin),
+    ];
+    let blend = StreamInventory::new(pair.fine(), rows, []).unwrap();
+    let blend = blend.restrict_tbp(&pair).unwrap();
+    let of = |lump: TbpLump| blend.rows()[&lump.slot(coarse)];
+    assert_eq!(of(TbpLump::Fame), ester);
+    assert_eq!(of(TbpLump::RenewableDiesel), paraffin);
+    let elements = blend.elements(pair.coarse()).unwrap();
+    assert_eq!(elements.atoms_nmol[8], 2_000_000);
+    assert_eq!(elements.atoms_nmol[6], 36_000_000);
+}
