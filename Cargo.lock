@@ -838,6 +838,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "forl-scenario"
+version = "0.0.0"
+dependencies = [
+ "forl-gym-contract",
+ "forl-runtime",
+ "serde_json",
+]
+
+[[package]]
 name = "forl-signer"
 version = "0.0.0"
 dependencies = [

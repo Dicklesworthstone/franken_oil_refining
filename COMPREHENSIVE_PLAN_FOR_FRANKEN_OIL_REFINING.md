@@ -20629,7 +20629,7 @@ an untyped retry, or a workflow refusal mapped to `Fix::None` when an installed 
 | 607 | bundle_mismatch, the **sole** offline-bundle code (incl. a trusted-scope gap) | Verification | 8 | forl-verify | B7; FE-06, FE-11 |
 | 701–707, 709–714 | season_ended (**2**), move_precheck_failed (**2**; subcase `same_tick_conflict` exits **6** with `fix = ReplanAfter { winner, at }`: a Class-9 move that loses a same-tick claim on a tank, unit or budget, payload names the winning `MoveId`, §25.4; `model_update_receipt_missing` retains exit **2** and points to an Actor-visible `recon_run` receipt; `move_batch_over_cap` retains exit **2**, refuses the whole batch, §34.7), read_outside_access_class (**7**), hard_requirement_breach (**7**), confirmation_without_precommit, alpha_budget_exhausted, card_missing_required_fixed_slot (707; §10.4), battery_mutated (**6**), wake_budget_exhausted (**4**), standing_order_without_trigger_or_expiry, leaderboard_frozen_mark_audit (**8**), hindcast_without_cutoff, model_conditional_promotion | StudyLaw | 3 unless shown | forl-gym, forl-arena; also forl-world for 702, 703, 704 and 710 (E-WK0-03) | `REF-GYM-001..014` |
 | 708 | *alias of 510*; never reissued | — | (3) | — | `REF-GYM-008` |
-| 715 | unpaired_or_underpowered_comparison | StudyLaw | 3 | forl-arena | B7 `FORL-REF-604` re-homed |
+| 715 | unpaired_or_underpowered_comparison | StudyLaw | 3 | forl-arena; also forl-scenario (E-M1-14) | B7 `FORL-REF-604` re-homed |
 | 716 | mark_dimension_unqualified | StudyLaw | 3 | forl-arena; also forl-plan (E-WK0-03) | §37; lead-accepted |
 | 717 | confirmation_block_reused | StudyLaw | **6** | forl-arena | §40; lead-accepted |
 | 718 | mark_free_check_missing_or_disagrees | Verification | **8** | forl-arena | §40; lead-accepted |

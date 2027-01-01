@@ -980,10 +980,10 @@ key = "unpaired_or_underpowered_comparison"
 class = "StudyLaw"
 exit = 3
 owner = "forl-arena"
-raised_by = [{ crate = "forl-arena", phase = "M1" }]
+raised_by = [{ crate = "forl-arena", phase = "M1" }, { crate = "forl-scenario", phase = "M1" }]
 status = "Active"
 fix = { kind = "RegisterStudy" }
-plan_text = "§60.9: | 715 | unpaired_or_underpowered_comparison | StudyLaw | 3 | forl-arena | B7 `FORL-REF-604` re-homed |\nImplementation mapping (provisional): The comparison's study must declare its paired design and operating characteristics; follows the explicit row's study-declaration subcases."
+plan_text = "§60.9: | 715 | unpaired_or_underpowered_comparison | StudyLaw | 3 | forl-arena; also forl-scenario (E-M1-14) | B7 `FORL-REF-604` re-homed |\nImplementation mapping (provisional): The comparison's study must declare its paired design and operating characteristics; follows the explicit row's study-declaration subcases."
 
 [[refusal]]
 code = 716

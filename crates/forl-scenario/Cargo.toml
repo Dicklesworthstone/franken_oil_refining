@@ -1,0 +1,19 @@
+[package]
+name = "forl-scenario"
+description = "FORL Shakedown scenario sets: what worlds a season is drawn from, and the weights that lead a stressed set back to natural frequency"
+version.workspace = true
+edition.workspace = true
+license-file.workspace = true
+publish.workspace = true
+repository.workspace = true
+
+[dependencies]
+forl-gym-contract.workspace = true
+forl-runtime.workspace = true
+
+[dev-dependencies]
+# Test-only: reads the reference weights that a second program worked out.
+serde_json.workspace = true
+
+[lints]
+workspace = true

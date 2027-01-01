@@ -1,0 +1,725 @@
+[
+ {
+  "name": "homogeneous",
+  "kind": "HomogeneousPoisson",
+  "repair": "MinimalRepair",
+  "natural": {
+   "rate": "0.3"
+  },
+  "stressed": {
+   "rate": "2"
+  },
+  "paths": [
+   {
+    "age": 0,
+    "spans": [
+     [
+      0,
+      31536000000000000,
+      {}
+     ]
+    ],
+    "failures": [],
+    "replaced": [],
+    "log_weight": "1.700000000000000000000000000000"
+   },
+   {
+    "age": 0,
+    "spans": [
+     [
+      0,
+      31536000000000000,
+      {}
+     ]
+    ],
+    "failures": [
+     7884000000000000,
+     23652000000000000
+    ],
+    "replaced": [],
+    "log_weight": "-2.094239969771762604079956678440"
+   },
+   {
+    "age": 0,
+    "spans": [
+     [
+      0,
+      7884000000000000,
+      {}
+     ],
+     [
+      15768000000000000,
+      55188000000000000,
+      {}
+     ]
+    ],
+    "failures": [
+     7884000000000000,
+     39420000000000000
+    ],
+    "replaced": [],
+    "log_weight": "-1.244239969771762604079956678440"
+   }
+  ],
+  "plan": {
+   "age": 0,
+   "spans": [
+    [
+     0,
+     31536000000000000,
+     {}
+    ]
+   ],
+   "failures": [],
+   "replaced": [],
+   "second_moment": 4.241852142820435
+  }
+ },
+ {
+  "name": "five years",
+  "kind": "HomogeneousPoisson",
+  "repair": "MinimalRepair",
+  "natural": {
+   "rate": "0.02"
+  },
+  "stressed": {
+   "rate": "0.25"
+  },
+  "paths": [
+   {
+    "age": 0,
+    "spans": [
+     [
+      0,
+      157680000000000000,
+      {}
+     ]
+    ],
+    "failures": [],
+    "replaced": [],
+    "log_weight": "1.150000000000000000000000000000"
+   },
+   {
+    "age": 0,
+    "spans": [
+     [
+      0,
+      157680000000000000,
+      {}
+     ]
+    ],
+    "failures": [
+     47304000000000000
+    ],
+    "replaced": [],
+    "log_weight": "-1.375728644308255439784286544994"
+   }
+  ],
+  "plan": {
+   "age": 0,
+   "spans": [
+    [
+     0,
+     157680000000000000,
+     {}
+    ]
+   ],
+   "failures": [],
+   "replaced": [],
+   "second_moment": 2.88060401618483
+  }
+ },
+ {
+  "name": "table",
+  "kind": "Nhpp",
+  "repair": "MinimalRepair",
+  "natural": {
+   "table": [
+    [
+     0,
+     "0.1"
+    ],
+    [
+     15768000000000000,
+     "0.5"
+    ]
+   ]
+  },
+  "stressed": {
+   "table": [
+    [
+     0,
+     "0.6"
+    ],
+    [
+     23652000000000000,
+     "1.5"
+    ]
+   ]
+  },
+  "paths": [
+   {
+    "age": 0,
+    "spans": [
+     [
+      0,
+      31536000000000000,
+      {}
+     ]
+    ],
+    "failures": [
+     7884000000000000,
+     19710000000000000,
+     27594000000000000
+    ],
+    "replaced": [],
+    "log_weight": "-2.547693314690119318419440620458"
+   },
+   {
+    "age": 0,
+    "spans": [
+     [
+      7884000000000000,
+      15768000000000000,
+      {}
+     ],
+     [
+      23652000000000000,
+      47304000000000000,
+      {}
+     ]
+    ],
+    "failures": [
+     31536000000000000
+    ],
+    "replaced": [],
+    "log_weight": "-0.223612288668109691395245236923"
+   }
+  ],
+  "plan": {
+   "age": 0,
+   "spans": [
+    [
+     0,
+     31536000000000000,
+     {}
+    ]
+   ],
+   "failures": [],
+   "replaced": [],
+   "second_moment": 1.461066526538873
+  }
+ },
+ {
+  "name": "wearing out",
+  "kind": "Nhpp",
+  "repair": "MinimalRepair",
+  "natural": {
+   "scale": "0.4",
+   "shape": "1.8"
+  },
+  "stressed": {
+   "scale": "1.1",
+   "shape": "1.8"
+  },
+  "paths": [
+   {
+    "age": 23652000000000000,
+    "spans": [
+     [
+      0,
+      31536000000000000,
+      {}
+     ]
+    ],
+    "failures": [
+     7884000000000000,
+     15768000000000000
+    ],
+    "replaced": [],
+    "log_weight": "-0.523516551359382487792889880353"
+   },
+   {
+    "age": 0,
+    "spans": [
+     [
+      0,
+      63072000000000000,
+      {}
+     ]
+    ],
+    "failures": [
+     31536000000000000
+    ],
+    "replaced": [
+     23652000000000000
+    ],
+    "log_weight": "0.451479022379842852632686157792"
+   }
+  ],
+  "plan": {
+   "age": 23652000000000000,
+   "spans": [
+    [
+     0,
+     31536000000000000,
+     {}
+    ]
+   ],
+   "failures": [],
+   "replaced": [],
+   "second_moment": 2.5969694605211058
+  }
+ },
+ {
+  "name": "other shape",
+  "kind": "Nhpp",
+  "repair": "MinimalRepair",
+  "natural": {
+   "scale": "0.4",
+   "shape": "1.8"
+  },
+  "stressed": {
+   "scale": "0.9",
+   "shape": "1.3"
+  },
+  "paths": [
+   {
+    "age": 0,
+    "spans": [
+     [
+      0,
+      31536000000000000,
+      {}
+     ]
+    ],
+    "failures": [
+     7884000000000000,
+     23652000000000000
+    ],
+    "replaced": [],
+    "log_weight": "-1.308003848349237388740423778837"
+   }
+  ],
+  "plan": {
+   "age": 0,
+   "spans": [
+    [
+     0,
+     31536000000000000,
+     {}
+    ]
+   ],
+   "failures": [],
+   "replaced": [],
+   "second_moment": 1.3399631860229524
+  }
+ },
+ {
+  "name": "first failure",
+  "kind": "CensoredFirstFailure",
+  "repair": "FirstFailure",
+  "natural": {
+   "rate": "0.3"
+  },
+  "stressed": {
+   "rate": "2"
+  },
+  "paths": [
+   {
+    "age": 0,
+    "spans": [
+     [
+      0,
+      7884000000000000,
+      {}
+     ]
+    ],
+    "failures": [
+     7884000000000000
+    ],
+    "replaced": [],
+    "log_weight": "-1.472119984885881302039978339220"
+   },
+   {
+    "age": 0,
+    "spans": [
+     [
+      0,
+      31536000000000000,
+      {}
+     ]
+    ],
+    "failures": [],
+    "replaced": [],
+    "log_weight": "1.700000000000000000000000000000"
+   },
+   {
+    "age": 0,
+    "spans": [
+     [
+      0,
+      15768000000000000,
+      {}
+     ]
+    ],
+    "failures": [],
+    "replaced": [],
+    "log_weight": "0.850000000000000000000000000000"
+   }
+  ],
+  "plan": {
+   "age": 0,
+   "spans": [
+    [
+     0,
+     31536000000000000,
+     {}
+    ]
+   ],
+   "failures": [],
+   "replaced": [],
+   "second_moment": 4.153402822921825
+  }
+ },
+ {
+  "name": "first failure of an item that ages",
+  "kind": "CensoredFirstFailure",
+  "repair": "FirstFailure",
+  "natural": {
+   "scale": "0.5",
+   "shape": "2.5"
+  },
+  "stressed": {
+   "scale": "1.4",
+   "shape": "2.5"
+  },
+  "paths": [
+   {
+    "age": 7884000000000000,
+    "spans": [
+     [
+      0,
+      23652000000000000,
+      {}
+     ]
+    ],
+    "failures": [
+     23652000000000000
+    ],
+    "replaced": [],
+    "log_weight": "-0.157744417181158239921825531675"
+   },
+   {
+    "age": 7884000000000000,
+    "spans": [
+     [
+      0,
+      31536000000000000,
+      {}
+     ]
+    ],
+    "failures": [],
+    "replaced": [],
+    "log_weight": "1.544110296679539630287700235827"
+   }
+  ],
+  "plan": {
+   "age": 7884000000000000,
+   "spans": [
+    [
+     0,
+     31536000000000000,
+     {}
+    ]
+   ],
+   "failures": [],
+   "replaced": [],
+   "second_moment": 2.426605694784817
+  }
+ },
+ {
+  "name": "renewal",
+  "kind": "Renewal",
+  "repair": "Renewal",
+  "natural": {
+   "scale": "0.5",
+   "shape": "2.2"
+  },
+  "stressed": {
+   "scale": "1.5",
+   "shape": "2.2"
+  },
+  "paths": [
+   {
+    "age": 15768000000000000,
+    "spans": [
+     [
+      0,
+      63072000000000000,
+      {}
+     ]
+    ],
+    "failures": [
+     7884000000000000,
+     31536000000000000
+    ],
+    "replaced": [],
+    "log_weight": "-0.352763767953485687639985140396"
+   },
+   {
+    "age": 0,
+    "spans": [
+     [
+      0,
+      23652000000000000,
+      {}
+     ],
+     [
+      31536000000000000,
+      63072000000000000,
+      {}
+     ]
+    ],
+    "failures": [
+     15768000000000000,
+     47304000000000000
+    ],
+    "replaced": [
+     27594000000000000
+    ],
+    "log_weight": "-1.496945512160676338364936091944"
+   }
+  ],
+  "plan": {
+   "age": 15768000000000000,
+   "spans": [
+    [
+     0,
+     63072000000000000,
+     {}
+    ]
+   ],
+   "failures": [],
+   "replaced": [],
+   "second_moment": 53.49944750102631
+  }
+ },
+ {
+  "name": "infant failures",
+  "kind": "Renewal",
+  "repair": "Renewal",
+  "natural": {
+   "scale": "0.6",
+   "shape": "0.7"
+  },
+  "stressed": {
+   "scale": "1.3",
+   "shape": "0.7"
+  },
+  "paths": [
+   {
+    "age": 0,
+    "spans": [
+     [
+      0,
+      63072000000000000,
+      {}
+     ]
+    ],
+    "failures": [
+     7884000000000000,
+     7884001000000000,
+     39420000000000000
+    ],
+    "replaced": [],
+    "log_weight": "-0.781992699406718418378634923879"
+   }
+  ],
+  "plan": {
+   "age": 0,
+   "spans": [
+    [
+     0,
+     63072000000000000,
+     {}
+    ]
+   ],
+   "failures": [],
+   "replaced": [],
+   "second_moment": 1.9337183510730123
+  }
+ },
+ {
+  "name": "condition",
+  "kind": "ConditionDependent",
+  "repair": "MinimalRepair",
+  "natural": {
+   "base": {
+    "rate": "0.1"
+   },
+   "weights": {
+    "fouling": "0.8",
+    "window": "-0.3"
+   }
+  },
+  "stressed": {
+   "base": {
+    "rate": "0.4"
+   },
+   "weights": {
+    "fouling": "0.8",
+    "window": "-0.3"
+   }
+  },
+  "paths": [
+   {
+    "age": 0,
+    "spans": [
+     [
+      0,
+      7884000000000000,
+      {
+       "fouling": "0.5",
+       "window": "0"
+      }
+     ],
+     [
+      7884000000000000,
+      31536000000000000,
+      {
+       "fouling": "1.5",
+       "window": "2"
+      }
+     ]
+    ],
+    "failures": [
+     7884000000000000,
+     23652000000000000
+    ],
+    "replaced": [],
+    "log_weight": "-2.250725139828821444485106789033"
+   }
+  ],
+  "plan": {
+   "age": 0,
+   "spans": [
+    [
+     0,
+     31536000000000000,
+     {
+      "fouling": "1.5",
+      "window": "0"
+     }
+    ]
+   ],
+   "failures": [],
+   "replaced": [],
+   "second_moment": 2.1107140606675654
+  }
+ },
+ {
+  "name": "condition of an item that ages",
+  "kind": "ConditionDependent",
+  "repair": "Renewal",
+  "natural": {
+   "base": {
+    "scale": "0.4",
+    "shape": "1.5"
+   },
+   "weights": {
+    "fouling": "0.5"
+   }
+  },
+  "stressed": {
+   "base": {
+    "scale": "1.0",
+    "shape": "1.5"
+   },
+   "weights": {
+    "fouling": "0.5"
+   }
+  },
+  "paths": [
+   {
+    "age": 0,
+    "spans": [
+     [
+      0,
+      15768000000000000,
+      {
+       "fouling": "0.2"
+      }
+     ],
+     [
+      15768000000000000,
+      63072000000000000,
+      {
+       "fouling": "0.9"
+      }
+     ]
+    ],
+    "failures": [
+     23652000000000000
+    ],
+    "replaced": [],
+    "log_weight": "0.911721102301112194978477658196"
+   }
+  ]
+ },
+ {
+  "name": "a draw a year",
+  "kind": "BernoulliYear",
+  "repair": "MinimalRepair",
+  "natural": {
+   "chance": "0.02"
+  },
+  "stressed": {
+   "chance": "0.25"
+  },
+  "paths": [
+   {
+    "age": 0,
+    "spans": [
+     [
+      0,
+      157680000000000000,
+      {}
+     ]
+    ],
+    "failures": [],
+    "replaced": [],
+    "log_weight": "1.337396825671307395155868524848"
+   },
+   {
+    "age": 0,
+    "spans": [
+     [
+      0,
+      157680000000000000,
+      {}
+     ]
+    ],
+    "failures": [
+     63072000000000000,
+     70956000000000000
+    ],
+    "replaced": [],
+    "log_weight": "-4.249019193213726442475051975079"
+   }
+  ],
+  "plan": {
+   "age": 0,
+   "spans": [
+    [
+     0,
+     157680000000000000,
+     {}
+    ]
+   ],
+   "failures": [],
+   "replaced": [],
+   "second_moment": 3.4647025550298234
+  }
+ }
+]

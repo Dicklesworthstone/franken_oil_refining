@@ -30,8 +30,15 @@ pub mod policy;
 
 pub use battery::*;
 pub use contract::*;
+/// The same `exp`, `ln` and `pow` on every machine.
+pub use forl_qty::det;
 /// The error of every method of `WorldRunner` and `ActorPort`, so that an implementer needs no second crate for it.
 pub use forl_types::Refusal;
+/// For whoever makes or reads the records of this crate and may depend on it alone (§60.3): the types in their signatures, and the errors and meters beside them.
+pub use forl_types::{
+    AxisId, AxisKey, C1Float, DesignId, EquipId, IndexError, ModeId, RefusalAdapterError,
+    SimDurationNs, SimTimeNs, Stop, WorkMeter, WorkUnits, WorldIndex,
+};
 /// For records whose bytes a digest binds.
 pub use forl_types::{CanonicalRecord, DecodeError, Decoder, Digest32, Encoder};
 /// For the records that the layers above keep for as long as an episode runs.
