@@ -10,7 +10,7 @@
 //! difference between what leaves and what enters.
 //!
 //! - Gases: FrankenSim's 53 species ([`GasData::record`]), the naphtha lumps ([`crate::naphtha`]), hydrogen sulfide, sulfur
-//!   dioxide, propylene, isobutane, three butenes and 1-pentene. FrankenSim's gas data lack all from hydrogen sulfide on.
+//!   dioxide, propylene, three butenes, 1-pentene, 1-hexene, 1-octene and four branched paraffins. FrankenSim's gas data lack all from hydrogen sulfide on.
 //! - Graphite, for coke.
 //! - Liquids: water, benzene, toluene, heptane and octane. A lump between or above them continues the step from heptane to
 //!   octane, one CH2 group. A naphthene boils off with the heat of its aromatic.
@@ -377,6 +377,23 @@ pub fn isopentane() -> HeatRecord {
     )
 }
 
+/// 1-Hexene gas, 300 to 1000 K (TRC 1987).
+pub fn hexene() -> HeatRecord {
+    single(
+        [300.0, 1000.0],
+        [
+            -6.668831650e5,
+            1.176864939e4,
+            -7.270998330e1,
+            2.709398396e-1,
+            -3.333246400e-4,
+            2.182347097e-7,
+            -5.859468820e-11,
+            -6.215780540e4,
+        ],
+    )
+}
+
 /// 2-Methylhexane gas, 300 to 1000 K (TRC 1985).
 pub fn methylhexane() -> HeatRecord {
     single(
@@ -390,6 +407,23 @@ pub fn methylhexane() -> HeatRecord {
             2.260184498e-7,
             -6.128813920e-11,
             -8.202147700e4,
+        ],
+    )
+}
+
+/// 1-Octene gas, 300 to 1000 K (TRC 1987).
+pub fn octene() -> HeatRecord {
+    single(
+        [300.0, 1000.0],
+        [
+            -9.281905220e5,
+            1.640974476e4,
+            -1.015939534e2,
+            3.748001410e-1,
+            -4.590829400e-4,
+            2.965335340e-7,
+            -7.840445210e-11,
+            -8.952426080e4,
         ],
     )
 }

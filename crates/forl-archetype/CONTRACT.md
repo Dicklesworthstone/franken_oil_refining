@@ -25,6 +25,7 @@ stood in example programs, which no command and no other crate could call.
   deasphalter, the extraction of lubricating oil, a visbreaker (`site::vectors::visbreaker`) and an asphalt still (`site::vectors::blower`). The refinery has none of them, and no other module uses one.
 - `site::alkylation`: an alkylation told by its reactions, one isobutane for each olefin (BD-119). The refinery has none either.
 - `site::isomerization`: two reactors for pentane and hexane, told by lines over their outlet's temperature (BD-119). The refinery has none either.
+- `site::polymerization`: the cracker's olefins joined in pairs, all of it unverified and without a lever (BD-119). The refinery has none either.
 - `site::sulfur`: the plant that makes liquid sulfur of both acid gases (RC-60). `balanced` runs one with the caller's gases, beds and pressures, and finds the air.
   A bed that sulfur would wet and an acid gas without hydrogen sulfide are refused. `closed` runs it with the unit behind it.
 - `site::tail_gas`: that unit (RC-68). It turns what the beds leave into hydrogen sulfide, washes it out with a small amine circuit and sends it back to the

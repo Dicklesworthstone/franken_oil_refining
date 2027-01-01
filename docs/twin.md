@@ -87,6 +87,7 @@ unit names that row (BD-111).
 | Visbreaker | 0 | The yields of one run of Cartagena's refinery, brought from 101.6 to 100, and the atoms close them. Nobody told it what the residue holds: vanadium comes out 2.1% above the page, nitrogen 0.8% and sulfur 0.2% below. Nickel is 18% off, because 15% of it is missing on the page | Runs at several temperatures, and the gas of one |
 | Asphalt still | 0 | Water for the oxygen that the air loses, and hardness by that oxygen, from one run at 200 °C in a stirred laboratory still. It foretells where a run at 250 °C softens within 1.7 °C. By the air alone the two are 9.7 °C apart. Two other stills harden by a half and by three quarters of what it says | Carbon dioxide, the oil that the air carries off, and a law for stills of other shapes |
 | Alkylation | 0 | One isobutane for each olefin, and two for the 4.8% of the propylene that becomes propane. The isobutane comes out 2.0% and the alkylate 1.2% above the licensor's balance, and neither was told | A plant's own day, and the heats of the liquids |
+| Polymerization | 0 | Unverified. 89% of every olefin joins another of its kind, which is what a pilot plant converted of propylene to a heavier product. What is made weighs what reacted | Everything: a plant's feed and products |
 | Isomerization | 0 | Two straight lines for each of Sisak's two reactors, through five printed points each. Four points foretell the fifth within 0.5 points in the first reactor and within 2.6 in the second. By NASA's data the first stands at 96% of equilibrium, and one of its points and that equilibrium foretell the other four within 0.3 | Methylpentanes, rings and benzene, and a kinetic model |
 | Tanks | 0 | Stocks balance exactly. No loss to the air is computed | The EPA's loss equations, against the tanks below |
 | Hydrotreater, ageing | 2 | The catalyst's activity falls and the heater follows. A closed form gives the same temperatures. Set on the first 216 days of a diesel unit it misses what came next: the unit's ageing rose from 1.1 to 5.6 °F a month when it made cleaner diesel, the model's did not | A record that prints temperature, sulfur and hydrogen day by day |
@@ -130,6 +131,7 @@ A plant to compare with does not raise a unit's level. These wait in `tests/fixt
 | Visbreaker | A performance run of the unit in Cartagena, Colombia (González 2010, table 2) | Yield, density and sulfur of six liquids, metals, nitrogen and carbon residue of the residue before and after | The liquids' yields are volumes. What the gas is made of isn't printed. The heavy gas oil's sulfur stands there as 22,715 wt% |
 | Asphalt blowing | Five runs in small stills (US patent 9,447,327, tables 1 and 2); losses and seven fluxes of the National Bureau of Standards (Reports 7420 and 8660) | Air, oxygen left in the gas and softening point, several times in each run | The patent doesn't print what its asphalt is made of, nor how warm its liters of air are. The Bureau's losses are orders of magnitude |
 | Alkylation | Phillips's own balance and a planning model's vector (Jechura 2019, two lectures), a pilot plant's ranges (Albright 1993, abstract) | Two feeds and four products, substance by substance, and the alkylate's density and octane numbers | The balance names no plant and no unit of weight, so it counts as design. The vector doesn't say whether it counts weights or volumes |
+| Polymerization | Two long pilot runs with propylene over phosphoric acid (US patent 4,334,118, examples 1 and 2) | Conversion of propylene with and without alcohol in the feed, 89 and 69% | They made a product of ten carbons and more, not gasoline. Nothing is printed for butenes |
 | Isomerization | The start-up of the unit in Sisak, Croatia, in January 2012 (Vuković 2013, tables 2 and 3) | Isopentane in the pentanes and 2,2-dimethylbutane in the hexanes at five outlet temperatures of each reactor | The feed and the methylpentanes aren't printed. The second reactor's outlet is printed 10 to 25 °C colder than its inlet |
 | A whole refinery | Taranto in 2005, Falconara and Rome in 2004, Sarroch in 2003 (permit files of 2007 to 2010) | Taranto: every flow that its block diagram prints, the fuel, power, steam and water of each unit, and the chimneys. The others: crude and the charges of their towers | Yearly sums without temperatures. Of all flows, the files call only those of the chimneys measured. Some of Taranto's numbers contradict each other (below) |
 | Tanks | 42 measured losses: 30 fixed roofs, 11 external floating roofs, one internal (EPA 1997) | Product, vapor pressure, diameter, deck, seal, loss a day, and the EPA's own prediction | For the external floating roofs, the EPA's equations give 0.43 to 3.15 times the loss that was measured |
@@ -2610,6 +2612,19 @@ It is held against the licensor's own balance, Phillips's, which a university le
 - **Left out:** the acid, the oil that it dissolves (0.1% of the feed), and every octane number.
 
 `cargo test --locked -p forl-archetype --test bd_119_alkylation -- --nocapture` prints these numbers, and `scripts/plant/alkylation_reference.py` works them out again without FORL's code.
+
+### A polymerization unit that nobody has verified
+
+Before alkylation took over, refineries joined the cracker's propylene and butenes to each other over phosphoric acid. The plan has no number for such a unit, so this one (BD-119) is a guess and says so. It isn't in
+FORL's refinery, and nothing of it can be turned.
+
+- **How much it makes depends on one number only.** All polymer of an olefin weighs what the olefin weighed, however long the chains get. 89% reacts here. That is what a pilot plant converted of propylene, but to a
+  heavier product than gasoline. Without alcohol in the feed it was 69%.
+- **The same olefins give more than twice as much by alkylation:** 208 kg of gasoline from 100 kg, where polymerization gives 89. Isobutane makes the rest.
+- **The heat is too small.** Only pairs form here: hexene and octene. In a chain of three, each propylene gives off 54.8 kJ for each mole, and in a pair 41.0.
+- **The pilot's light polymer was a little heavier:** 8.45 carbons in a molecule, and 7.72 here.
+
+`cargo test --locked -p forl-archetype --test bd_119_polymerization -- --nocapture` prints these numbers.
 
 ### From the crude blend to a unit's feed
 

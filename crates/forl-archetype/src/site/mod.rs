@@ -66,6 +66,7 @@ pub mod gas_plant;
 pub mod isomerization;
 pub mod naphtha_treater;
 pub mod own_gas;
+pub mod polymerization;
 pub mod preheat;
 pub mod pumps;
 pub mod refinery;

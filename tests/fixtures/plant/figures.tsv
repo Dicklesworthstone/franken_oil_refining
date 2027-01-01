@@ -7199,3 +7199,9 @@ asphalt/tia-juana	sulfur	2.9	wt%	measured	nbs-report-8660	11
 asphalt/tia-juana	softens	104	°F, softening point	measured	nbs-report-8660	11
 asphalt/bureau	stirred_loss_least	0.5	% of the charge, printed in words	measured	nbs-report-7420	29
 asphalt/bureau	stirred_loss_most	1	% of the charge, printed in words	measured	nbs-report-7420	29
+polymerization/manning	conversion_with_alcohol	89	% of the propylene, to what is left above nine carbons, over 2600 hours	measured	us-4334118	-
+polymerization/manning	conversion_without_alcohol	69	% of the propylene, to what is left above nine carbons, over 1625 hours	measured	us-4334118	-
+polymerization/manning	inlet_temperature	200	°C, each of four reactors	measured	us-4334118	-
+polymerization/manning	pressure	390	psi above the air	measured	us-4334118	-
+polymerization/manning	light_polymer	37.10	g, olefins of less than ten carbons that go round again	measured	us-4334118	-
+polymerization/manning	light_polymer_moles	0.313	mol of the same	measured	us-4334118	-

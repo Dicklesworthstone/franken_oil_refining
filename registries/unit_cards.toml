@@ -178,3 +178,13 @@ model = "An asphalt still: water for the oxygen that is used up, and how hard th
 energy_ref = "elements-298k15"
 rests_on = ["us-9447327", "asphalt/stirred-200", "asphalt/tia-juana", "nbs-report-8660"]
 assumed = "All oxygen leaves as water, so no carbon dioxide forms and none stays in the asphalt. The air carries off no oil. The patent's liters are at 0 °C and one atmosphere. What the asphalt is made of was not printed: it is that of a flux from Tía Juana that softens at the same temperature"
+
+[[card]]
+id = "card:poly:l0:pairs-of-olefins@1.0.0"
+model = "Polymerization of the cracker's propylene and butenes over phosphoric acid: two olefins of a kind join, and the same part of each kind reacts. Nothing of it can be turned"
+energy_ref = "elements-298k15"
+rests_on = ["us-4334118", "polymerization/manning", "nasa-cea"]
+assumed = "All of it is unverified. 89 % of every olefin reacts, which is what a pilot plant converted of propylene to a heavier product. Pairs stand for chains of two to four, and straight molecules for branched ones, so too little heat comes off. Propylene and butenes do not join each other"
+species = { cis-2-butene = "C4H8", hexene = "C6H12", isobutene = "C4H8", octene = "C8H16", propylene = "C3H6", trans-2-butene = "C4H8" }
+reactions = { cis-2-butene = "2 cis-2-butene -> octene", isobutene = "2 isobutene -> octene", propylene = "2 propylene -> hexene", trans-2-butene = "2 trans-2-butene -> octene" }
+proof = "blake3:c6bc82226d074800157cde2161d72ad40dc8ad6e9457d745c8bec2e82faa0ab0"
