@@ -387,6 +387,35 @@ fn a_planted_authoring_read_of_sealed_bytes_fails_and_is_logged_and_an_honest_re
     assert!(matches!(error, IngestError::SealInvalid { .. }), "{error}");
 }
 
+#[test]
+fn an_author_rebuilds_the_view_from_published_entries_and_nothing_else_opens() {
+    let corpus = ghgrp();
+    let (custody, _) = store("rebuilt-custody");
+    let (authoring, _) = store("rebuilt-authoring");
+    let stores = HoldoutStores {
+        custody: &custody,
+        authoring: &authoring,
+    };
+    let s = sealed(seal(&ghgrp_spec(), &corpus.payloads(), stores).unwrap());
+    let published: Vec<_> = s.authoring.entries().cloned().collect();
+
+    let rebuilt = Manifest::of(published.clone()).unwrap();
+    let mut view = AuthoringView::open(&s.record, &rebuilt, &authoring).unwrap();
+    assert_eq!(view.read(&corpus.locators[0]).unwrap(), corpus.bytes[0]);
+
+    // One entry changed, one left out, and a withheld one added: none is the view that the seal committed to.
+    let mut longer = published.clone();
+    longer[0].blob.len += 1;
+    let leaked = s.custody.entries().chain(&published).cloned().collect();
+    for entries in [longer, published[1..].to_vec(), leaked] {
+        let manifest = Manifest::of(entries).unwrap();
+        let error = AuthoringView::open(&s.record, &manifest, &authoring).unwrap_err();
+        assert!(matches!(error, IngestError::SealInvalid { .. }), "{error}");
+    }
+    let twice = Manifest::of([published[0].clone(), published[0].clone()]).unwrap_err();
+    assert!(matches!(twice, IngestError::Misuse { .. }), "{twice}");
+}
+
 // ---------------------------------------------------------------------------------------------------------------------
 // Sealing records of a table (ICR by FRS id) and the unseal check
 // ---------------------------------------------------------------------------------------------------------------------

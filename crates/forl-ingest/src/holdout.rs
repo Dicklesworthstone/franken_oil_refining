@@ -338,6 +338,21 @@ pub struct Manifest {
 }
 
 impl Manifest {
+    /// The manifest of `entries`, for a reader that has them from a published record. It proves nothing by itself:
+    /// [`AuthoringView::open`] compares its digest with the one the seal committed to. A locator given twice is
+    /// refused.
+    pub fn of(entries: impl IntoIterator<Item = ManifestEntry>) -> Result<Self, IngestError> {
+        let mut manifest = Self::default();
+        for entry in entries {
+            if let Some(twice) = manifest.entries.insert(entry.locator.clone(), entry) {
+                return Err(IngestError::Misuse {
+                    detail: format!("locator {} is given twice", twice.locator),
+                });
+            }
+        }
+        Ok(manifest)
+    }
+
     pub fn get(&self, locator: &str) -> Option<&ManifestEntry> {
         self.entries.get(locator)
     }

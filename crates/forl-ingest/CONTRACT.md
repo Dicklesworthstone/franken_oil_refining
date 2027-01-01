@@ -70,6 +70,8 @@ input, unsupported schema, corrupted identifier and lookahead each refuse with t
   - **Reads.** `AuthoringView` opens only over the committed authoring manifest. It reads only the authoring
     store, refuses any other locator or blob with 506 (`OutsideAuthoringView`), and logs the refusal (a blob as
     `cas:<hex>`, its domain-tagged CAS digest): the leakage probe.
+    `Manifest::of` rebuilds the manifest from published entries, so an author needs the public record and the authoring
+    store, and nothing from the custodian.
   - **Counting and unseal.** `SealRecord::commitment` is what the two TSAs stamp. `SealRecord::counts` is
     `TimestampPolicy::TwoIndependentTsa`: receipts from two different TSAs over the commitment, each verified by
     every named verifier, each dated strictly before authoring starts. TSA names compare trimmed and
@@ -229,6 +231,28 @@ cargo test --locked -p forl-ingest --test durable_vintages --test bd_062
   so the canonical digest must leave the record number out before row order can be shown not to matter.
 - `FetchPermit` is `Clone`, and forl-store accepts a second vintage record under the same id. Single-use permits
   belong with the network fetch.
+
+## Sealing a family (RC-20.1)
+
+`examples/seal_records.rs` seals a table with one row per record and prints the public record: digests and counts, no id,
+no salt, no path. `scripts/holdout/seal_ledger.py add` enters that record in `holdouts/`, where each entry names the
+one before it, and has DigiCert and FreeTSA stamp it. An entry is for good. `check --before UTC` shows that the seals
+are older than a parser.
+
+- **The custodian** makes the table and the salt inside a folder that only the owner's account can read, runs `seal`,
+  then `audit`, then `add`. The custodian looks at record ids and column names, never at a value, and does not write
+  the parser.
+- **Backups.** `Journal::backup_to` copies what the log reaches. Only the seal's manifest names the sealed blobs, and it
+  stands outside the log, so such a backup lacks them. Copy the custody folder whole, with the table and the salt,
+  and run `audit` on the copy.
+- **The author** gets the public record and the authoring store, runs `view`, and states in writing that they have not
+  read the original. The withheld records can be downloaded by anybody from the publisher, so this statement is part of
+  the proof.
+- **What it does not prove.** Everything here runs under one account. The seal shows afterwards which records were
+  withheld and since when; it cannot keep a determined author out.
+
+`scripts/e2e/rc_20_seal.sh FOLDER` runs the path over a made-up table with planted faults, and
+`--verify-only STORE` checks the real seals and changes nothing.
 
 ## Not yet (BD-345 stays open)
 
