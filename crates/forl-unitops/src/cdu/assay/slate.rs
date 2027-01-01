@@ -4,7 +4,7 @@ use super::{AssayChargeError, AssayedCharge, AtmosphericCutpoints, atmospheric_c
 use crate::cdu::{CutCard, FeedAccount, Recoveries};
 use forl_assay::{AsOf, SimTimeNs};
 use forl_basis::{ComponentIx, ComponentKind, ComponentLayout, LayoutError, TbpBasisPair};
-use forl_stream::{InventoryError, StreamInventory, TraceAccount};
+use forl_stream::{InventoryError, StreamInventory};
 use forl_types::{DependencyRef, Digest32, Encoder, ReferenceKind};
 use std::collections::BTreeMap;
 use std::ops::RangeInclusive;
@@ -91,20 +91,8 @@ impl AssaySlate {
                     index
                 }
             };
-            let rows = charge
-                .inventory
-                .rows()
-                .iter()
-                .map(|(&ix, &amount)| (slot(ix), amount));
-            let traces = charge.inventory.traces().iter().map(|(&trace, &amount)| {
-                let account = match trace {
-                    TraceAccount::OrganicChlorine(ix) => TraceAccount::OrganicChlorine(slot(ix)),
-                    other => other,
-                };
-                (account, amount)
-            });
-            inventories
-                .push(StreamInventory::new(&layout, rows, traces).map_err(SlateError::Inventory)?);
+            let moved = charge.inventory.onto(&layout, slot);
+            inventories.push(moved.map_err(SlateError::Inventory)?);
         }
 
         let inventory =

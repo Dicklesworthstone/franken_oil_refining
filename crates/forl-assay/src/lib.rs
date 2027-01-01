@@ -3,6 +3,7 @@
 
 pub mod characterize;
 pub mod compat;
+pub mod contaminants;
 pub mod crude;
 mod cut;
 pub mod d1160;

@@ -469,6 +469,62 @@ fn what_nobody_said_of_a_cut_stays_unknown() {
     assert_eq!(error.to_refusal().unwrap(), None);
 }
 
+/// Two crudes whose residues begin at different temperatures need a layout with a slot for each. What is known of a cut goes with it.
+#[test]
+fn what_is_known_of_a_cut_moves_with_it() {
+    let (here, weights) = (layout(), oil_weights(12_010_700));
+    let (water, cut) = (ComponentIx(2), ComponentIx(4));
+    let (there, far) = (ComponentIx(7), ComponentIx(9));
+    let kind = |ix| {
+        here.slots()
+            .iter()
+            .find(|slot| slot.0 == ix)
+            .unwrap()
+            .1
+            .clone()
+    };
+    let slots = vec![
+        (water, kind(water)),
+        (cut, kind(cut)),
+        (there, kind(cut)),
+        (far, kind(cut)),
+    ];
+    let card = DependencyRef {
+        kind: ReferenceKind::parse("basis").unwrap(),
+        digest: Digest32::of("test.basis", b"two"),
+    };
+    let wide = ComponentLayout::new(card, slots).unwrap();
+    let chlorine = |ix| (TraceAccount::OrganicChlorine(ix), 8);
+    let salt = (TraceAccount::SodiumChloride, 3);
+    let made = |layout: &ComponentLayout, ix| {
+        let bulk_umol = [50, 90, 4, 2, 6, 0, 0];
+        let row = MaterialAmount::Attributed {
+            bulk_umol,
+            ash_ug: 0,
+        };
+        let oil = StreamInventory::new(layout, [(ix, row)], [chlorine(ix), salt]).unwrap();
+        let said = [(ix, [(Acid, 2)], OxygenEvidence::Declared)];
+        oil.with_structure(layout, &weights, said).unwrap().0
+    };
+    let crude = made(&here, cut);
+    let to = |place| move |ix| if ix == cut { place } else { ix };
+    for place in [cut, there] {
+        let moved = crude.onto(&wide, to(place)).unwrap();
+        assert_eq!(moved, made(&wide, place));
+        assert_eq!(moved.digest(), made(&wide, place).digest());
+        assert_eq!(moved.account(place, Acid), Some(2));
+    }
+    // A cut is no water and has to go somewhere, and two cuts do not become one.
+    assert!(matches!(
+        crude.onto(&wide, to(water)),
+        Err(InventoryError::ComponentKind(_))
+    ));
+    assert!(crude.onto(&wide, to(ComponentIx(5))).is_err());
+    let both = StreamInventory::mix(&wide, &[made(&wide, cut), made(&wide, there)]).unwrap();
+    let error = both.onto(&wide, |_| far).unwrap_err();
+    assert_eq!(error, InventoryError::DuplicateComponent(far));
+}
+
 /// A stream that kept its mass would keep it when a new edition of the weights comes out.
 #[test]
 fn no_mass_is_stored() {

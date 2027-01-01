@@ -1,13 +1,18 @@
+use crate::contaminants::{BOUND, Contaminant, ContaminantError, ContaminantProfile, Reading};
 use crate::{
     AsOf, AssayAmounts, AssayRevision, AssayRights, DependencyRef, Digest32, EvidenceLane,
     ReferenceKind, SimTimeNs,
 };
+use forl_basis::cut::CutAccount;
 use forl_basis::{
     ComponentIx, ComponentKind, ComponentLayout, ExactApportioner, LayoutError, RecipientWeight,
     TbpBasisPair, TbpGrid,
 };
 use forl_types::{Encoder, TimeRefusal};
 use std::collections::BTreeMap;
+
+/// The nine measured accounts, and the parts of three of them.
+const COLUMNS: usize = 9 + BOUND.len();
 
 /// One allocation of a nonzero measured account across fine slots between
 /// two measured knots. The column identity includes account, interval, assay,
@@ -17,7 +22,9 @@ pub struct CutAllocation<R> {
     pub lower_c: i16,
     pub upper_c: i16,
     /// Columns 0 through 6 are C, H, S, N, O, Ni, V in µmol. Column 7 is
-    /// ash in µg and column 8 is organic Cl in nmol.
+    /// ash in µg and column 8 is organic Cl in nmol. If the assay knows its
+    /// refractory sulfur, basic nitrogen or acid, these are columns 9 to 11 in
+    /// µmol, and columns 2 to 4 hold only the atoms that they do not take.
     pub column: usize,
     pub receipt: R,
 }
@@ -84,9 +91,35 @@ pub struct AssayCut<R> {
     revision: Digest32,
     digest: Digest32,
     receipts: Vec<CutAllocation<R>>,
+    contaminants: Option<ContaminantProfile>,
+    bound: BTreeMap<CutAccount, BTreeMap<ComponentIx, i64>>,
 }
 
 impl<R> AssayCut<R> {
+    /// How much of a contaminant the whole crude holds.
+    ///
+    /// # Errors
+    ///
+    /// Nobody said how much. That is 203, and never zero.
+    pub fn contaminant(&self, contaminant: Contaminant) -> Result<Reading, ContaminantError> {
+        let known = self.contaminants.as_ref();
+        known.map_or(Err(ContaminantError::Unknown(contaminant)), |known| {
+            known.reading(contaminant)
+        })
+    }
+
+    /// The refractory sulfur, the basic nitrogen or the acid of each cut that has any, in µmol.
+    ///
+    /// # Errors
+    ///
+    /// Nobody said how much there is. That is 203.
+    pub fn bound(
+        &self,
+        account: CutAccount,
+    ) -> Result<&BTreeMap<ComponentIx, i64>, ContaminantError> {
+        let known = self.bound.get(&account);
+        known.ok_or(ContaminantError::UnknownInCuts(account))
+    }
     pub fn layout(&self) -> &ComponentLayout {
         &self.layout
     }
@@ -202,9 +235,10 @@ impl AssayRevision {
         out.field(&valid_at.0.to_le_bytes());
         out.field(&cutoff.available_through().0.to_le_bytes());
         out.field(&cutoff.recorded_through().0.to_le_bytes());
-        let mut coarse = BTreeMap::<ComponentIx, [i64; 9]>::new();
+        let mut coarse = BTreeMap::<ComponentIx, [i64; COLUMNS]>::new();
         let mut receipts = Vec::new();
-        for knots in self.knots().windows(2) {
+        let curves = BOUND.map(|(account, ..)| self.contaminants()?.curve(account));
+        for (interval, knots) in self.knots().windows(2).enumerate() {
             let (lower_c, upper_c) = (knots[0].temperature_c, knots[1].temperature_c);
             let recipients: Vec<_> = (lower_c..upper_c)
                 .map(|temperature| RecipientWeight {
@@ -214,14 +248,26 @@ impl AssayRevision {
                     weight: 1,
                 })
                 .collect();
-            for (column, (low, high)) in knots[0]
-                .cumulative
-                .columns()
-                .into_iter()
-                .zip(knots[1].cumulative.columns())
-                .enumerate()
-            {
-                let amount = high - low;
+            let (low, high) = (knots[0].cumulative.columns(), knots[1].cumulative.columns());
+            let mut amounts = [0; COLUMNS];
+            for (amount, (low, high)) in amounts.iter_mut().zip(low.into_iter().zip(high)) {
+                *amount = high - low;
+            }
+            // The atoms that a part takes go with it, so that no cut gets acid without its oxygen. A measured crude can show less oxygen than its acids
+            // would take. Then each goes by itself.
+            let mut takes = [None; COLUMNS];
+            for (i, curve) in curves.iter().enumerate() {
+                let Some(curve) = curve else { continue };
+                let (_, element, each) = BOUND[i];
+                let part = curve.through[interval + 1] - curve.through[interval];
+                amounts[9 + i] = part;
+                let atoms = part.checked_mul(each);
+                if let Some(atoms) = atoms.filter(|atoms| *atoms <= amounts[element as usize]) {
+                    amounts[element as usize] -= atoms;
+                    takes[9 + i] = Some((element as usize, each));
+                }
+            }
+            for (column, amount) in amounts.into_iter().enumerate() {
                 if amount == 0 {
                     continue;
                 }
@@ -263,8 +309,12 @@ impl AssayRevision {
                     out.field(&grain.to_le_bytes());
                     if grain > 0 {
                         let component = ComponentIx(target.component.0 / 5);
-                        let entry = &mut coarse.entry(component).or_default()[column];
-                        *entry = entry.checked_add(grain).ok_or_else(invalid)?;
+                        let row = coarse.entry(component).or_default();
+                        row[column] = row[column].checked_add(grain).ok_or_else(invalid)?;
+                        if let Some((element, each)) = takes[column] {
+                            // Both stay below what the interval has of the element.
+                            row[element] += grain * each;
+                        }
                     }
                 }
                 if remaining != 0 {
@@ -278,9 +328,21 @@ impl AssayRevision {
                 });
             }
         }
+        let mut bound = BTreeMap::new();
+        for (i, curve) in curves.iter().enumerate() {
+            let Some(curve) = curve else { continue };
+            let in_cuts = coarse.iter().map(|(&slot, row)| (slot, row[9 + i]));
+            let rest = residue_slot.map(|slot| (slot, curve.residue));
+            let held = in_cuts.chain(rest).filter(|(_, amount)| *amount > 0);
+            bound.insert(curve.account, held.collect::<BTreeMap<_, _>>());
+        }
         let mut rows: BTreeMap<_, _> = coarse
             .into_iter()
-            .map(|(slot, columns)| (slot, AssayAmounts::from_columns(columns)))
+            .map(|(slot, row)| {
+                let columns = std::array::from_fn(|column| row[column]);
+                (slot, AssayAmounts::from_columns(columns))
+            })
+            .filter(|(_, row)| *row != AssayAmounts::default())
             .collect();
         if let (Some(slot), Some(residue)) = (residue_slot, self.residue())
             && residue != AssayAmounts::default()
@@ -290,6 +352,13 @@ impl AssayRevision {
         for (slot, amount) in &rows {
             out.field(&slot.0.to_le_bytes());
             amount.encode(&mut out);
+        }
+        for (account, held) in &bound {
+            out.field(format!("{account:?}").as_bytes());
+            for (slot, amount) in held {
+                out.field(&slot.0.to_le_bytes());
+                out.field(&amount.to_le_bytes());
+            }
         }
         Ok(AssayCut {
             base_layout: pair.coarse().digest(),
@@ -302,6 +371,8 @@ impl AssayRevision {
             revision: self.digest(),
             digest: Digest32::of("forl.assay.measured-cut.provisional.v1", &out.into_bytes()),
             receipts,
+            contaminants: self.contaminants().cloned(),
+            bound,
         })
     }
 }

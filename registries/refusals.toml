@@ -216,10 +216,10 @@ key = "property_uncertainty_unknown"
 class = "Evidence"
 exit = 3
 owner = "forl-thermo-bridge"
-raised_by = [{ crate = "forl-thermo-bridge", phase = "M1" }]
+raised_by = [{ crate = "forl-thermo-bridge", phase = "M1" }, { crate = "forl-assay", phase = "M1" }]
 status = "Active"
 fix = { kind = "SupplyInput", field = "uncertainty" }
-plan_text = "§60.9: | 203, 204 | property_uncertainty_unknown, decision_rank_unresolved | Evidence | 3 | thermo-bridge; forl-arena | B3 |\n| FORL-REF-203 | `property_uncertainty_unknown` | 3 | an upstream value has unstated uncertainty (matdb `NoClaim`, E045) |\nImplementation mapping (provisional): the shared Owner cell (thermo-bridge; forl-arena) gives 203 to forl-thermo-bridge, where matdb `NoClaim` values arrive, and 204 to forl-arena. The plan names no remedy; the row asks for the missing uncertainty."
+plan_text = "§60.9: | 203, 204 | property_uncertainty_unknown, decision_rank_unresolved | Evidence | 3 | thermo-bridge; forl-arena; 203 also forl-assay (E-M1-11) | B3 |\n| FORL-REF-203 | `property_uncertainty_unknown` | 3 | an upstream value has unstated uncertainty (matdb `NoClaim`, E045) |\nImplementation mapping (provisional): the shared Owner cell (thermo-bridge; forl-arena) gives 203 to forl-thermo-bridge, where matdb `NoClaim` values arrive, and 204 to forl-arena. The plan names no remedy; the row asks for the missing uncertainty."
 
 [[refusal]]
 code = 204
@@ -230,7 +230,7 @@ owner = "forl-arena"
 raised_by = [{ crate = "forl-arena", phase = "M1" }]
 status = "Active"
 fix = { kind = "AddMeasurement" }
-plan_text = "§60.9: | 203, 204 | property_uncertainty_unknown, decision_rank_unresolved | Evidence | 3 | thermo-bridge; forl-arena | B3 |\n| FORL-REF-204 | `decision_rank_unresolved` | 3 | alternatives cannot be ranked at the declared precision |\nImplementation mapping (provisional): the shared Owner cell gives 204 to forl-arena. The plan names no remedy; evidence that separates the alternatives at the declared precision is `AddMeasurement`. §21's DC-CRUDE ranking also returns 204; its crate is registered when that raise lands."
+plan_text = "§60.9: | 203, 204 | property_uncertainty_unknown, decision_rank_unresolved | Evidence | 3 | thermo-bridge; forl-arena; 203 also forl-assay (E-M1-11) | B3 |\n| FORL-REF-204 | `decision_rank_unresolved` | 3 | alternatives cannot be ranked at the declared precision |\nImplementation mapping (provisional): the shared Owner cell gives 204 to forl-arena. The plan names no remedy; evidence that separates the alternatives at the declared precision is `AddMeasurement`. §21's DC-CRUDE ranking also returns 204; its crate is registered when that raise lands."
 
 [[refusal]]
 code = 205

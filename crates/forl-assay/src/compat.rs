@@ -2,9 +2,9 @@
 //! The fill mixes uniformly and all simultaneous arrivals enter in fixed
 //! proportions. Every positive identified grade counts, however small. The
 //! screen accepts no default density or guessed insolubility threshold.
-use forl_types::{Digest32, Encoder};
+use forl_types::{Digest32, Encoder, Refusal, RegistryError};
 use std::cmp::Ordering;
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum WieheMethod {
@@ -32,6 +32,43 @@ pub enum CompatVerdict {
     Compatible,
     Marginal,
     Incompatible,
+    /// Some of the oil comes from crudes that are no longer told apart, and the answer depends on which they are. Whoever ranks by it refuses with 204.
+    Unresolved,
+}
+
+/// Where the numbers behind an answer come from.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum CardOrigin {
+    Sourced,
+    /// At least one card is made up. The answer says nothing about a real pair of crudes (§15.6).
+    Toy,
+}
+
+impl std::fmt::Display for CardOrigin {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(match self {
+            Self::Sourced => "SOURCED",
+            Self::Toy => "TOY",
+        })
+    }
+}
+
+/// An oil in a tank or on its way there: the mass of each grade in it, in fg, and how much more there is of which nobody knows any longer the grade.
+/// That rest can be of one or of several of the grades in `may_be` (§14.7).
+#[derive(Clone, Copy, Debug)]
+pub struct Stock<'a> {
+    pub known: &'a [(Digest32, i128)],
+    pub rest_fg: i128,
+    pub may_be: &'a BTreeSet<Digest32>,
+}
+
+/// What the screen says of a fill in which not every grade is known.
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct RestAssessment {
+    /// What holds whatever the rest is, or [`CompatVerdict::Unresolved`].
+    pub verdict: CompatVerdict,
+    /// The fill if the rest is the worst that it can be. A trace of every grade in question counts as present there.
+    pub worst: FillAssessment,
 }
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -177,11 +214,16 @@ pub struct FillAssessment {
     closing: BlendPoint,
     incoming_ul: Fraction,
     incompatible_span: Option<IncompatibleSpan>,
-    worst: CompatVerdict,
+    /// Of the opening heel, of the mixture right after the start, and of the full tank. In between nothing is worse than at one of the ends.
+    parts: [CompatVerdict; 3],
+    origin: CardOrigin,
     digest: Digest32,
 }
 
 impl FillAssessment {
+    pub fn card_origin(&self) -> CardOrigin {
+        self.origin
+    }
     pub fn opening(&self) -> Option<BlendPoint> {
         self.opening
     }
@@ -195,7 +237,7 @@ impl FillAssessment {
         self.incompatible_span
     }
     pub fn worst(&self) -> CompatVerdict {
-        self.worst
+        self.parts.into_iter().max().expect("three parts")
     }
     pub fn digest(&self) -> Digest32 {
         self.digest
@@ -210,8 +252,28 @@ pub enum CompatError {
     InvalidSafetyMargin,
     NegativeMass(Digest32),
     EmptyFill,
+    /// A part of the stock is of no known grade, and nobody says of which it can be.
+    NoCandidates,
     Overflow,
     PathRefused(Box<FillAssessment>),
+    /// Whether the fill is safe depends on what the rest is. This is the worst that it can be.
+    Unresolved(Box<FillAssessment>),
+}
+
+impl CompatError {
+    /// 203 for a grade without a card, because nobody knows its numbers. The others have no code.
+    ///
+    /// # Errors
+    ///
+    /// The catalogue does not know the code.
+    pub fn to_refusal(&self) -> Result<Option<Refusal>, RegistryError> {
+        match self {
+            Self::UnknownCard(_) => {
+                Refusal::new(203, None, "forl-assay", format!("{self:?}")).map(Some)
+            }
+            _ => Ok(None),
+        }
+    }
 }
 
 impl std::fmt::Display for CompatError {
@@ -341,6 +403,69 @@ impl WieheScreen {
         heel: &[(Digest32, i128)],
         incoming: &[(Digest32, i128)],
     ) -> Result<FillAssessment, CompatError> {
+        self.fill(heel, incoming, [0; 2])
+    }
+
+    /// The same if some of the oil is of no known grade.
+    ///
+    /// For a given highest threshold everything here is linear in what the rest consists of, so the best and the worst rest are of one grade each. The
+    /// worst has a trace of the grade with the highest threshold as well.
+    ///
+    /// # Errors
+    ///
+    /// As for [`Self::assess_fill`]. Every grade that the rest may be of needs its card.
+    pub fn assess_with_rest(
+        &self,
+        heel: Stock<'_>,
+        incoming: Stock<'_>,
+    ) -> Result<RestAssessment, CompatError> {
+        let candidates = |stock: Stock<'_>| -> Result<(Vec<Vec<_>>, u32), CompatError> {
+            if stock.rest_fg == 0 {
+                return Ok((vec![stock.known.to_vec()], 0));
+            }
+            let mut highest = 0;
+            let mut stocks = Vec::with_capacity(stock.may_be.len());
+            for &grade in stock.may_be {
+                let card = self.cards.get(&grade);
+                highest = highest.max(card.ok_or(CompatError::UnknownCard(grade))?.in_milli);
+                let mut rows = stock.known.to_vec();
+                rows.push((grade, stock.rest_fg));
+                stocks.push(rows);
+            }
+            Ok((stocks, highest))
+        };
+        let (heels, heel_in) = candidates(heel)?;
+        let (inflows, inflow_in) = candidates(incoming)?;
+        let mut best = [CompatVerdict::Unresolved; 3];
+        let mut worst: Option<FillAssessment> = None;
+        for heel in &heels {
+            for inflow in &inflows {
+                let kind = self.fill(heel, inflow, [0; 2])?;
+                for (best, part) in best.iter_mut().zip(kind.parts) {
+                    *best = part.min(*best);
+                }
+                let unkind = self.fill(heel, inflow, [heel_in, inflow_in])?;
+                if worst.as_ref().is_none_or(|w| w.worst() < unkind.worst()) {
+                    worst = Some(unkind);
+                }
+            }
+        }
+        let worst = worst.ok_or(CompatError::NoCandidates)?;
+        let verdict = if best.into_iter().max() == Some(worst.worst()) {
+            worst.worst()
+        } else {
+            CompatVerdict::Unresolved
+        };
+        Ok(RestAssessment { verdict, worst })
+    }
+
+    /// `traces` are the highest thresholds of grades of which the heel and the cargo may hold a trace.
+    fn fill(
+        &self,
+        heel: &[(Digest32, i128)],
+        incoming: &[(Digest32, i128)],
+        traces: [u32; 2],
+    ) -> Result<FillAssessment, CompatError> {
         let mut bytes = Encoder::new();
         bytes.field(self.digest.as_bytes());
         let heel = self.portions(heel, &mut bytes)?;
@@ -355,8 +480,20 @@ impl WieheScreen {
                 .checked_mul(volume.denominator)
                 .ok_or(CompatError::Overflow)?;
         }
-        let opening = Self::account(&heel, units_per_ul)?;
-        let added = Self::account(&inflow, units_per_ul)?;
+        let mut opening = Self::account(&heel, units_per_ul)?;
+        let mut added = Self::account(&inflow, units_per_ul)?;
+        opening.max_in = opening.max_in.max(traces[0]);
+        added.max_in = added.max_in.max(traces[1]);
+        if traces != [0; 2] {
+            bytes.field(&traces[0].to_le_bytes());
+            bytes.field(&traces[1].to_le_bytes());
+        }
+        let synthetic = |(_, card): &(_, WieheCard)| card.method == WieheMethod::SyntheticFixture;
+        let origin = if heel.iter().chain(&inflow).any(synthetic) {
+            CardOrigin::Toy
+        } else {
+            CardOrigin::Sourced
+        };
         let mut final_stock = opening;
         final_stock.add(added)?;
         let start_point = if opening.volume_units > 0 {
@@ -394,25 +531,23 @@ impl WieheScreen {
             }),
             _ => None,
         };
-        let mut worst = closing.verdict;
-        if let Some(point) = start_point {
-            worst = worst.max(point.verdict);
-        }
-        if incompatible_span.is_some() {
-            worst = CompatVerdict::Incompatible;
+        // Equality in the right limit with every positive x strictly above
+        // the margin is not an observed threshold crossing.
+        let first_drops = if start == Ordering::Less {
+            CompatVerdict::Incompatible
+        } else if compare_safety(opening.sbn_v, threshold0, self.safety_milli) == Ordering::Less {
+            CompatVerdict::Marginal
         } else {
-            // Equality in the right limit with every positive x strictly above
-            // the margin is not an observed threshold crossing.
-            if compare_safety(opening.sbn_v, threshold0, self.safety_milli) == Ordering::Less {
-                worst = worst.max(CompatVerdict::Marginal);
-            }
-        }
+            CompatVerdict::Compatible
+        };
+        let of_heel = start_point.map_or(CompatVerdict::Compatible, |point| point.verdict);
         Ok(FillAssessment {
             opening: start_point,
             closing,
             incoming_ul: fraction(added.volume_units, units_per_ul),
             incompatible_span,
-            worst,
+            parts: [of_heel, first_drops, closing.verdict],
+            origin,
             digest: Digest32::of("forl.assay.wiehe-fill.provisional.v2", &bytes.into_bytes()),
         })
     }
@@ -425,10 +560,27 @@ impl WieheScreen {
         incoming: &[(Digest32, i128)],
     ) -> Result<(FillAssessment, Digest32), CompatError> {
         let result = self.assess_fill(heel, incoming)?;
-        if result.worst != CompatVerdict::Compatible {
+        if result.worst() != CompatVerdict::Compatible {
             return Err(CompatError::PathRefused(Box::new(result)));
         }
         let digest = result.digest();
         Ok((result, digest))
+    }
+
+    /// The same if some of the oil is of no known grade. A fill gets in only if it is safe whatever that is, and the assessment is of the worst case.
+    pub fn admit_with_rest(
+        &self,
+        heel: Stock<'_>,
+        incoming: Stock<'_>,
+    ) -> Result<(FillAssessment, Digest32), CompatError> {
+        let RestAssessment { verdict, worst } = self.assess_with_rest(heel, incoming)?;
+        match verdict {
+            CompatVerdict::Compatible => {
+                let digest = worst.digest();
+                Ok((worst, digest))
+            }
+            CompatVerdict::Unresolved => Err(CompatError::Unresolved(Box::new(worst))),
+            _ => Err(CompatError::PathRefused(Box::new(worst))),
+        }
     }
 }

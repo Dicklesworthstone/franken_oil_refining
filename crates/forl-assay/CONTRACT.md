@@ -32,6 +32,24 @@ and emitted rows. Inputs and output rows use strict integer C0 semantics.
 No evaporation fit, inferred tail, REM completion, lot variability model or
 durable schema is part of this measured-input path. BD-105 remains open.
 
+## Contaminants (§15.5, BD-107)
+
+`contaminants::ContaminantProfile` is what one source knows beside the nine accounts: the salts (NaCl, MgCl₂, CaCl₂), sodium, mercury, arsenic and silicon of
+the whole crude in nmol, its water in µmol and its sediment in µg, and by temperature its acid, basic nitrogen and refractory sulfur in µmol. Nickel, vanadium
+and organic chlorine are among the nine. A reading says whether it is an estimate.
+
+- `AssayRevision::with_contaminants` makes another revision of it. Without a profile a revision and its cuts keep the digests that they had.
+- What nobody measured is an error, 203, and never zero. So is a grade without a compatibility card.
+- Each cut gets its acid as it gets its elements, one receipt for each interval. Two atoms of oxygen go with each acid, and one atom of nitrogen or sulfur with
+  the other two, so no slot holds a part without its element. A measured crude can show less oxygen than its acids would take, because other acids take less
+  and many pages give no oxygen. Its acid is then shared out by itself. In a synthetic crude that is 105.
+- The acid number of a cut is its acid by its mass (`forl_stream::StreamInventory::acid_number`). `forl_unitops::cdu::assay::AssayedCharge::from_crude` puts all
+  of it into a stream, and refuses a crude of which a contaminant is not known: a stream cannot say of a trace that nobody measured it.
+- Not here: thresholds of presence for each contaminant (the screen counts every grade), and the split of a page's "salt as NaCl" into three salts.
+
+    cargo test --locked -p forl-assay --test bd_107
+    cargo test --locked -p forl-unitops --test bd_107_crude
+
 ## Whole-oil compatibility
 
 `compat::WieheScreen` takes declared, evidence-identified whole-oil point
@@ -45,8 +63,11 @@ expose their reduced numerator and denominator.
 
 A receipt compares `Σ(SBN × ideal volume)` to `max(IN) × total ideal volume`
 using integer arithmetic. The screen includes every positive identified grade
-throughout ingress. Its conservative presence rule requires fully resolved
-origins. The caller specifies a safety factor in thousandths and can distinguish
+throughout ingress. `assess_fill` takes only oil of known grades. `assess_with_rest`
+takes a remainder too, with the grades that it can be of (§14.7), and answers with what holds
+whatever the remainder is, or `Unresolved`. `admit_with_rest` admits only what is safe
+whatever it is. An answer that rests on a made-up card says
+`TOY` (`FillAssessment::card_origin`). The caller specifies a safety factor in thousandths and can distinguish
 a marginal path from an incompatible one. An all-zero IN roster with positive
 SBN has an explicit threshold-free margin.
 
@@ -65,8 +86,8 @@ heel first exposes 7.5 volume units, or 82.5 after the light cargo arrives.
 The rule, its volume average and a refinery that met both loading orders are in US patent 5,871,634;
 `forl-unitops` `tests/citations.rs` repeats that case.
 This screen measures incompatible ingress. Deposited mass, residence-time
-kinetics, calibrated real-crude predictions, cracked-residue overrides and
-residual-card threshold reasoning require separate models. Native validation
+kinetics and calibrated real-crude predictions require separate models. A cracked
+residue gets a card of its own, with its own revision. Native validation
 requires the authorized RCH/DSR hosts:
 
     cargo test --locked -p forl-assay --test compat
@@ -209,10 +230,11 @@ critical pressure (bar) of a narrow cut, from its boiling point (K) and its spec
 
 | Code | When |
 |---|---|
-| 105 `attribute_inconsistency` | temperatures or shares that do not rise, or a division that leaves less than nothing |
+| 105 `attribute_inconsistency` | temperatures or shares that do not rise, a division that leaves less than nothing, or more acid, basic nitrogen or refractory sulfur than there is of its element |
 | 106 `outside_validity_box` | D86, D2887, vacuum or a property card outside of the range of its method |
 | 109 | a filter on another time axis, or on another world's. `forl-types` raises it |
 | 112 `bare_grade_name` | a grade that is not written `grade:<slug>` |
+| 203 `property_uncertainty_unknown` | nobody said how much of a contaminant there is, or a grade has no compatibility card (E-M1-11) |
 | 212 `assay_missing` | no revision of this grade and batch is known at the cutoff. The remedy is the assay itself, which a lab request buys (`xtask lint fix-routes`) |
 | 509 `derived_redistribution_prohibited` | something derived from a revision that is for reference only |
 | 102 `apportionment_domain_exceeded` | the injected apportioner refuses a split. `forl-balance` raises it, and the error carries it unchanged |
@@ -258,6 +280,7 @@ families = [
   { name = "root", paths = ["src/lib.rs"] },
   { name = "compatibility", paths = ["src/compat.rs"] },
   { name = "characterization", paths = ["src/characterize.rs"] },
+  { name = "contaminants", paths = ["src/contaminants.rs"] },
   { name = "measured_assay", paths = ["src/revision.rs", "src/cut.rs", "src/d86.rs", "src/simdist.rs", "src/vacuum.rs", "src/d1160.rs", "src/heavy_end.rs", "src/residue.rs", "src/crude.rs", "src/viscosity.rs"] },
 ]
 ```

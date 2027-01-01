@@ -161,6 +161,39 @@ impl StreamInventory {
         Self::assembled(&self.0.layout, rows, traces, structure)
     }
 
+    /// The same stream over another layout. `place` says where each slot goes, and what is known of a cut goes with it.
+    ///
+    /// # Errors
+    ///
+    /// Two slots go to one place, or a place is not there or is of another kind.
+    pub fn onto(
+        &self,
+        layout: &ComponentLayout,
+        place: impl Fn(ComponentIx) -> ComponentIx,
+    ) -> Result<Self, InventoryError> {
+        let rows = self.0.rows.iter().map(|(&ix, &row)| (place(ix), row));
+        let traces = self.0.traces.iter().map(|(&trace, &amount)| match trace {
+            TraceAccount::OrganicChlorine(ix) => (TraceAccount::OrganicChlorine(place(ix)), amount),
+            other => (other, amount),
+        });
+        let moved = Self::new(layout, rows, traces)?;
+        let Some(structure) = &self.0.structure else {
+            return Ok(moved);
+        };
+        let mut cuts = BTreeMap::new();
+        for (&ix, &known) in &structure.cuts {
+            let there = place(ix);
+            if !matches!(slot(layout, there)?, ComponentKind::Pseudocomponent { .. }) {
+                return Err(InventoryError::ComponentKind(there));
+            }
+            if cuts.insert(there, known).is_some() {
+                return Err(InventoryError::DuplicateComponent(there));
+            }
+        }
+        let weights = structure.weights;
+        Ok(moved.knowing(Structure { weights, cuts }))
+    }
+
     /// The digest is computed once and remembered. Builds with debug assertions, every test among them, hash the rows again
     /// at each call and stop on a difference. A release build does the same with
     /// `CARGO_PROFILE_RELEASE_DEBUG_ASSERTIONS=true`.

@@ -1447,6 +1447,11 @@ column and checks that mixing its draws reconstructs every original account.
     cargo run --locked -p forl-unitops --example assay_distillation
     cargo test --locked -p forl-unitops --test assay_distillation
 
+`AssayedCharge::from_crude` makes a whole crude of the cut and its contaminants (BD-107): salts, metals, water, sediment and the
+acid of every cut. It refuses one of which a contaminant is not known (203). A slate, a lot and every product of the crude unit keep the acid.
+
+    cargo test --locked -p forl-unitops --test bd_107_crude
+
 `AssayedCharge::scale_to_cargo` uses a declared lot identity, atomic weights,
 requested mass in femtograms and an explicit mass tolerance. It scales whole
 sample equivalents and apportions the remainder at native inventory grains.

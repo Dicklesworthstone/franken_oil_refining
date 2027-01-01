@@ -6,10 +6,15 @@ pub use cargo::{CargoError, CargoProjection};
 pub use slate::{AssaySlate, SlateError, SlateLot};
 
 use super::{CutCard, CutError, CutProducts, Draw, FeedAccount, Recoveries};
+use forl_assay::contaminants::{Contaminant, ContaminantError};
 use forl_assay::{AsOf, AssayCut, EvidenceLane, SimTimeNs};
+use forl_basis::cut::{CutAccount, OxygenEvidence, OxygenShort};
 use forl_basis::{ComponentIx, ComponentKind, ComponentLayout, TbpGrid};
-use forl_stream::{InventoryError, MaterialAmount, StreamInventory, TraceAccount};
+use forl_stream::{
+    AtomicWeights, InventoryError, MaterialAmount, StreamInventory, StructureError, TraceAccount,
+};
 use forl_types::Digest32;
+use std::collections::{BTreeMap, BTreeSet};
 use std::ops::RangeInclusive;
 
 #[derive(Debug, PartialEq, Eq)]
@@ -22,6 +27,13 @@ pub enum AssayChargeError {
     },
     /// The TBP component or its bound chlorine already belongs to the assay.
     AssayAccountOverride(ComponentIx),
+    /// The crude's contaminants come from its assay, and the light ends name one as well.
+    ContaminantOverride(TraceAccount),
+    /// This slot does not take the crude's water.
+    NotWater(ComponentIx),
+    /// An unknown contaminant is 203, which forl-assay raises.
+    Contaminant(ContaminantError),
+    Structure(StructureError),
     Inventory(InventoryError),
     Cut(CutError),
 }
@@ -144,6 +156,100 @@ impl<'a> AssayedCharge<'a> {
             endpoint_c: cut.endpoint_c(),
             residue: cut.residue_slot(),
         })
+    }
+
+    /// A whole crude with every contaminant of §15.5. The salts, the metals, the water and the sediment come from the assay as well as the acid of
+    /// each cut, so `light_ends` may hold none of them. The crude's basic nitrogen and refractory sulfur go along if they are known. `water` and
+    /// `sediment` are their slots in the layout of the cut.
+    ///
+    /// Beside the charge comes each cut whose measured oxygen is too little for its acids to be carboxylic.
+    ///
+    /// # Errors
+    ///
+    /// 203 if a contaminant is not known. A stream cannot say of a trace that nobody measured it, so it must not say zero.
+    pub fn from_crude<R>(
+        cut: &'a AssayCut<R>,
+        light_ends: &StreamInventory,
+        weights: &AtomicWeights,
+        water: ComponentIx,
+        sediment: ComponentIx,
+    ) -> Result<(Self, BTreeMap<ComponentIx, OxygenShort>), AssayChargeError> {
+        use AssayChargeError::{AssayAccountOverride, ContaminantOverride, NotWater};
+        let layout = cut.layout();
+        let kinds = |ix| layout.slots().iter().find(|(i, _)| *i == ix).map(|s| &s.1);
+        if !matches!(kinds(water), Some(ComponentKind::DefinedSpecies { atoms, .. }) if atoms.as_ref() == [(1, 2), (8, 1)])
+        {
+            return Err(NotWater(water));
+        }
+        for slot in [water, sediment] {
+            if light_ends.rows().contains_key(&slot) {
+                return Err(AssayAccountOverride(slot));
+            }
+        }
+        if let Some(&trace) = light_ends.traces().keys().next() {
+            return Err(ContaminantOverride(trace));
+        }
+        let mut rows: Vec<_> = light_ends.rows().iter().map(|(&ix, &n)| (ix, n)).collect();
+        let mut traces = Vec::new();
+        for contaminant in Contaminant::ALL {
+            let amount = cut
+                .contaminant(contaminant)
+                .map_err(AssayChargeError::Contaminant)?
+                .amount;
+            let trace = match contaminant {
+                Contaminant::SodiumChloride => TraceAccount::SodiumChloride,
+                Contaminant::MagnesiumChloride => TraceAccount::MagnesiumChloride,
+                Contaminant::CalciumChloride => TraceAccount::CalciumChloride,
+                Contaminant::Sodium => TraceAccount::Sodium,
+                Contaminant::Mercury => TraceAccount::Mercury,
+                Contaminant::Arsenic => TraceAccount::Arsenic,
+                Contaminant::Silicon => TraceAccount::Silicon,
+                Contaminant::Water => {
+                    let (umol, carry_nmol) = (amount, 0);
+                    rows.push((water, MaterialAmount::Species { umol, carry_nmol }));
+                    continue;
+                }
+                Contaminant::Sediment => {
+                    let (bulk_umol, ash_ug) = ([0; 7], amount);
+                    rows.push((sediment, MaterialAmount::Attributed { bulk_umol, ash_ug }));
+                    continue;
+                }
+            };
+            traces.push((trace, amount));
+        }
+        let companions = StreamInventory::new(layout, rows, traces);
+        let companions = companions.map_err(AssayChargeError::Inventory)?;
+        let mut charge = Self::from_cut(cut, &companions)?;
+
+        cut.bound(CutAccount::Acid)
+            .map_err(AssayChargeError::Contaminant)?;
+        let mut known = BTreeMap::<ComponentIx, Vec<_>>::new();
+        for account in [
+            CutAccount::Acid,
+            CutAccount::BasicNitrogen,
+            CutAccount::RefractorySulfur,
+        ] {
+            let Ok(held) = cut.bound(account) else {
+                continue;
+            };
+            // A cut that has none of it says so.
+            let cuts: BTreeSet<_> = cut.rows().keys().chain(held.keys()).collect();
+            for ix in cuts {
+                let amount = held.get(ix).copied().unwrap_or(0);
+                known.entry(*ix).or_default().push((account, amount));
+            }
+        }
+        let oxygen = match cut.lane() {
+            EvidenceLane::SyntheticTruth => OxygenEvidence::Declared,
+            _ => OxygenEvidence::Measured,
+        };
+        let known = known.into_iter().map(|(ix, said)| (ix, said, oxygen));
+        let (inventory, short) = charge
+            .inventory
+            .with_structure(layout, weights, known)
+            .map_err(AssayChargeError::Structure)?;
+        charge.inventory = inventory;
+        Ok((charge, short))
     }
 
     pub fn inventory(&self) -> &StreamInventory {

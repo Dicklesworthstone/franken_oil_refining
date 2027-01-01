@@ -976,7 +976,7 @@ an untyped retry, or a workflow refusal mapped to `Fix::None` when an installed 
 | **116** | **segregation_violation** | Law | 3 | forl-tankage | §20 |
 | **201** | **unmeasured_inventory_change** (a balance across a tank with no measured inventory change has no redundancy); subcase `zero_testable_redundancy` when rank(V) = 0 (§27.4), with no finite MDB and a typed measurement fix | Evidence | 3 | forl-recon | §27 |
 | 202 | not_observable_in_public_lane | Evidence | 3 | forl-public; forl-claim (GRD-RET-LANE, M0) | `FREF-REF-202` |
-| 203, 204 | property_uncertainty_unknown, decision_rank_unresolved | Evidence | 3 | thermo-bridge; forl-arena | B3 |
+| 203, 204 | property_uncertainty_unknown, decision_rank_unresolved | Evidence | 3 | thermo-bridge; forl-arena; 203 also forl-assay (E-M1-11) | B3 |
 | **205** | **reconciliation_unidentifiable** (rank(H) < k or \|corr\| > 0.80; publishes the determined contrast and a measurement VOI) | Evidence | 3 | forl-recon | FE-06 (not 104); B5 `REF-104`; mining `FMINE-REF-104`; §27.5 |
 | 206 | promotion_underpowered | Evidence | 3 | forl-warrant | B4; FE-15 |
 | **207** | **uu_term_inadmissible** (a decision-facing claim without exactly one admissible `UuTerm`) | Evidence | 3 | forl-claim | §8.5 GRD-RET-UU |

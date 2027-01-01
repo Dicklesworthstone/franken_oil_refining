@@ -1,3 +1,4 @@
+use crate::contaminants::{ContaminantError, ContaminantProfile};
 use crate::{
     AsOf, DependencyRef, Digest32, EvidenceLane, GradeToken, QuadTemporalStamp, ReferenceKind,
     SimTimeNs,
@@ -187,6 +188,9 @@ pub struct AssayRevision {
     knots: Box<[AssayKnot]>,
     residue: Option<AssayAmounts>,
     totals: AssayAmounts,
+    contaminants: Option<ContaminantProfile>,
+    /// The digest of the readings alone.
+    readings: Digest32,
     digest: Digest32,
 }
 
@@ -271,18 +275,47 @@ impl AssayRevision {
         if let Some(measured) = residue {
             measured.encode(&mut out);
         }
+        let readings = Digest32::of(
+            "forl.assay.measured-tbp-revision.provisional.v1",
+            &out.into_bytes(),
+        );
         Ok(Self {
             evidence,
             knots: knots.into(),
             residue,
             totals: AssayAmounts::from_columns(totals),
-            digest: Digest32::of(
-                "forl.assay.measured-tbp-revision.provisional.v1",
-                &out.into_bytes(),
-            ),
+            contaminants: None,
+            readings,
+            digest: readings,
         })
     }
 
+    /// The same assay, of whose contaminants this is known and nothing else. It is another revision.
+    ///
+    /// # Errors
+    ///
+    /// The curves do not have the temperatures of this assay, or a cut would hold more of something than of its element.
+    pub fn with_contaminants(
+        mut self,
+        profile: ContaminantProfile,
+    ) -> Result<Self, ContaminantError> {
+        let read: Vec<_> = self.knots.iter().map(|k| k.cumulative.columns()).collect();
+        let between = |two: &[[i64; 9]]| std::array::from_fn(|i| two[1][i] - two[0][i]);
+        let intervals: Vec<_> = read.windows(2).map(between).collect();
+        let residue = self.residue.map(AssayAmounts::columns);
+        profile.fits(&intervals, residue, self.evidence.rights)?;
+        let mut out = Encoder::new();
+        out.field(self.readings.as_bytes());
+        profile.encode(&mut out);
+        let domain = "forl.assay.contaminated-revision.provisional.v1";
+        self.digest = Digest32::of(domain, &out.into_bytes());
+        self.contaminants = Some(profile);
+        Ok(self)
+    }
+
+    pub fn contaminants(&self) -> Option<&ContaminantProfile> {
+        self.contaminants.as_ref()
+    }
     pub fn evidence(&self) -> &AssayEvidence {
         &self.evidence
     }

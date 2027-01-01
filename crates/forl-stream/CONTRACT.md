@@ -15,6 +15,7 @@
   know nothing together.
 - `part` takes slots and traces out of a stream with all that is known of them. The crude unit and the column use it, so acid moves with its cut.
   A unit that builds its products with `StreamInventory::new` hands on no structure: its products do not know it.
+- `onto` puts a stream over another layout, slot by slot, with all that is known of its cuts. The crude slate uses it.
 - `acid_number` is the acid by the mass, in mg KOH/g (§14.4). Whether real oils mix like that is not known (OPEN-SP-10).
 - A stream of which no structure is known has the digest that it had before these accounts existed.
 - No row can be written from outside. A species changes by a new inventory, which forl-balance admits only with its extents.
