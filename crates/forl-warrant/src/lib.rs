@@ -125,10 +125,7 @@ pub use check::{
 };
 pub use classify::{ClassificationError, classify_effect};
 pub use envelope::Envelope;
-pub use invariants::{
-    FlagLintPhase, FlagLiteralFinding, WarrantRegistry, check_flag_literal_source,
-    check_sod_at_commit,
-};
+pub use invariants::{WarrantRegistry, check_sod_at_commit};
 pub use reserve::{
     LimitId, LimitQuota, OutboxPlan, ReleaseBasis, Reservation, ReservationLedger, ReservationPlan,
     ReservationState, ReserveRequest, build_303_payload, build_epoch_stale_payload,

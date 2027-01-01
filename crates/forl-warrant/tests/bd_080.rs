@@ -1,6 +1,6 @@
 //! BD-080 acceptance suite (`forl-warrant`, K1 pure, zero `std::fs`).
 //!
-//! Verifies INV-WAR-1 (`NoAuthorityFlags` and phase-keyed literal lint), INV-WAR-7
+//! Verifies INV-WAR-1 (`NoAuthorityFlags`; who may name a flag is tested in `xtask/tests/bd_080_flags.rs`), INV-WAR-7
 //! (verification-only surface and SoD at commit), INV-WAR-12 (B4 unamended rejection, DC-SIS/DC-REG
 //! verb rules, OPEN-OWN-11 default control), all 16 `check()` steps in §44.3 fundamental-reason
 //! order, EDR GA-19 envelope bounds, FE-39 epoch & reservation guards, and every M0 Warrant §60.9
@@ -20,10 +20,10 @@ use forl_types::{
 use forl_warrant::{
     AgentPrincipal, ApproverSessionCert, AuthorityRoot, AuthorityUniverse, AutonomyLevel,
     CumulativeState, DecisiveClaimRef, DelegationGrant, DeploymentOption, EffectIntent, EffectKind,
-    Envelope, EpochBindings, EpochCheckOutcome, FlagLintPhase, HumanAuthorityToken, Jurisdiction,
-    KillState, MAX_A2_TOKEN_TTL_NS, SevLevel, StopWorkState, TargetKind, VerifiedEffect,
-    WarrantCheckReceipt, WarrantRefusal, WarrantRegistry, check_flag_literal_source,
-    check_sod_at_commit, refuse_reservation_conflict, verify_commit_epochs,
+    Envelope, EpochBindings, EpochCheckOutcome, HumanAuthorityToken, Jurisdiction, KillState,
+    MAX_A2_TOKEN_TTL_NS, SevLevel, StopWorkState, TargetKind, VerifiedEffect, WarrantCheckReceipt,
+    WarrantRefusal, WarrantRegistry, check_sod_at_commit, refuse_reservation_conflict,
+    verify_commit_epochs,
 };
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -259,131 +259,40 @@ fn base_intent(class: &str, verb: &str, level: AutonomyLevel, payload: Digest32)
 }
 
 #[test]
-fn inv_war_1_flags_hard_false_schema_golden_and_phase_keyed_literal_lint() {
+fn the_schema_ids_are_fixed_and_nothing_here_signs_or_approves() {
     assert_eq!(WarrantCheckReceipt::SCHEMA, "forl.warrant.check_receipt.v1");
     assert_eq!(WarrantRefusal::SCHEMA, "forl.warrant.refusal.v1");
 
-    // All source files in `forl-warrant` must hold zero literal occurrences of the five flags.
-    let warrant_sources = [
-        (
-            "crates/forl-warrant/src/lib.rs",
-            include_str!("../src/lib.rs"),
-        ),
-        (
-            "crates/forl-warrant/src/types.rs",
-            include_str!("../src/types.rs"),
-        ),
-        (
-            "crates/forl-warrant/src/envelope.rs",
-            include_str!("../src/envelope.rs"),
-        ),
-        (
-            "crates/forl-warrant/src/invariants.rs",
-            include_str!("../src/invariants.rs"),
-        ),
-        (
-            "crates/forl-warrant/src/classify.rs",
-            include_str!("../src/classify.rs"),
-        ),
-        (
-            "crates/forl-warrant/src/boundary.rs",
-            include_str!("../src/boundary.rs"),
-        ),
-        (
-            "crates/forl-warrant/src/check.rs",
-            include_str!("../src/check.rs"),
-        ),
-        (
-            "crates/forl-warrant/src/reserve.rs",
-            include_str!("../src/reserve.rs"),
-        ),
+    // INV-WAR-7: this crate checks what a person has signed. It can neither sign, mint, ratify nor approve.
+    let sources = [
+        ("lib.rs", include_str!("../src/lib.rs")),
+        ("types.rs", include_str!("../src/types.rs")),
+        ("envelope.rs", include_str!("../src/envelope.rs")),
+        ("invariants.rs", include_str!("../src/invariants.rs")),
+        ("classify.rs", include_str!("../src/classify.rs")),
+        ("boundary.rs", include_str!("../src/boundary.rs")),
+        ("check.rs", include_str!("../src/check.rs")),
+        ("reserve.rs", include_str!("../src/reserve.rs")),
     ];
-    for (path, src) in warrant_sources {
-        assert!(
-            check_flag_literal_source(path, src, FlagLintPhase::M0).is_empty(),
-            "{path} must pass M0 INV-WAR-1 flag-literal lint"
-        );
-        assert!(
-            check_flag_literal_source(path, src, FlagLintPhase::M1).is_empty(),
-            "{path} must pass M1 INV-WAR-1 flag-literal lint"
-        );
-        // INV-WAR-7: this crate checks what a person has signed. It can neither sign, mint, ratify nor approve.
-        for line in src.lines().map(str::trim_start) {
-            let Some((_, rest)) = line
-                .split_once("fn ")
-                .filter(|(pre, _)| pre.starts_with("pub"))
-            else {
-                continue;
-            };
-            let name = rest.split(['(', '<']).next().unwrap_or_default();
-            let gives = name
-                .split('_')
-                .any(|word| ["mint", "sign", "ratify", "approve", "issue"].contains(&word));
-            assert!(!gives, "{path}: {name}");
-        }
+    let gives = |src: &str| -> Vec<String> {
+        let public = src.lines().filter_map(|line| {
+            let (before, rest) = line.trim_start().split_once("fn ")?;
+            let name = rest.split(['(', '<']).next()?;
+            before.starts_with("pub").then(|| name.to_string())
+        });
+        public
+            .filter(|name| {
+                name.split('_')
+                    .any(|word| ["mint", "sign", "ratify", "approve", "issue"].contains(&word))
+            })
+            .collect()
+    };
+    for (file, src) in sources {
+        assert!(gives(src).is_empty(), "{file}: {:?}", gives(src));
     }
-
-    // Planted flag literal assembled dynamically so this test file stays lint-clean too.
-    let planted_flag = ["execution", "authorized"].join("_");
-    let planted_src = format!("let bad = \"{planted_flag}\";\n");
-
-    let hit_m0 = check_flag_literal_source(
-        "crates/forl-warrant/src/check.rs",
-        &planted_src,
-        FlagLintPhase::M0,
-    );
-    assert_eq!(hit_m0.len(), 1);
-    assert_eq!(hit_m0[0].token, planted_flag);
-
-    // Phase-keyed allowlist: M0 allows forl-cli/src/envelope*, M1 switches to forl-surface/src/envelope*.
-    assert!(
-        check_flag_literal_source(
-            "crates/forl-cli/src/envelope.rs",
-            &planted_src,
-            FlagLintPhase::M0
-        )
-        .is_empty()
-    );
-    assert!(
-        !check_flag_literal_source(
-            "crates/forl-cli/src/envelope.rs",
-            &planted_src,
-            FlagLintPhase::M1
-        )
-        .is_empty()
-    );
-    assert!(
-        !check_flag_literal_source(
-            "crates/forl-cli/src/envelope_spoof.rs",
-            &planted_src,
-            FlagLintPhase::M0
-        )
-        .is_empty(),
-        "sibling filename prefix must not bypass single-emitter path allowlist"
-    );
-    assert!(
-        check_flag_literal_source(
-            "crates/forl-surface/src/envelope/mod.rs",
-            &planted_src,
-            FlagLintPhase::M1
-        )
-        .is_empty()
-    );
-    assert!(
-        !check_flag_literal_source(
-            "crates/forl-surface/src/envelope/mod.rs",
-            &planted_src,
-            FlagLintPhase::M0
-        )
-        .is_empty()
-    );
-    assert!(
-        check_flag_literal_source(
-            "crates/forl-types/src/descriptors.rs",
-            &planted_src,
-            FlagLintPhase::M0
-        )
-        .is_empty()
+    assert_eq!(
+        gives("    pub fn sign_token(key: &Key) {}\n"),
+        ["sign_token"]
     );
 }
 

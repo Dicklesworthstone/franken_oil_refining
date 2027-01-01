@@ -1,5 +1,5 @@
-//! The decision classes as `check()` reads them (loaded under `forl-registry`'s `INV-WAR-12`), `INV-WAR-7` SoD
-//! commit check, and `INV-WAR-1` phase-keyed flag-name literal lint (`BD-080`).
+//! The decision classes as `check()` reads them (loaded under `forl-registry`'s `INV-WAR-12`) and the `INV-WAR-7` SoD
+//! commit check (`BD-080`).
 
 use crate::types::{
     AutonomyLevel, DecisionClass, DemotionAction, DeploymentOption, Jurisdiction, JurisdictionRow,
@@ -407,82 +407,6 @@ pub fn check_sod_at_commit(
         ));
     }
     Ok(NoAuthorityFlags::new())
-}
-
-/// Phase governing the `INV-WAR-1` single-emitter allow-list (§44.10; P1 ruling S2 G03-I21).
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
-pub enum FlagLintPhase {
-    /// M0: only `forl-types` definition + `forl-cli` envelope module may name the five flags.
-    M0,
-    /// M1+: only `forl-types` definition + `forl-surface` envelope emitter may name the five flags.
-    M1,
-}
-
-/// One `INV-WAR-1` flag-name literal finding outside the phase's single emitter.
-#[derive(Clone, Debug, Eq, PartialEq)]
-pub struct FlagLiteralFinding {
-    pub path: String,
-    pub line: usize,
-    pub token: String,
-}
-
-fn flag_names() -> [String; 5] {
-    // Assembled dynamically so `forl-warrant` itself holds zero literal occurrences of the five
-    // NoAuthorityFlags field names (passes its own INV-WAR-1 literal lint).
-    [
-        ["execution", "authorized"].join("_"),
-        ["regulatory", "compliance", "claim"].join("_"),
-        ["product", "release", "authorized"].join("_"),
-        ["mechanical", "integrity", "signoff"].join("_"),
-        ["moc", "approved"].join("_"),
-    ]
-}
-
-fn is_allowed_flag_path(rel_path: &str, phase: FlagLintPhase) -> bool {
-    let raw = rel_path.replace('\\', "/");
-    let norm = raw.strip_prefix("./").unwrap_or(&raw);
-    if norm == "crates/forl-types/src/descriptors.rs"
-        || norm.starts_with("crates/forl-types/tests/")
-    {
-        return true;
-    }
-    match phase {
-        FlagLintPhase::M0 => {
-            norm == "crates/forl-cli/src/envelope.rs"
-                || norm.starts_with("crates/forl-cli/src/envelope/")
-        }
-        FlagLintPhase::M1 => {
-            norm == "crates/forl-surface/src/envelope.rs"
-                || norm.starts_with("crates/forl-surface/src/envelope/")
-        }
-    }
-}
-
-/// Scan one Rust source file for forbidden `NoAuthorityFlags` field-name string literals outside
-/// the phase's single envelope emitter (`INV-WAR-1`; §44.10).
-pub fn check_flag_literal_source(
-    rel_path: &str,
-    src: &str,
-    phase: FlagLintPhase,
-) -> Vec<FlagLiteralFinding> {
-    if is_allowed_flag_path(rel_path, phase) {
-        return Vec::new();
-    }
-    let names = flag_names();
-    let mut out = Vec::new();
-    for (idx, line) in src.lines().enumerate() {
-        for name in &names {
-            let quoted = format!("\"{name}\"");
-            if line.contains(&quoted) {
-                out.push(FlagLiteralFinding {
-                    path: rel_path.to_string(),
-                    line: idx + 1,
-                    token: name.clone(),
-                });
-            }
-        }
-    }
-    out
 }
 
 fn verbs(list: &[&str]) -> BTreeSet<String> {
