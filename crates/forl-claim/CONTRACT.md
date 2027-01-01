@@ -1,6 +1,6 @@
 # `forl-claim` contract
 
-Layer K (tier K0, pure kernel), codename Retain. First slice scheduled at M0 (§7–§11, §60.3; BD-046, BD-047).
+Layer K (tier K0, pure kernel), codename Retain. First slice scheduled at M0 (§7–§11, §60.3; BD-046, BD-047, BD-049).
 
 ## Charter
 
@@ -16,6 +16,7 @@ Universal epistemic envelope (`Claim<T>`, `ClaimBody<T>`, `ClaimWire`, derived `
 - `wire`: `ClaimWire`.
 - `filtration`: `InfoKey`, `History`, `InfoFiltrationId`, `partition`. A history's decision key at an instant covers only what was released by then. A later correction, a scenario label or a private run id cannot change it.
 - `entry`: `Statement<T>`, `Vouch`, `Nobody`, `Claim::from_origin`, `Claim::to_wire`, `Claim::from_wire`, `Claim::parent`.
+- `forecast`: `Commitment<T>`, `ScoringContract`, `ForecastRegistration<T>`, `TimeReceipt`, `Decimal` (BD-049).
 - `no_launder`: `EdgeKind` (the seven edges of §7.3), `Parent`, `FixedSlots`, `CalibrationScore` (NL-8).
 
 ## Invariants
@@ -34,9 +35,13 @@ Universal epistemic envelope (`Claim<T>`, `ClaimBody<T>`, `ClaimWire`, derived `
 - NL-4: no calibration passes to what is made with a calibrated claim. `may_decide` refuses a forecast without one of its own (213). A measurement needs none.
 - NL-6: what is computed with a refused value is refused, with the refusal of that input. There is no switch for a fallback: a fallback is another claim with evidence of its own, and it is the input.
 - NL-8: a `CalibrationScore` is computed from the outcomes of all fixed slots. A slot too few or too many refuses 208.
-- `ClaimError::refusal` gives the registered refusal (202, 208, 212, 213, 505, 902, or that of a refused input). No row fits a missing pilot tenant, an axis mix, a state that no channel has or a malformed value at construction. These say so instead of taking a code.
+- `ClaimError::refusal` gives the registered refusal (202, 208, 212, 213, 505, 510, 902, or that of a refused input). No row fits a missing pilot tenant, an axis mix, a state that no channel has or a malformed value at construction. These say so instead of taking a code.
 - Not done yet (BD-046): no store implements `Vouch`, so which records and issued claims exist is still the caller's word. `Representation` has no closed distribution, because no crate defines one.
 - Not done here (BD-047): LN-3 is a law about answers, so `forl-public` refuses a question for unobserved operations. Nothing resolves forecasts yet, so no claim built here has a calibration.
+- A forecast is a `Commitment`: question, observable, distribution, contract, baseline, cutoff. It has no field for a calibration, a lead class or the strength of its time stamps. `ForecastRegistration::admit` works the last two out from the receipts, and a receipt that did not verify, or whose verifier nobody wrote down, counts for nothing (INV-RET-06, §52.4).
+- A forecast that was provably there only at the cutoff or later refuses 510 `registration`, and so does one whose cutoff is not that of the frozen question. One without a scoring contract refuses 213 `scoring_contract_missing`, one that is no distribution or does not fit its contract 213 `predictive_representation_malformed`. Shares are exact decimals, so they add up to one or they do not.
+- Differs from §10.2 on purpose: the scoring rule stands in the contract alone, the segment follows from question, author and lead class, and no person is an author.
+- Not done yet (BD-049): the gym's axis with its season log, ensembles and closed families, the PIT rule, and a claim made from a registration.
 - Empty `LaneSet` refuses at construction.
 - `ClaimId = BLAKE3("forl.claim.v1" || canonical(ClaimBody))`; wrong asserted id refuses on wire decode.
 - `ExactValue` holds only sealed integer types (`i64`, `i128`; INV-RET-14).
@@ -57,6 +62,7 @@ families = [
   { name = "root", paths = ["src/lib.rs"] },
   { name = "claim_core", paths = ["src/claim.rs", "src/entry.rs", "src/evidence.rs", "src/state.rs", "src/value.rs", "src/wire.rs"] },
   { name = "guards", paths = ["src/no_launder.rs", "src/transfer.rs"] },
+  { name = "forecast", paths = ["src/forecast.rs"] },
   { name = "information", paths = ["src/filtration.rs"], forbid_imports = ["claim_core", "guards"] },
 ]
 ```

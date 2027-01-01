@@ -53,9 +53,10 @@ pub use vintage::{VintageError, VintageKind};
 /// [`SourceCatalog::append_vintage`] takes.
 pub use forl_types::{
     AxisStamp, CaptureAvailability, CaptureAvailabilityBasis, CaptureFetch, CaptureLag,
-    CaptureProvenance, Digest32, INGEST_CAPTURE_SCHEMA, IngestCaptureRecord, QuadTemporalStamp,
-    Refusal, RefusalAdapterError, RightsLabel, SchemaId, SourceId, StampError, TenantId, TimeAxis,
-    UtcInstant, VintageId,
+    CaptureProvenance, Digest32, FORECAST_LEDGER_SCHEMA, ForecastEntry, INGEST_CAPTURE_SCHEMA,
+    IngestCaptureRecord, JsonValue, QuadTemporalStamp, Refusal, RefusalAdapterError, RightsLabel,
+    SchemaId, SimDurationNs, SourceId, StampError, StoredForecast, TenantId, TimeAxis, UtcInstant,
+    VintageId,
 };
 
 /// The raise site forl-src's refusals carry (`raised_by` in `registries/refusals.toml`).

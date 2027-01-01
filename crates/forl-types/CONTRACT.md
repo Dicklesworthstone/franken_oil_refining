@@ -124,6 +124,13 @@ decoding does not manufacture static references. This is a provisional capture
 format, with no schema-freeze or publisher-authentication claim. The
 `ingest_capture` integration tests exercise exact roundtrips and decode failures.
 
+## Provisional entries of the forecast ledger
+
+`ForecastEntry` owns the `forl.forecast.ledger.v1` bytes: a document that registrations name by its digest, or a
+registration with its exact body, its reader, the digest of what that read, the verifiers' findings and the tokens in
+the order of their authorities. Each entry has one spelling. Unknown versions, empty parts, tokens out of order and
+surplus bytes refuse. What an entry is worth is for `forl-ingest` to say.
+
 ## Registered refusal outcomes
 
 `RefusalCode`, `ExitCode` and `RegistryRef` have strict parsers. A validated
@@ -217,6 +224,7 @@ families = [
   { name = "ids_descriptors", paths = ["src/ids.rs", "src/descriptors.rs", "src/rights.rs", "src/event.rs"] },
   { name = "time", paths = ["src/civil.rs", "src/time.rs"], forbid_imports = ["refusals"] },
   { name = "ingest_capture", paths = ["src/ingest_capture.rs"], forbid_imports = ["refusals"] },
+  { name = "forecast_entry", paths = ["src/forecast_entry.rs"], forbid_imports = ["refusals", "time"] },
   { name = "refusals", paths = ["src/refusal.rs", "src/refusal_adapters.rs", "src/refusal_catalogue_generated.rs", "src/refusal_payload.rs"] },
 ]
 ```

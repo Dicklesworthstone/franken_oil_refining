@@ -80,8 +80,47 @@ input, unsupported schema, corrupted identifier and lookahead each refuse with t
     recomputes the partition against the committed digest, and re-hashes custody (forl-store's 505 or 506). It
     does not judge the receipts: the caller re-verifies them and requires `counts` first.
   - **Rights.** Custody never changes a manifest entry's `RightsLabel`.
+- `forecast_ledger` (BD-049, partial): `Wk0Forecast::read` reads a registration of week 0 into forl-claim's
+  `Commitment`. The bytes stay as they are, because the time stamps cover them, and their id is that of
+  `forecasts/wk0/format.json`. The reader knows each field and refuses any other (902). `frozen_cutoff` finds the
+  question in the frozen set that the registration names by digest, and refuses an answer to another series, unit or
+  time. `Wk0Admission::read` holds what the ledger's envelope says about each token to the token itself. A token counts
+  only if both verifiers of the envelope accept it and `check_time_stamp` does too. An envelope that gives it another
+  time or accuracy is refused. `tests/bd_049_ledger.rs` holds all registrations in `forecasts/wk0` to the admission
+  that the Python ledger wrote.
+  - **In the journal.** `ForecastLedger` writes each registration as one record: its exact body, its tokens, the
+    verifiers' findings, its reader and the digest of what that read (forl-types' `ForecastEntry`). The format and the
+    question sets are records before it. Nothing typed is stored. Each `rebuild` reads the bytes again, follows the
+    chain from the format's genesis, looks for the baselines beside a forecast and for the one it replaces, checks
+    every signature under its tokens and judges it anew. What does not fit refuses the journal (902), and so does a blob that is damaged (505) or gone (506).
+    A baseline is a registration that names none beside it. A correction is by the same author and on the same question (902).
+  - **Late ones.** A forecast that came too late (510) or that its contract cannot score (213) keeps its place, because
+    the next one names it. Its `Standing` has the reason, and it never counts. What counts is week 0's rule: in time,
+    two independent receipts and a public commit.
+  - **Written once.** No entry corrects another, and the same files a second time write nothing. A backup carries
+    the tokens, because the record holds them and does not only name them.
+  - **What it does not prove.** The roots are those of the format that lies in the journal. Whoever writes a journal of
+    their own can put a format with roots of their own into it, so compare its digest with that of
+    `forecasts/wk0/format.json`. That a commit is public is read from the envelope. `examples/forecast_store.rs` migrates `forecasts/wk0`, lists what a journal holds and
+    takes a forecast with its tokens out again, and `scripts/e2e/bd_049_forecast_store.sh OUT` has `openssl ts` check
+    every token that came out, and plants faults.
+- `rfc3161` (BD-049): `check_time_stamp(token, body, root)` checks an RFC 3161 token over the SHA-256 digest of `body`
+  and returns its time and accuracy. It follows the signature, the certificate that the signature names, and the
+  certificates up to the key whose SHA-256 digest is `root`, each valid when the time was stamped.
+  - **Its place.** It is the third verifier beside `openssl ts`, the verifier of record, and the Python one. It can
+    only take a verdict away: a token that those two did not accept never counts because this one does. It links no
+    crate, so §60.3's admission of a CMS crate stays open, and it handles no secret, so it does not hide how long it takes.
+  - **What it knows.** RSA from 2,048 to 8,192 bits with PKCS #1 v1.5, ECDSA over P-384, SHA-2, and DER with one spelling for each
+    value. Everything else is refused: other curves, lists of revoked certificates, unsigned attributes, a critical
+    extension that it does not read. The token has to carry the root's certificate, as those of DigiCert and FreeTSA do. It
+    does not ask whether a certificate was revoked, and it does not compare the nonce with the request.
+  - **Evidence.** `tests/bd_049_time_stamps.rs` checks every archived token and changes bytes in them. It also checks 51 tokens of
+    made-up authorities, 39 of them with one thing wrong: a certificate that had run out, a key for another purpose, an
+    authority that is none, a second signer. `scripts/forecast/make_time_stamp_cases.py` makes them.
+    `scripts/forecast/compare_time_stamp_verifiers.py` holds it to the other two over those tokens and over any number of
+    changed ones: whatever it accepts, they accept with the same time.
 - `error`: `IngestError::to_refusal`. 506, 510 (`observation`, `vintage_not_observed`), 511 and 902 are raised as
-  `forl-ingest`. 505, 506 from CAS, 508 and 514 are relayed with their own raise sites. Caller defects (`Misuse`,
+  `forl-ingest`. 505, 506 from CAS, 508 and 514 are relayed with their own raise sites, as are forl-claim's 213 and 510 `registration`. Caller defects (`Misuse`,
   `NoData`, `Stamp`) and `SealInvalid` (a seal that does not count; its family is a 3b gap) have no catalogue row and
   return `None`.
 
@@ -254,6 +293,10 @@ are older than a parser.
 `scripts/e2e/rc_20_seal.sh FOLDER` runs the path over a made-up table with planted faults, and
 `--verify-only STORE` checks the real seals and changes nothing.
 
+## Not yet (BD-049 stays open)
+
+- New registrations in forl-claim's own bytes, and the entry through forl-public's frozen question (BD-073.4).
+
 ## Not yet (BD-345 stays open)
 
 - **Real seals.** No family is sealed yet. Each seal must precede its parser's first authoring commit, with two
@@ -263,7 +306,8 @@ are older than a parser.
   withheld whole until the custodian derives a year-split authoring copy.
 - **Custody that excludes authors.** Today separation is by store and API only. The custodian role, an OS-level
   read capability, and moving the WK0 intake's holdout bytes out of authors' reach are operator acts.
-- **The forl-ingest RFC 3161 verification port** (BD-049), which `counts` names as a verifier before the unseal.
+- **The check of the seal's receipts before the unseal** with `check_time_stamp`, which exists (BD-049) and which nothing calls
+  for a seal yet.
 - **Durable `SealRecord` appends, `evidence/BD-345/`,** and the withheld prior vintages of the families that publish
   during M0.
 - **A dedicated refusal code** for a read outside the authoring view. It needs a `refusals.toml` row; 506 is used
@@ -301,5 +345,8 @@ families = [
   { name = "ledger", paths = ["src/admit.rs", "src/observe.rs", "src/vintage.rs"] },
   { name = "durable", paths = ["src/durable.rs", "src/durable/**/*.rs"] },
   { name = "holdout", paths = ["src/holdout.rs"] },
+  { name = "log", paths = ["src/log.rs"], forbid_imports = ["ledger", "durable", "holdout", "forecast"] },
+  { name = "time_stamps", paths = ["src/rfc3161.rs", "src/rfc3161/**/*.rs"], forbid_imports = ["ledger", "durable", "holdout", "forecast", "log"] },
+  { name = "forecast", paths = ["src/forecast_ledger.rs", "src/forecast_ledger/**/*.rs"], forbid_imports = ["ledger", "durable", "holdout"] },
 ]
 ```

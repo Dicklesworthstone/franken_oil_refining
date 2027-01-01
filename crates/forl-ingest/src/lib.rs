@@ -13,6 +13,8 @@
 //!   independent decision-time and journal-recording cutoffs;
 //! - verified historical table queries that compose those cutoffs, exact parser
 //!   identity, affirmative Analyze grants, retained rights and capture provenance;
+//! - the forecast ledger (BD-049): week 0's registrations in the journal, read and admitted from their bytes again;
+//! - a verifier of RFC 3161 time stamps (BD-049), which can only take away what `openssl ts` accepted;
 //! - the stratum-3b holdout seal (BD-345): listed and sealed-hash partitions, custody and authoring stores, the
 //!   authoring view with its leakage probe, gap reports and the two-TSA validity rule.
 //!
@@ -23,9 +25,12 @@
 mod admit;
 mod durable;
 mod error;
+mod forecast_ledger;
 mod holdout;
 mod id;
+mod log;
 mod observe;
+mod rfc3161;
 mod table;
 mod vintage;
 
@@ -39,6 +44,10 @@ pub use durable::{
     ObservationReadContext,
 };
 pub use error::IngestError;
+pub use forecast_ledger::{
+    ForecastLedger, KeptForecast, Standing, WK0_FORECAST, Wk0Admission, Wk0Files, Wk0Forecast,
+    frozen_cutoff,
+};
 pub use holdout::{
     AuthoringView, DEFAULT_WITHHELD_PER_MILLE, HOLDOUT_SPLITTER, HoldoutPayload, HoldoutStores,
     Manifest, ManifestEntry, Partition, PartitionRule, SealOutcome, SealRecord, SealSalt, SealSpec,
@@ -47,6 +56,7 @@ pub use holdout::{
 };
 pub use id::{Cell, ExternalId, IdCharset, IdShape, IdWidth, StrictIdError};
 pub use observe::{ObservationSpec, PublicObservation, observe};
+pub use rfc3161::{NoTimeStamp, TIME_STAMP_VERIFIER, TimeStamp, check_time_stamp};
 pub use table::{Column, ColumnKind, ParserId, Record, Table, TableSchema};
 pub use vintage::{
     AvailabilityBasis, AvailabilityEvidence, AvailabilityInterval, ExploratoryRead, FetchReceipt,

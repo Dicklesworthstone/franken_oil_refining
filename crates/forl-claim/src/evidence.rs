@@ -43,6 +43,12 @@ pub enum ClaimError {
     CalibrationRequired,
     /// NL-8: a score of other forecasts than those of the fixed slots.
     CalibrationScoreInvalid { detail: &'static str },
+    /// A forecast that nobody can score, because its contract leaves this open (§10.5).
+    ScoringContractMissing { field: &'static str },
+    /// A forecast that is no distribution, or not the one that its contract asks for (§10.5).
+    PredictiveMalformed { detail: &'static str },
+    /// INV-RET-06: a forecast that was not provably there in time.
+    RegistrationLate { detail: &'static str },
     /// A field holds what its type does not allow.
     WireMalformed { field: &'static str },
     /// These bytes are no claim.
@@ -62,6 +68,9 @@ impl ClaimError {
             Self::HoldoutNotIndependent { .. } => (212, Some("holdout_not_independent")),
             Self::CalibrationScoreInvalid { .. } => (208, None),
             Self::CalibrationRequired => (213, None),
+            Self::ScoringContractMissing { .. } => (213, Some("scoring_contract_missing")),
+            Self::PredictiveMalformed { .. } => (213, Some("predictive_representation_malformed")),
+            Self::RegistrationLate { .. } => (510, Some("registration")),
             Self::RefusalAbsorbing(refusal) => return Ok(refusal.clone()),
             Self::DerivedIdMismatch(error) => return Refusal::try_from(error),
             Self::Undecodable(error) => return Refusal::try_from(error),
@@ -146,6 +155,11 @@ impl fmt::Display for ClaimError {
             Self::CalibrationScoreInvalid { detail } => {
                 write!(f, "NL-8 calibration_score invalid: {detail}")
             }
+            Self::ScoringContractMissing { field } => {
+                write!(f, "the scoring contract names no {field}")
+            }
+            Self::PredictiveMalformed { detail } => write!(f, "malformed forecast: {detail}"),
+            Self::RegistrationLate { detail } => write!(f, "INV-RET-06: {detail}"),
             Self::WireMalformed { field } => {
                 write!(f, "ClaimWire missing or invalid field: {field}")
             }

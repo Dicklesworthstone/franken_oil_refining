@@ -12,6 +12,7 @@ pub use query::{
     ObservationReadContext,
 };
 
+use crate::log::{body_bytes, checked_record, expect_head, genesis, replay};
 use crate::{
     FetchReceipt, IngestError, IngestVintage, ParserId, Recorded, ReleaseEvidence, SelectionMode,
     StoredPayload, VintageLedger,
@@ -20,9 +21,7 @@ use forl_src::{
     AxisStamp, Digest32, INGEST_CAPTURE_SCHEMA, IngestCaptureRecord, QuadTemporalStamp,
     RightsLabel, SchemaId, SourceId, TimeAxis, UtcInstant,
 };
-use forl_store::{
-    Anchor, Body, CasRef, Entry, Journal, Metadata, StoreError, VINTAGE_SCHEMA, Vintage,
-};
+use forl_store::{Anchor, CasRef, Entry, Journal, Metadata, StoreError, VINTAGE_SCHEMA, Vintage};
 use std::collections::BTreeMap;
 
 const CODEC: ParserId = ParserId {
@@ -158,12 +157,7 @@ impl DurableVintageLedger {
         recorded_at: UtcInstant,
         parsers: &[ParserId],
     ) -> Result<DurableRecorded, IngestError> {
-        if journal.head() != expected {
-            return Err(IngestError::Store(StoreError::StaleAnchor {
-                expected,
-                actual: journal.head(),
-            }));
-        }
+        expect_head(journal, expected)?;
         let mut staged = self.clone();
         staged.replay_to(journal, expected, parsers)?;
         let payload = journal
@@ -260,78 +254,24 @@ impl DurableVintageLedger {
         through: Anchor,
         parsers: &[ParserId],
     ) -> Result<(), IngestError> {
-        check_anchor(journal, self.watermark)?;
-        check_anchor(journal, through)?;
-        if through.seq < self.watermark.seq {
-            return Err(IngestError::Store(StoreError::StaleAnchor {
-                expected: self.watermark,
-                actual: through,
-            }));
-        }
-        while self.watermark.seq < through.seq {
-            let seq = self.watermark.seq + 1;
-            let record = journal
-                .read(seq)
-                .map_err(IngestError::Store)?
-                .ok_or_else(|| schema_error("journal prefix has a missing record"))?;
-            if record.prev != self.watermark.head {
-                return Err(IngestError::Store(StoreError::RecordMismatch { seq }));
+        let from = self.watermark;
+        replay(journal, from, through, |journal, anchor, meta, body| {
+            if meta.schema.as_str() == INGEST_CAPTURE_SCHEMA {
+                let frame = IngestCaptureRecord::decode(&body_bytes(journal, body)?)
+                    .map_err(schema_error)?;
+                let capture = verify_capture(journal, anchor, &meta, &frame, parsers)?;
+                self.ledger.record(capture.vintage.clone())?;
+                self.captures.insert(anchor.seq, capture);
+            } else if meta.schema.as_str().starts_with("forl.ingest.capture.") {
+                return Err(schema_error(format!(
+                    "unsupported capture schema {}",
+                    meta.schema.as_str()
+                )));
             }
-            if let Entry::Data { meta, body } = record.entry {
-                if meta.schema.as_str() == INGEST_CAPTURE_SCHEMA {
-                    let frame = IngestCaptureRecord::decode(&body_bytes(journal, body)?)
-                        .map_err(schema_error)?;
-                    let capture = verify_capture(journal, record.anchor, &meta, &frame, parsers)?;
-                    self.ledger.record(capture.vintage.clone())?;
-                    self.captures.insert(seq, capture);
-                } else if meta.schema.as_str().starts_with("forl.ingest.capture.") {
-                    return Err(schema_error(format!(
-                        "unsupported capture schema {}",
-                        meta.schema.as_str()
-                    )));
-                }
-            }
-            self.watermark = record.anchor;
-        }
+            Ok(())
+        })?;
+        self.watermark = through;
         Ok(())
-    }
-}
-
-fn genesis() -> Anchor {
-    Anchor {
-        seq: 0,
-        head: Digest32::from_bytes([0; 32]),
-    }
-}
-
-fn check_anchor(journal: &mut Journal, anchor: Anchor) -> Result<(), IngestError> {
-    if anchor == genesis() {
-        return Ok(());
-    }
-    checked_record(journal, anchor).map(|_| ())
-}
-
-fn checked_record(
-    journal: &mut Journal,
-    anchor: Anchor,
-) -> Result<forl_store::LogRecord, IngestError> {
-    let record = journal.read(anchor.seq).map_err(IngestError::Store)?;
-    match record {
-        Some(record) if record.anchor == anchor => Ok(record),
-        other => Err(IngestError::Store(StoreError::StaleAnchor {
-            expected: anchor,
-            actual: other.map_or_else(|| journal.head(), |r| r.anchor),
-        })),
-    }
-}
-
-fn body_bytes(journal: &Journal, body: Body) -> Result<Vec<u8>, IngestError> {
-    match body {
-        Body::Inline(bytes) => Ok(bytes),
-        Body::Cas(blob) => journal
-            .blobs()
-            .read(blob)
-            .map_err(|e| IngestError::Store(StoreError::Blob(e))),
     }
 }
 

@@ -3,6 +3,7 @@
 //! wrong catalogue, wrong digest, missing input and lookahead are different codes with different owners.
 
 use crate::ParserId;
+use forl_claim::ClaimError;
 use forl_src::{
     Refusal, RefusalAdapterError, RightsRefusal, SourceId, StampError, TermsChanged, UseRefusal,
     UtcInstant,
@@ -43,6 +44,8 @@ pub enum IngestError {
     Terms(TermsChanged),
     /// forl-store's refusals, relayed: 505 for a tampered blob, 506 for a missing one, 502 for a stale anchor.
     Store(StoreError),
+    /// forl-claim's refusals of a forecast, relayed: 213 for one that cannot be scored, 510 for one that came too late.
+    Claim(ClaimError),
     /// Not a refusal: the catalogue row publishes no data, so it has no rights to label a vintage with.
     NoData { source: SourceId },
     /// Not a refusal: a caller defect, such as a vintage id reused for other bytes, a correction naming an unknown
@@ -76,6 +79,7 @@ impl IngestError {
             Self::Use(error) => error.to_refusal()?,
             Self::Terms(error) => error.to_refusal()?,
             Self::Store(error) => return error.to_refusal(),
+            Self::Claim(error) => error.refusal()?,
             Self::NoData { .. }
             | Self::Misuse { .. }
             | Self::Stamp(_)
@@ -119,6 +123,7 @@ impl fmt::Display for IngestError {
             Self::Use(error) => write!(f, "{error}"),
             Self::Terms(error) => write!(f, "{error}"),
             Self::Store(error) => write!(f, "{error}"),
+            Self::Claim(error) => write!(f, "{error}"),
             Self::NoData { source } => write!(
                 f,
                 "{source} is a no-data catalogue row, with no rights to label a vintage with"

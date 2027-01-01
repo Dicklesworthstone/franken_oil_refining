@@ -22,6 +22,10 @@ mod descriptors;
 #[cfg(feature = "domain-types")]
 pub use descriptors::*;
 #[cfg(feature = "domain-types")]
+mod forecast_entry;
+#[cfg(feature = "domain-types")]
+pub use forecast_entry::*;
+#[cfg(feature = "domain-types")]
 mod ingest_capture;
 #[cfg(feature = "domain-types")]
 pub use ingest_capture::*;
