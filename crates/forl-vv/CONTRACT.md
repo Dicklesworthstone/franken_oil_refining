@@ -4,7 +4,7 @@ Layer T (verification and tools), codename Crosscheck. In the workspace since M0
 
 ## Charter
 
-Which gate holds which claim, what a run of a gate settles, and the lints that keep the gate register, the claim rows, the runs on record and the beads in agreement. The crate judges no gate: a gate passes by its own run.
+Which gate holds which claim, what a run of a gate settles, and the lints that keep the gate register, the claim rows, the runs on record and the beads in agreement. The crate runs no gate: a gate passes by its own run.
 
 ## API
 
@@ -17,6 +17,7 @@ The rows are `forl-registry`'s: `Gates` (`registries/gates.toml`), `GateRuns` (`
 - `odds::check`: for a gate that counts hits, both chances that the register states follow from its rule, and they keep §66.1's limits: 0.80 or more at `p_good`, 0.10 or less at `p_bad`. `odds::may_run` refuses a run of a statistical gate whose chances nobody has declared: 715 `operating_characteristic_undeclared`, exit 3. `check-forl-claims --import` asks it for every record. A record declares them by naming its study in `study_decl`.
 - `readiness::ReceiptPredicate`: which runs have to be on record before something may start (`AllOf`, `AnyOf`, `Observe`, `When`). A closed bead is no run. `readiness::OnRecord::verdict` says what a gate reads now: every scope and configuration in which it was ever run counts with the run that ended last, and one that failed fails the gate. A setting that is no longer used is let go by a later run on file that reads `NotApplicable`.
 - `runs::GateRunRef` is `forl-wire`'s frame. `Wanted::covered_by` refuses a run that differs from the claim in gate, predicate, arm, scope, configuration, revision or window: 601 `gate_run_scope_mismatch`, exit 8, naming the fields. `runs::additions` writes the rows for records that the file lacks, and `runs::lost` finds a run that is gone or changed.
+- `selection::select(evidence)`: which core closure FORL builds on (BD-281; §59.2, §66.2). It reads the committed stack lock, BD-040's dispositions and each host's records, and gives G-SUB-RESOLVE's verdict clause by clause for each host, the path (`direct`, or `f-tool` with the admitted slices) and the decision on KILL-FLG-01. A record whose first line does not name the committed lock is an error, and so is another host's record or a disposition for another toolchain than the lock's. A clause without an honest run is pending, and so is a host whose runs did not come to their end: their last line says that every step held, and names the host's other records by their digests. A claimed slice that did not give the reference's results on both hosts is refused (`selection/slice`). `Selection::records` writes the runs for `gate_runs.toml`. Both gates are about both hosts, so no run says `Pass` before both have shown their part. `xtask select-closure` reads and writes the files.
 
 ## Invariants
 
@@ -59,6 +60,7 @@ families = [
   { name = "root", paths = ["src/lib.rs"] },
   { name = "lints", paths = ["src/lpred.rs", "src/odds.rs"], forbid_imports = ["claims", "runs"] },
   { name = "runs", paths = ["src/runs.rs", "src/readiness.rs"], forbid_imports = ["claims", "lints"] },
+  { name = "selection", paths = ["src/selection.rs"], forbid_imports = ["claims", "lints", "runs"] },
   { name = "claims", paths = ["src/claims.rs"] },
 ]
 ```

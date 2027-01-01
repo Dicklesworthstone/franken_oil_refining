@@ -1,13 +1,17 @@
-//! `check-forl-claims` (BD-086): it reads the files, and `forl-vv` judges them. Built with the feature `vv`.
+//! `check-forl-claims` (BD-086) and `select-closure` (BD-281): they read the files, and `forl-vv` judges them. Built with the
+//! feature `vv`.
 
 use super::gates_cmd::{Files, Stop, bytes, end, load, refused, text};
 use super::{multi, opt, print_json, validate_flags};
 use crate::gate_lint::{check, finding_json};
 use forl_registry::RegistrySchema;
-use forl_registry::schemas::{Crates, GateRunRows, GateRuns, GatesRows, RunRecord, read_claims};
+use forl_registry::schemas::{
+    Crates, GateRunRows, GateRuns, GateVerdict, GatesRows, RunRecord, read_claims,
+};
 use forl_types::Digest32;
 use forl_vv::claims::{self, GateState, Registers};
 use forl_vv::lpred;
+use forl_vv::selection::{self, Evidence};
 use forl_vv::{Fault, odds, runs};
 use serde_json::{Value, json};
 use std::collections::BTreeMap;
@@ -158,4 +162,60 @@ pub(super) fn check_forl_claims(args: &[String]) -> i32 {
         Ok(code)
     };
     end("check-forl-claims", run())
+}
+
+/// Decide which core closure FORL builds on, and write the records beside the hosts' own. Exit 0 for a pass, 6 while a host has
+/// not shown everything, 8 for a failure. A slice that may not be admitted is 8 too, and nothing is written.
+pub(super) fn select_closure(args: &[String]) -> i32 {
+    let known = [
+        "--root",
+        "--evidence",
+        "--lock",
+        "--dispositions",
+        "--gates",
+    ];
+    if let Err(code) = validate_flags("select-closure", args, &known, &[]) {
+        return code;
+    }
+    let run = || {
+        let files = Files::new(args);
+        let (gates, _) = files.gates()?;
+        let folder = files.at("--evidence", "evidence/BD-281");
+        let lock = text(&files.at("--lock", crate::stack_lock::FILE))?;
+        let dispositions = files.at("--dispositions", "evidence/BD-040/disposition.jsonl");
+        let mut runs = BTreeMap::new();
+        for host in selection::HOSTS {
+            let there = ["gate.jsonl", "clauses.jsonl"].map(|f| folder.join(host).join(f));
+            let there = there.iter().filter(|f| f.is_file()).map(|f| text(f));
+            runs.insert(host.to_string(), there.collect::<Result<Vec<_>, _>>()?);
+        }
+        let selected = selection::select(Evidence {
+            lock: &lock,
+            dispositions: &text(&dispositions)?,
+            runs: &runs,
+        })
+        .map_err(|e| (2, e))?;
+        for f in &selected.faults {
+            print_json(&fault_json(f));
+        }
+        let verdict = selected.verdict();
+        let code = match verdict {
+            _ if !selected.faults.is_empty() => 8,
+            GateVerdict::Pass => 0,
+            GateVerdict::Pending => 6,
+            _ => 8,
+        };
+        if selected.faults.is_empty() {
+            for (file, record) in selected.records(&gates).map_err(|e| (2, e))? {
+                let to = folder.join(file);
+                std::fs::write(&to, record).map_err(|e| (5, format!("{}: {e}", to.display())))?;
+            }
+        }
+        print_json(
+            &json!({"kind": "summary", "rule": "G-SUB-RESOLVE", "verdict": format!("{verdict:?}"),
+                    "path": selected.route.as_str(), "exit": code}),
+        );
+        Ok(code)
+    };
+    end("select-closure", run())
 }

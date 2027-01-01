@@ -1,14 +1,16 @@
 #![forbid(unsafe_code)]
-//! Which gate holds which claim, and what a run of a gate settles (plan §64 to §66; BD-086).
+//! Which gate holds which claim, and what a run of a gate settles (plan §64 to §66; BD-086). [`selection`] is the rule by
+//! which G-SUB-RESOLVE is judged (BD-281).
 //!
 //! The rows come from `forl-registry`: the gates and their predicates, the runs on record and the claims. This crate holds
-//! them against each other. It reads no file, and it judges no gate: a gate passes by its own run.
+//! them against each other. It reads no file, and it runs no gate: a gate passes by its own run.
 
 pub mod claims;
 pub mod lpred;
 pub mod odds;
 pub mod readiness;
 pub mod runs;
+pub mod selection;
 
 /// One thing that is wrong: the rule that says so, the row it is about, and what was found there.
 #[derive(Clone, Debug, PartialEq, Eq)]

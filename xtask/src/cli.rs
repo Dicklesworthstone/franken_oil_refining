@@ -129,6 +129,9 @@ xtask: FORL workspace lints and tools (plan §60.5; WK0 subcommands from BD-021)
   xtask check-forl-claims --import FILE=BLAKE3... [--runs FILE] [--root DIR]
                                                       takes recorded gate runs to the end of registries/gate_runs.toml, byte
                                                       for byte; 505 when the bytes are not those of the digest (BD-086)
+  xtask select-closure [--root DIR] [--evidence DIR] [--lock FILE] [--dispositions FILE] [--gates FILE]
+                                                      (feature `vv`) G-SUB-RESOLVE and KILL-FLG-01 from both hosts, with
+                                                      their records; exit 6 while a host has not shown all (BD-281)
   xtask lint docs [--root DIR] [--docs DIR] [--goals FILE] [--gates FILE] [--issues FILE] [--plan FILE] [--runs DIR] [--write]
                                                       README's status block says what the tracker and the gate runs say,
                                                       and each path in a link or between backticks in the three documents exists;
@@ -270,8 +273,10 @@ pub fn run(args: &[String]) -> i32 {
         ["check-claims", ..] => check_claims_cmd(&args[1..]),
         #[cfg(feature = "vv")]
         ["check-forl-claims", ..] => vv_cmd::check_forl_claims(&args[1..]),
+        #[cfg(feature = "vv")]
+        ["select-closure", ..] => vv_cmd::select_closure(&args[1..]),
         #[cfg(not(feature = "vv"))]
-        ["check-forl-claims", ..] => {
+        ["check-forl-claims" | "select-closure", ..] => {
             err("this xtask lacks the command: build it with `--features vv`")
         }
         ["check-budget-parity", ..] => check_budget_parity_cmd(&args[1..]),

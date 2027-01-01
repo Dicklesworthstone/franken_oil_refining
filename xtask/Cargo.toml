@@ -15,7 +15,7 @@ name = "xtask"
 path = "src/main.rs"
 
 [features]
-# `check-forl-claims`. forl-vv begins with milestone M0 and this crate with week 0, so the edge stands behind a feature (plan section 60.4).
+# `check-forl-claims` and `select-closure`. forl-vv begins with milestone M0 and this crate with week 0, so the edge stands behind a feature (plan section 60.4).
 vv = ["dep:forl-vv"]
 
 [dependencies]
@@ -41,6 +41,8 @@ proc-macro2 = { workspace = true }
 [dev-dependencies]
 # The example `units` writes registries/units.toml from forl-qty's table (BD-043.1). No lint needs it.
 forl-qty = { workspace = true }
+# bd_281 tests the rule in every build, and the command with the feature `vv`.
+forl-vv = { workspace = true }
 # bd_039 holds forl-runtime's preflight and forl-wire's to the same vectors.
 forl-wire = { workspace = true }
 

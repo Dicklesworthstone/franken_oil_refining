@@ -3858,6 +3858,18 @@ The bead stays open: it waits for BD-039 and for evidence from both build hosts.
 
 The bead stays open: it waits for evidence from both build hosts.
 
+## 114) The rule that picks the core closure is code (BD-281)
+
+- **`xtask select-closure` decides G-SUB-RESOLVE.** It reads the committed `franken-stack.lock`, BD-040's word on the FrankenSim revision in it, and what each host has recorded. It gives a verdict for
+  each of the nine clauses on each host, says whether FORL links FrankenSim's crates or reaches them through a worker, and decides KILL-FLG-01. The rule itself is `selection` in
+  [`crates/forl-vv`](crates/forl-vv/CONTRACT.md).
+- **What was not run is not passed.** A clause without an honest run is pending, a run bound to another lock is an error, and two hosts that judged different commits give no verdict.
+  A run that stopped on the way is pending even if every clause it reached holds, and one host's records alone never read as a pass of the gate.
+- **A worker slice needs the same results on both hosts.** A slice that is claimed and failed its comparison on one of them is refused, and nothing is written.
+- `scripts/e2e/bd_281_core_select.sh` makes the runs of BD-039 and BD-281.1 again under the committed lock, on each host.
+
+No verdict is recorded yet. The lock is committed, and the gate judged, once BD-039 and BD-281.1 have their evidence from both hosts.
+
 ## Representative commits
 
 - [`d9b2636`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/d9b2636f20dd5d55b7abd3f12fab70e5593848a0):
