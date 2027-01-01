@@ -360,6 +360,23 @@ pub fn pentene() -> HeatRecord {
     )
 }
 
+/// Isopentane gas, 2-methylbutane, 300 to 1000 K (TRC 1985).
+pub fn isopentane() -> HeatRecord {
+    single(
+        [300.0, 1000.0],
+        [
+            -4.231903390e5,
+            6.497189100e3,
+            -3.681126970e1,
+            1.532424729e-1,
+            -1.548790714e-4,
+            8.749897120e-8,
+            -2.070547710e-11,
+            -5.155416590e4,
+        ],
+    )
+}
+
 /// 2-Methylhexane gas, 300 to 1000 K (TRC 1985).
 pub fn methylhexane() -> HeatRecord {
     single(

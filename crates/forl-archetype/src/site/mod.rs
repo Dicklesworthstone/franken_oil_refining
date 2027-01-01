@@ -63,6 +63,7 @@ pub mod crudes;
 pub mod deaerator;
 pub mod gas_machines;
 pub mod gas_plant;
+pub mod isomerization;
 pub mod naphtha_treater;
 pub mod own_gas;
 pub mod preheat;
@@ -77,6 +78,8 @@ pub mod weeping;
 
 use crudes::Assay;
 use forl_assay::viscosity::{self, Between};
+use forl_balance::ReactionColumn;
+use forl_balance::attributed_reaction::{AttributedReactionCard, ReactionCoordinate};
 use forl_flowsheet::coker::GRAVITY;
 use forl_flowsheet::coker::kernel::{CokerKernel, CokerOperation, CokerRun, Makes};
 use forl_flowsheet::cracker;
@@ -111,6 +114,9 @@ use forl_unitops::crude::CrudeError;
 use forl_unitops::crude::cuts::{self, Cuts, WATER_KG_M3};
 use forl_unitops::crude::tower::Tower;
 use forl_unitops::hydrotreater::HdsKinetics;
+use forl_unitops::l0::{
+    ConversionChannel, L0ConversionCard, L0ConversionError, L0Mode, L0Variable,
+};
 use refinery::{
     Basis, CO2, Case, DIESEL, ExampleError, H2, H2S, HOUR, Kernels, More, N2, O2,
     OIL_OVER_CATALYST, Outcome, SO2, SULFUR_PPMW, Site, Units, WATER, Wiring, bed_operation, id,
@@ -217,6 +223,62 @@ fn gases() -> Vec<refinery::Gas> {
         gas("trans-2-butene", 4, 8, trans_2_butene()),
         gas("1-pentene", 5, 10, pentene()),
     ]
+}
+
+/// A unit's card of level 0 by its row in `registries/unit_cards.toml`. Of what a reaction takes, `drives` picks the one that decides how far it goes.
+fn conversion_card(
+    basis: &refinery::Basis,
+    id: &str,
+    component: impl Fn(&str) -> ComponentIx,
+    drives: impl Fn(&str) -> bool,
+    variables: Vec<L0Variable>,
+    mode: L0Mode,
+    parts: u64,
+) -> Result<L0ConversionCard, L0ConversionError> {
+    let card = refinery::cards().get(id).expect("a row of the table");
+    let matrix = card.reactions().expect("a row with reactions");
+    let accounts = matrix.species().iter().enumerate();
+    let mut accounts: Vec<_> = accounts
+        .map(|(at, one)| (component(one.species.as_str()), at))
+        .collect();
+    accounts.sort();
+    let columns = matrix.reactions().iter().map(|reaction| ReactionColumn {
+        index: reaction.index,
+        coefficients: accounts
+            .iter()
+            .map(|account| reaction.coefficients[account.1])
+            .collect(),
+    });
+    let columns = columns.collect();
+    let channels = (0..).zip(&card.row().reactions).map(|(reaction, row)| {
+        let taken = row.coefficients.iter().filter(|one| *one.1 < 0);
+        let mut driver = taken.map(|one| one.0.as_str()).filter(|&one| drives(one));
+        let driver = driver.next().expect("a driver in each reaction");
+        ConversionChannel {
+            reaction,
+            driver: ReactionCoordinate::Species(component(driver)),
+        }
+    });
+    let channels = channels.collect();
+    let accounts = accounts
+        .iter()
+        .map(|account| ReactionCoordinate::Species(account.0));
+    let accounts = accounts.collect();
+    let reactions = AttributedReactionCard::admit_in_layout(
+        card.card().clone(),
+        &basis.layout,
+        accounts,
+        columns,
+    );
+    L0ConversionCard::new(
+        &basis.layout,
+        reactions.expect("reactions that balance"),
+        variables,
+        vec![mode],
+        channels,
+        Vec::new(),
+        parts,
+    )
 }
 
 /// Liquid sulfur, S8, behind all gases.

@@ -86,6 +86,7 @@ unit names that row (BD-111).
 | Gas-oil hydrocracker, deasphalter, extraction of lubricating oil | 0 | A vector of yields for each, as one plant or pilot plant printed them, and the atoms close what the vector leaves open. The hydrocracker's hydrogen was not told to it and comes out 6.9% below the plant's. The split of sulfur from one run puts the sulfur of another oil's better half within 4 to 14%. No yield is foretold: another oil is refused | Runs of one plant on several oils, so that a yield has a slope |
 | Visbreaker | 0 | The yields of one run of Cartagena's refinery, brought from 101.6 to 100, and the atoms close them. Nobody told it what the residue holds: vanadium comes out 2.1% above the page, nitrogen 0.8% and sulfur 0.2% below. Nickel is 18% off, because 15% of it is missing on the page | Runs at several temperatures, and the gas of one |
 | Alkylation | 0 | One isobutane for each olefin, and two for the 4.8% of the propylene that becomes propane. The isobutane comes out 2.0% and the alkylate 1.2% above the licensor's balance, and neither was told | A plant's own day, and the heats of the liquids |
+| Isomerization | 0 | Two straight lines for each of Sisak's two reactors, through five printed points each. Four points foretell the fifth within 0.5 points in the first reactor and within 2.6 in the second. By NASA's data the first stands at 96% of equilibrium, and one of its points and that equilibrium foretell the other four within 0.3 | Methylpentanes, rings and benzene, and a kinetic model |
 | Tanks | 0 | Stocks balance exactly. No loss to the air is computed | The EPA's loss equations, against the tanks below |
 | Hydrotreater, ageing | 2 | The catalyst's activity falls and the heater follows. A closed form gives the same temperatures. Set on the first 216 days of a diesel unit it misses what came next: the unit's ageing rose from 1.1 to 5.6 °F a month when it made cleaner diesel, the model's did not | A record that prints temperature, sulfur and hydrogen day by day |
 | Preheat train | 1 | Counterflow exchangers with one number of transfer units for all, in the arrangement that each plant prints. Set on Gothenburg, it put the crude before Suez's heater at 165 °C, where the plant has 253 and 15 K were allowed. Set on Suez after that, it put a South African design at 243 °C, where its table has 224: closer than all four rivals, and still a miss. One exchanger there is far smaller than the rest, and one number cannot know that. FORL's refinery uses the second number, in an arrangement of its own (RC-33.63, below) | A train whose temperatures were measured on both sides of every exchanger on one day, and the size of each exchanger |
@@ -127,6 +128,7 @@ A plant to compare with does not raise a unit's level. These wait in `tests/fixt
 | Extraction of lubricating oil | Eight fractions of Kuwait crude with furfural (US 4,085,036, tables I and II) | Yield, gravity and sulfur of feed, raffinate and extract | Two of the eight miss their sulfur by 5 and 9.5%, the others by 2.2% at most. No gravity of the extract, no metals |
 | Visbreaker | A performance run of the unit in Cartagena, Colombia (González 2010, table 2) | Yield, density and sulfur of six liquids, metals, nitrogen and carbon residue of the residue before and after | The liquids' yields are volumes. What the gas is made of isn't printed. The heavy gas oil's sulfur stands there as 22,715 wt% |
 | Alkylation | Phillips's own balance and a planning model's vector (Jechura 2019, two lectures), a pilot plant's ranges (Albright 1993, abstract) | Two feeds and four products, substance by substance, and the alkylate's density and octane numbers | The balance names no plant and no unit of weight, so it counts as design. The vector doesn't say whether it counts weights or volumes |
+| Isomerization | The start-up of the unit in Sisak, Croatia, in January 2012 (Vuković 2013, tables 2 and 3) | Isopentane in the pentanes and 2,2-dimethylbutane in the hexanes at five outlet temperatures of each reactor | The feed and the methylpentanes aren't printed. The second reactor's outlet is printed 10 to 25 °C colder than its inlet |
 | A whole refinery | Taranto in 2005, Falconara and Rome in 2004, Sarroch in 2003 (permit files of 2007 to 2010) | Taranto: every flow that its block diagram prints, the fuel, power, steam and water of each unit, and the chimneys. The others: crude and the charges of their towers | Yearly sums without temperatures. Of all flows, the files call only those of the chimneys measured. Some of Taranto's numbers contradict each other (below) |
 | Tanks | 42 measured losses: 30 fixed roofs, 11 external floating roofs, one internal (EPA 1997) | Product, vapor pressure, diameter, deck, seal, loss a day, and the EPA's own prediction | For the external floating roofs, the EPA's equations give 0.43 to 3.15 times the loss that was measured |
 
@@ -2536,6 +2538,27 @@ A visbreaker cracks a vacuum residue for a minute or two in a furnace coil. What
 - **It is one run.** The printed products weigh 101.6 kg from 100, and all are brought down alike. An oil whose density is more than 0.01 away is refused (106).
 
 `cargo test --locked -p forl-archetype --test bd_119_visbreaker -- --nocapture` prints these numbers.
+
+### An isomerization unit that sits at equilibrium
+
+Isomerization bends normal pentane and hexane into branched molecules, which burn without knocking. Sisak's refinery changed the outlet temperature of each of its two reactors in turn and printed five points for
+each. A straight line through them is the whole unit (BD-119). It isn't in FORL's refinery.
+
+**The first reactor makes as much isopentane as nature lets it.** NASA's data say how far the reaction can go, and nobody told FORL. At each point the reactor has come 96 to 97% of that way.
+
+| First reactor's outlet, °C | 146.6 | 154.6 | 157.8 | 161.7 |
+|---|---|---|---|---|
+| Isopentane foretold from the point at 145.8 °C, % | 75.3 | 74.7 | 74.5 | 74.2 |
+| Printed | 75.0 | 74.9 | 74.6 | 74.5 |
+
+- **So warmth costs the first reactor isopentane, and helps the second.** The second ran below 101 °C, where the catalyst is slow. It had come 89 to 93% of the way, and more with each degree.
+- **The heat fits.** A feed of pure normal pentane would warm the first reactor by 33 to 34 °C. The page has 25 to 29 °C, and the plant's feed held branched molecules already.
+- **The licensor's own number is close:** 77.2% of isopentane at equilibrium at 150 °C. NASA's data give 78.1%.
+- **The methylpentanes are missing.** The page doesn't part them from normal hexane, so FORL counts them as normal hexane.
+- **The second reactor's page is odd.** Its outlet is colder than its inlet, though the reaction gives off heat. FORL uses only the outlet.
+- **Outside of the temperatures that were tried, the unit is refused** (106).
+
+`cargo test --locked -p forl-archetype --test bd_119_isomerization -- --nocapture` prints these numbers.
 
 ### An alkylation unit told by its atoms
 

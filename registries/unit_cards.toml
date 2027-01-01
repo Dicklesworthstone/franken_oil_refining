@@ -161,3 +161,13 @@ model = "A visbreaker: what one refinery made of its vacuum residue in a furnace
 energy_ref = "elements-298k15"
 rests_on = ["gonzalez-2010", "visbreaker/cartagena", "osti-889503"]
 assumed = "The gas is that of a laboratory's coker, because the run's own was not printed. A comma of the page stands one place too far to the right, in the heavy gas oil's sulfur. Oxygen parts like the sulfur, and the range of gravity in which the vector still holds"
+
+[[card]]
+id = "card:isom:l0:iso-ratios-of-sisak@1.0.0"
+model = "Isomerization of pentane and hexane: how much of each becomes an isomer, by a straight line over the outlet's temperature through five printed points of each reactor"
+energy_ref = "elements-298k15"
+rests_on = ["vukovic-2013", "isomerization/sisak-first", "isomerization/sisak-second", "isomerization/nist", "nasa-cea", "thermo-0.6.1"]
+assumed = "The feed brings normal paraffins only. The methylpentanes are counted as normal hexane, because the paper does not print them. Rings, benzene, hydrogen and what is cracked are left out"
+species = { diisopropyl = "C6H14", hexane = "C6H14", isopentane = "C5H12", neohexane = "C6H14", pentane = "C5H12" }
+reactions = { diisopropyl = "hexane -> diisopropyl", isopentane = "pentane -> isopentane", neohexane = "hexane -> neohexane" }
+proof = "blake3:8a0759c82711463292612a2c250252924076038604110e3b87ec49d59031cb08"

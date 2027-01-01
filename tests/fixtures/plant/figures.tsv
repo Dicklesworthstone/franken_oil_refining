@@ -7076,3 +7076,50 @@ visbreaker/cartagena	residue_nitrogen	0.292	wt%, basic	measured	gonzalez-2010	8
 visbreaker/cartagena	residue_nickel	171.761	ppm	measured	gonzalez-2010	8
 visbreaker/cartagena	residue_vanadium	340.24	ppm	measured	gonzalez-2010	8
 visbreaker/cartagena	residue_carbon_residue	30.6	wt%	measured	gonzalez-2010	8
+isomerization/sisak-first	1_inlet	118.7	°C	measured	vukovic-2013	201
+isomerization/sisak-first	1_outlet	145.8	°C	measured	vukovic-2013	201
+isomerization/sisak-first	1_isopentane	75.4	wt% of the pentanes	measured	vukovic-2013	201
+isomerization/sisak-first	1_neohexane	29.3	wt% of the hexanes	measured	vukovic-2013	201
+isomerization/sisak-first	2_inlet	121.3	°C	measured	vukovic-2013	201
+isomerization/sisak-first	2_outlet	146.6	°C	measured	vukovic-2013	201
+isomerization/sisak-first	2_isopentane	75.0	wt% of the pentanes	measured	vukovic-2013	201
+isomerization/sisak-first	2_neohexane	28.7	wt% of the hexanes	measured	vukovic-2013	201
+isomerization/sisak-first	3_inlet	125.3	°C	measured	vukovic-2013	201
+isomerization/sisak-first	3_outlet	154.6	°C	measured	vukovic-2013	201
+isomerization/sisak-first	3_isopentane	74.9	wt% of the pentanes	measured	vukovic-2013	201
+isomerization/sisak-first	3_neohexane	28.5	wt% of the hexanes	measured	vukovic-2013	201
+isomerization/sisak-first	4_inlet	129.3	°C	measured	vukovic-2013	201
+isomerization/sisak-first	4_outlet	157.8	°C	measured	vukovic-2013	201
+isomerization/sisak-first	4_isopentane	74.6	wt% of the pentanes	measured	vukovic-2013	201
+isomerization/sisak-first	4_neohexane	28.0	wt% of the hexanes	measured	vukovic-2013	201
+isomerization/sisak-first	5_inlet	133.8	°C	measured	vukovic-2013	201
+isomerization/sisak-first	5_outlet	161.7	°C	measured	vukovic-2013	201
+isomerization/sisak-first	5_isopentane	74.5	wt% of the pentanes	measured	vukovic-2013	201
+isomerization/sisak-first	5_neohexane	27.8	wt% of the hexanes	measured	vukovic-2013	201
+isomerization/sisak-second	1_inlet	111	°C	measured	vukovic-2013	203
+isomerization/sisak-second	1_outlet	86.3	°C	measured	vukovic-2013	203
+isomerization/sisak-second	1_isopentane	74.1	wt% of the pentanes	measured	vukovic-2013	203
+isomerization/sisak-second	1_neohexane	31.0	wt% of the hexanes	measured	vukovic-2013	203
+isomerization/sisak-second	2_inlet	117	°C	measured	vukovic-2013	203
+isomerization/sisak-second	2_outlet	91.6	°C	measured	vukovic-2013	203
+isomerization/sisak-second	2_isopentane	75.7	wt% of the pentanes	measured	vukovic-2013	203
+isomerization/sisak-second	2_neohexane	34.0	wt% of the hexanes	measured	vukovic-2013	203
+isomerization/sisak-second	3_inlet	105.6	°C	measured	vukovic-2013	203
+isomerization/sisak-second	3_outlet	95.4	°C	measured	vukovic-2013	203
+isomerization/sisak-second	3_isopentane	75.6	wt% of the pentanes	measured	vukovic-2013	203
+isomerization/sisak-second	3_neohexane	33.2	wt% of the hexanes	measured	vukovic-2013	203
+isomerization/sisak-second	4_inlet	115	°C	measured	vukovic-2013	203
+isomerization/sisak-second	4_outlet	95.6	°C	measured	vukovic-2013	203
+isomerization/sisak-second	4_isopentane	76.1	wt% of the pentanes	measured	vukovic-2013	203
+isomerization/sisak-second	4_neohexane	34.4	wt% of the hexanes	measured	vukovic-2013	203
+isomerization/sisak-second	5_inlet	113.4	°C	measured	vukovic-2013	203
+isomerization/sisak-second	5_outlet	100.4	°C	measured	vukovic-2013	203
+isomerization/sisak-second	5_isopentane	76.7	wt% of the pentanes	measured	vukovic-2013	203
+isomerization/sisak-second	5_neohexane	34.3	wt% of the hexanes	measured	vukovic-2013	203
+isomerization/sisak-first	diisopropyl	10.5	wt% of the hexanes	design	vukovic-2013	199
+isomerization/sisak-first	equilibrium_at_150	77,2	% of the pentanes	design	vukovic-2013	198
+isomerization/nist	hexane_formation	-167.2	kJ/mol, gas	measured	nist-webbook-hexane	-
+isomerization/nist	2.2-dimethylbutane_formation	-185.6	kJ/mol, gas	measured	nist-webbook-22-dimethylbutane	-
+isomerization/nist	2.3-dimethylbutane_formation	-177.8	kJ/mol, gas	measured	nist-webbook-23-dimethylbutane	-
+isomerization/nasa	C5H12,n-pentane_entropy	2.265544053e+02	1, constant b2	correlation	nasa-cea	-
+isomerization/nasa	C5H12,i-pentane_entropy	2.309518218e+02	1, constant b2	correlation	nasa-cea	-

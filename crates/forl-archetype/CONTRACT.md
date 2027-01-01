@@ -24,6 +24,7 @@ stood in example programs, which no command and no other crate could call.
 - `site::vectors`: units that FORL has no model of, each as the yields of a plant's own day (BD-119). So far a hydrocracker for gas oil, a
   deasphalter, the extraction of lubricating oil and a visbreaker (`site::vectors::visbreaker`). The refinery has none of them, and no other module uses one.
 - `site::alkylation`: an alkylation told by its reactions, one isobutane for each olefin (BD-119). The refinery has none either.
+- `site::isomerization`: two reactors for pentane and hexane, told by lines over their outlet's temperature (BD-119). The refinery has none either.
 - `site::sulfur`: the plant that makes liquid sulfur of both acid gases (RC-60). `balanced` runs one with the caller's gases, beds and pressures, and finds the air.
   A bed that sulfur would wet and an acid gas without hydrogen sulfide are refused. `closed` runs it with the unit behind it.
 - `site::tail_gas`: that unit (RC-68). It turns what the beds leave into hydrogen sulfide, washes it out with a small amine circuit and sends it back to the

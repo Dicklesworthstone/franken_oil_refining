@@ -13,15 +13,13 @@
 
 use super::refinery::plant::plant;
 use super::refinery::{Basis, DIESEL, More, cards};
-use super::{gases, lump};
-use forl_balance::ReactionColumn;
-use forl_balance::attributed_reaction::{AttributedReactionCard, ReactionCoordinate};
+use super::{conversion_card, gases, lump};
 use forl_flowsheet::network::caloric::CaloricPhase;
 use forl_flowsheet::network::l0::{L0KernelError, L0Operation, L0PhaseAssignment, L0VectorKernel};
 use forl_flowsheet::network::{ComponentIx, MaterialAmount, ProcessStream, StreamInventory};
 use forl_thermo_bridge::naphtha::Lump;
 use forl_thermo_bridge::records::{isooctane, methylhexane};
-use forl_unitops::l0::{ConversionChannel, DeltaBaseFraction, L0ConversionCard, L0Mode};
+use forl_unitops::l0::{DeltaBaseFraction, L0Mode};
 use std::collections::BTreeMap;
 
 pub const CARD: &str = "card:alky:l0:one-isobutane-for-each-olefin@1.0.0";
@@ -86,33 +84,6 @@ pub fn to_propane() -> f64 {
     made / molar(3.0, 8.0) / (of("olefins_propylene") / molar(3.0, 6.0))
 }
 
-/// The card's reactions in the components of `basis`, as its row in `registries/unit_cards.toml` has them.
-fn reactions(basis: &Basis) -> AttributedReactionCard {
-    let card = cards().get(CARD).expect("a row of the table");
-    let matrix = card.reactions().expect("a row with reactions");
-    let accounts = matrix.species().iter().enumerate();
-    let mut accounts: Vec<_> = accounts
-        .map(|(at, one)| {
-            (
-                ReactionCoordinate::Species(component(one.species.as_str())),
-                at,
-            )
-        })
-        .collect();
-    accounts.sort();
-    let columns = matrix.reactions().iter().map(|reaction| ReactionColumn {
-        index: reaction.index,
-        coefficients: accounts
-            .iter()
-            .map(|account| reaction.coefficients[account.1])
-            .collect(),
-    });
-    let columns = columns.collect();
-    let accounts = accounts.iter().map(|account| account.0).collect();
-    AttributedReactionCard::admit_in_layout(card.card().clone(), &basis.layout, accounts, columns)
-        .expect("reactions that balance")
-}
-
 /// Everything that comes leaves in one stream. What a plant's columns part behind the acid is not here.
 pub fn kernel(basis: &Basis) -> Result<L0VectorKernel<'_>, L0KernelError> {
     let rows = &cards()
@@ -120,41 +91,23 @@ pub fn kernel(basis: &Basis) -> Result<L0VectorKernel<'_>, L0KernelError> {
         .expect("a row of the table")
         .row()
         .reactions;
-    let mut channels = Vec::new();
-    let mut conversions = BTreeMap::new();
-    for (reaction, row) in (0..).zip(rows) {
-        // The olefin decides how far a reaction goes. There is always more isobutane than it needs.
-        let taken = row.coefficients.iter().filter(|one| *one.1 < 0);
-        let mut olefin = taken
-            .map(|one| one.0.as_str())
-            .filter(|&one| one != "isobutane");
-        let olefin = olefin.next().expect("an olefin in each reaction");
-        channels.push(ConversionChannel {
-            reaction,
-            driver: ReactionCoordinate::Species(component(olefin)),
-        });
+    let conversions = (0..).zip(rows).map(|(reaction, row)| {
         let base = match row.name.as_str() {
             "propylene-to-propane" => to_propane(),
             "propylene" => 1.0 - to_propane() - STAYS,
             _ => 1.0,
         };
         let slopes = BTreeMap::new();
-        conversions.insert(reaction, DeltaBaseFraction { base, slopes });
-    }
+        (reaction, DeltaBaseFraction { base, slopes })
+    });
     let mode = L0Mode {
         name: "usual".into(),
-        conversions,
+        conversions: conversions.collect(),
     };
     let layout = &basis.layout;
-    let card = L0ConversionCard::new(
-        layout,
-        reactions(basis),
-        Vec::new(),
-        vec![mode],
-        channels,
-        Vec::new(),
-        PARTS,
-    );
+    // The olefin decides how far a reaction goes. There is always more isobutane than it needs.
+    let olefin = |name: &str| name != "isobutane";
+    let card = conversion_card(basis, CARD, component, olefin, Vec::new(), mode, PARTS);
     let gases = more().gases;
     let mut vapor: Vec<_> = gases.iter().map(|gas| component(&gas.0)).collect();
     vapor.extend(["ethane", "propane", "butane", "pentane"].map(component));
