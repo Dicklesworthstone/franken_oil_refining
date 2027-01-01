@@ -1,0 +1,34 @@
+[package]
+name = "spike_a_l1"
+version = "0.0.0"
+edition = "2024"
+publish = false
+description = "BD-094: how fast FORL's L1 world runs, measured from end to end. Outside the workspace."
+
+[workspace]
+
+[features]
+# Counts the digests of an hour (`spike_a_l1 plant`). Never in a build whose speed is measured.
+probe = ["forl-types/digest-probe"]
+
+[dependencies]
+forl-balance = { path = "../../crates/forl-balance" }
+forl-clock = { path = "../../crates/forl-clock" }
+forl-flowsheet = { path = "../../crates/forl-flowsheet" }
+forl-gym-contract = { path = "../../crates/forl-gym-contract" }
+forl-observe = { path = "../../crates/forl-observe" }
+forl-store = { path = "../../crates/forl-store" }
+forl-tankage = { path = "../../crates/forl-tankage" }
+forl-thermo-bridge = { path = "../../crates/forl-thermo-bridge" }
+forl-types = { path = "../../crates/forl-types" }
+forl-unitops = { path = "../../crates/forl-unitops" }
+forl-world = { path = "../../crates/forl-world" }
+
+[profile.release]
+overflow-checks = true
+debug = "line-tables-only"
+lto = "fat"
+codegen-units = 1
+
+[profile.dev]
+opt-level = 1
