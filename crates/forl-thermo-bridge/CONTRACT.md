@@ -40,9 +40,28 @@ Provisional K1 bridge: declared-reference extensive enthalpy terms, and property
 
 `petroleum` also has the heat, density and molar mass of an oil cut (RC-33.25), which `forl_unitops::crude::cuts` uses. Outside their ranges the laws refuse with 106.
 
-BD-109 stays open: the PH flash for every substance, one enthalpy reference across a network, `ThermoScope` and recorded replay are not here.
+`package` is what a decision may ask for a flash (BD-109, §55.2, §55.4 to §55.7). A `PrPackage` is made of rows, one for each component and one for each pair. A row carries the range where it holds and the digests of its source and of that source's uncertainty; the package's digest covers every number and every source. `PrPackage::flash` answers at a temperature or with a heat, and gives a `FlashReceipt` or a refusal:
 
-    cargo test --locked -p forl-thermo-bridge --test gas --test water --test naphtha --test reforming --test records --test hydrocarbons --test gases --test machines
+- outside of a row's range 106, with the variable, the range and the model;
+- a heat that no temperature in the range gives 923, and a state near a critical point 922;
+- a component whose heats count from another reference 924, when the package is made;
+- a third phase, or an acentric factor above 1.5, 921;
+- a pair with a gas in it and no measured coefficient 927. Two hydrocarbons may lack one: the flash takes zero and lists the pair in `assumed`;
+- a decision over a row without an uncertainty 203; more work than was allowed 903.
+
+A pure substance boils at one temperature, and its receipt says what part of it is vapor. The volume shift comes off a heat once, and it is FrankenSim that takes it off. A cut with an acentric factor above 0.49 follows the law of 1978 through `remapped`, because FrankenSim has only the one of 1976. Such a cut, more than 1 % of hydrogen, any water, and a coefficient that changes with temperature are named in `uncertified`, and `FlashReceipt::qualified` refuses them with 926. The 1 % is ours; §55.4 gives no number.
+
+FrankenSim's search for a second phase can crawl to its limit inside the two-phase region. `settled` then splits the mixture anyway and takes the split if it has less Gibbs energy than the single phase. `Hydrocarbons::split` uses it too.
+
+A receipt is what one host found (`ThermoScope`). Only `PhaseWeights` go on from it: whole parts of a whole for each component, with which `transfer` parts an inventory through forl-balance's apportioner without losing a unit. `ThermoReplayMode::Recorded` takes them from the record and asks no equation.
+
+`tests/bd_109.rs` compares splits, boiling points and heats with a second Peng-Robinson equation, written for that file.
+
+`Hydrocarbons::with_cuts` is not so strict: it still takes zero for the pairs of hydrogen sulfide with ethylene, propylene, the butenes, methane and n-butane, for which ChemSep prints no coefficient.
+
+BD-109 stays open. Still to come are the change from one enthalpy reference to another (ER-1 to ER-6) with water's offset, the check of a reduction (925), the guard before a Gibbs reactor (917) and the comparison with the stack lock (901). The trait `PropertyPackage` comes with its second implementation, the table rung of BD-111.
+
+    cargo test --locked -p forl-thermo-bridge --test gas --test water --test naphtha --test reforming --test records --test hydrocarbons --test gases --test machines --test bd_109
 
 ## Invariants
 
@@ -59,6 +78,6 @@ C0 exact integer Joules for extensive enthalpy accounting on declared references
 ```charter
 families = [
   { name = "root", paths = ["src/lib.rs"] },
-  { name = "thermo", paths = ["src/boiling.rs", "src/caloric.rs", "src/drum.rs", "src/expansion.rs", "src/flash.rs", "src/gas.rs", "src/hydrocarbons.rs", "src/hydrocarbons/**/*.rs", "src/moist_air.rs", "src/naphtha.rs", "src/petroleum.rs", "src/records.rs", "src/reforming.rs", "src/sulfur.rs", "src/solid.rs", "src/tube.rs", "src/vapor_pressure.rs", "src/water.rs"] },
+  { name = "thermo", paths = ["src/boiling.rs", "src/caloric.rs", "src/drum.rs", "src/expansion.rs", "src/flash.rs", "src/gas.rs", "src/hydrocarbons.rs", "src/hydrocarbons/**/*.rs", "src/moist_air.rs", "src/naphtha.rs", "src/package.rs", "src/package/**/*.rs", "src/petroleum.rs", "src/records.rs", "src/reforming.rs", "src/sulfur.rs", "src/solid.rs", "src/tube.rs", "src/vapor_pressure.rs", "src/water.rs"] },
 ]
 ```

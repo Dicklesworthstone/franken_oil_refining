@@ -18,12 +18,12 @@
 
 use crate::gas::GasError;
 use crate::moist_air::{root, within};
+use crate::package::{Settled, settled};
 use crate::petroleum::Cut;
 use crate::records::{GAS_CONSTANT, STANDARD_K};
 use forl_qty::det;
 use forl_qty::fs_boundary::{Density, MolarMass, Pressure, Temperature};
 use fs_thermochem::eos::peng_robinson::flash::PengRobinsonFlashErrorV1;
-use fs_thermochem::eos::peng_robinson::phase_screen::PengRobinsonPhaseScreenOptionsV1;
 use fs_thermochem::eos::peng_robinson::{
     PengRobinsonComponentV1, PengRobinsonErrorV1, PengRobinsonMixtureV1, PengRobinsonPhaseV1,
 };
@@ -1127,30 +1127,22 @@ impl Hydrocarbons {
         within("pressure_pa", pascal, PHASES_PA)?;
         let mixture = self.mixture(shares)?;
         let whole = mixture.mole_fractions().to_vec();
-        let mut options = PengRobinsonPhaseScreenOptionsV1::default();
-        options.stability.maximum_iterations = 1_024;
-        options.flash.maximum_iterations = 256;
-        options.flash.log_k_tolerance = 1e-12;
-        let screen = mixture.phase_screen_pt_cancellable(
-            Temperature::new(kelvin),
-            Pressure::new(pascal),
-            options,
-            || false,
-        )?;
-        let Some(both) = screen.two_phase() else {
-            let one = screen.stability().feed();
-            let vapor = if one.compressibility_factor() < DENSE {
-                0.0
-            } else {
-                1.0
-            };
-            return Ok(Split {
-                kelvin,
-                vapor,
-                j_mol: self.ideal(kelvin, &whole) + one.residual_enthalpy_j_mol(),
-                liquid_shares: whole.clone(),
-                vapor_shares: whole,
-            });
+        let both = match settled(&mixture, kelvin, pascal, || false)? {
+            Settled::Two(both) => both,
+            Settled::One(one) => {
+                let vapor = if one.compressibility_factor() < DENSE {
+                    0.0
+                } else {
+                    1.0
+                };
+                return Ok(Split {
+                    kelvin,
+                    vapor,
+                    j_mol: self.ideal(kelvin, &whole) + one.residual_enthalpy_j_mol(),
+                    liquid_shares: whole.clone(),
+                    vapor_shares: whole,
+                });
+            }
         };
         let vapor = both.vapor_fraction_mol();
         let departure = (1.0 - vapor) * both.liquid().residual_enthalpy_j_mol()

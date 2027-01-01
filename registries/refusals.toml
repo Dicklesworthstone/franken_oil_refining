@@ -1186,7 +1186,7 @@ owner = "forl-runtime"
 raised_by = [{ crate = "forl-runtime", phase = "WK0" }, { crate = "forl-wire", phase = "M0" }, { crate = "forl-warrantd", phase = "M2" }]
 status = "Active"
 fix = { kind = "UseAdmittedPin" }
-plan_text = "§60.9: | 901–905 | stack_lock_mismatch (8), input_schema_unsupported (5), work_budget_exhausted (4), worker_generation_stale (6), effect_indeterminate (9) | Substrate | per row | runtime, wire, warrantd; 902 also forl-ingest (INV-DATA-02, Part VII §49.4); 902 also forl-stream, forl-tankage, forl-unitops and forl-world, 903 also forl-flowsheet (E-WK0-03) | B3 |\nImplementation mapping (provisional): Use the admitted stack lock and toolchain pin before allocation or replay (BD-045, BD-281.1)."
+plan_text = "§60.9: | 901–905 | stack_lock_mismatch (8), input_schema_unsupported (5), work_budget_exhausted (4), worker_generation_stale (6), effect_indeterminate (9) | Substrate | per row | runtime, wire, warrantd; 902 also forl-ingest (INV-DATA-02, Part VII §49.4); 902 also forl-stream, forl-tankage, forl-unitops and forl-world, 903 also forl-flowsheet (E-WK0-03) and forl-thermo-bridge (E-M1-09) | B3 |\nImplementation mapping (provisional): Use the admitted stack lock and toolchain pin before allocation or replay (BD-045, BD-281.1)."
 
 [[refusal]]
 code = 902
@@ -1197,7 +1197,7 @@ owner = "forl-runtime"
 raised_by = [{ crate = "forl-runtime", phase = "WK0" }, { crate = "forl-wire", phase = "M0" }, { crate = "forl-warrantd", phase = "M2" }, { crate = "forl-ingest", phase = "M0" }, { crate = "forl-stream", phase = "M0" }, { crate = "forl-tankage", phase = "M1" }, { crate = "forl-unitops", phase = "M1" }, { crate = "forl-world", phase = "M1" }]
 status = "Active"
 fix = { kind = "SupplyInput", field = "input" }
-plan_text = "§60.9: | 901–905 | stack_lock_mismatch (8), input_schema_unsupported (5), work_budget_exhausted (4), worker_generation_stale (6), effect_indeterminate (9) | Substrate | per row | runtime, wire, warrantd; 902 also forl-ingest (INV-DATA-02, Part VII §49.4); 902 also forl-stream, forl-tankage, forl-unitops and forl-world, 903 also forl-flowsheet (E-WK0-03) | B3 |\nImplementation mapping (provisional): Supply input with an admitted supported schema. The owner and ordered raise sites preserve the grouped 901–905 Owner cell; typed subcases restrict their own raisers."
+plan_text = "§60.9: | 901–905 | stack_lock_mismatch (8), input_schema_unsupported (5), work_budget_exhausted (4), worker_generation_stale (6), effect_indeterminate (9) | Substrate | per row | runtime, wire, warrantd; 902 also forl-ingest (INV-DATA-02, Part VII §49.4); 902 also forl-stream, forl-tankage, forl-unitops and forl-world, 903 also forl-flowsheet (E-WK0-03) and forl-thermo-bridge (E-M1-09) | B3 |\nImplementation mapping (provisional): Supply input with an admitted supported schema. The owner and ordered raise sites preserve the grouped 901–905 Owner cell; typed subcases restrict their own raisers."
 
 [[refusal]]
 code = 903
@@ -1205,10 +1205,10 @@ key = "work_budget_exhausted"
 class = "Substrate"
 exit = 4
 owner = "forl-runtime"
-raised_by = [{ crate = "forl-runtime", phase = "WK0" }, { crate = "forl-wire", phase = "M0" }, { crate = "forl-warrantd", phase = "M2" }, { crate = "forl-flowsheet", phase = "M1" }]
+raised_by = [{ crate = "forl-runtime", phase = "WK0" }, { crate = "forl-wire", phase = "M0" }, { crate = "forl-warrantd", phase = "M2" }, { crate = "forl-flowsheet", phase = "M1" }, { crate = "forl-thermo-bridge", phase = "M1" }]
 status = "Active"
 fix = { kind = "RaiseWorkBudget" }
-plan_text = "§60.9: | 901–905 | stack_lock_mismatch (8), input_schema_unsupported (5), work_budget_exhausted (4), worker_generation_stale (6), effect_indeterminate (9) | Substrate | per row | runtime, wire, warrantd; 902 also forl-ingest (INV-DATA-02, Part VII §49.4); 902 also forl-stream, forl-tankage, forl-unitops and forl-world, 903 also forl-flowsheet (E-WK0-03) | B3 |\nImplementation mapping (provisional): Retry with a declared larger work budget; no budget or output is silently inflated."
+plan_text = "§60.9: | 901–905 | stack_lock_mismatch (8), input_schema_unsupported (5), work_budget_exhausted (4), worker_generation_stale (6), effect_indeterminate (9) | Substrate | per row | runtime, wire, warrantd; 902 also forl-ingest (INV-DATA-02, Part VII §49.4); 902 also forl-stream, forl-tankage, forl-unitops and forl-world, 903 also forl-flowsheet (E-WK0-03) and forl-thermo-bridge (E-M1-09) | B3 |\nImplementation mapping (provisional): Retry with a declared larger work budget; no budget or output is silently inflated."
 
 [[refusal]]
 code = 904
@@ -1219,7 +1219,7 @@ owner = "forl-runtime"
 raised_by = [{ crate = "forl-runtime", phase = "WK0" }, { crate = "forl-wire", phase = "M0" }, { crate = "forl-warrantd", phase = "M2" }]
 status = "Active"
 fix = { kind = "Reanchor" }
-plan_text = "§60.9: | 901–905 | stack_lock_mismatch (8), input_schema_unsupported (5), work_budget_exhausted (4), worker_generation_stale (6), effect_indeterminate (9) | Substrate | per row | runtime, wire, warrantd; 902 also forl-ingest (INV-DATA-02, Part VII §49.4); 902 also forl-stream, forl-tankage, forl-unitops and forl-world, 903 also forl-flowsheet (E-WK0-03) | B3 |\nImplementation mapping (provisional): Reanchor work to the current worker generation before retrying."
+plan_text = "§60.9: | 901–905 | stack_lock_mismatch (8), input_schema_unsupported (5), work_budget_exhausted (4), worker_generation_stale (6), effect_indeterminate (9) | Substrate | per row | runtime, wire, warrantd; 902 also forl-ingest (INV-DATA-02, Part VII §49.4); 902 also forl-stream, forl-tankage, forl-unitops and forl-world, 903 also forl-flowsheet (E-WK0-03) and forl-thermo-bridge (E-M1-09) | B3 |\nImplementation mapping (provisional): Reanchor work to the current worker generation before retrying."
 
 [[refusal]]
 code = 905
@@ -1230,7 +1230,7 @@ owner = "forl-runtime"
 raised_by = [{ crate = "forl-runtime", phase = "WK0" }, { crate = "forl-wire", phase = "M0" }, { crate = "forl-warrantd", phase = "M2" }]
 status = "Active"
 fix = { kind = "ResolveEffectFirst" }
-plan_text = "§60.9: | 901–905 | stack_lock_mismatch (8), input_schema_unsupported (5), work_budget_exhausted (4), worker_generation_stale (6), effect_indeterminate (9) | Substrate | per row | runtime, wire, warrantd; 902 also forl-ingest (INV-DATA-02, Part VII §49.4); 902 also forl-stream, forl-tankage, forl-unitops and forl-world, 903 also forl-flowsheet (E-WK0-03) | B3 |\nImplementation mapping (provisional): Resolve the existing effect outcome before considering another dispatch; never turn uncertainty into a blind retry."
+plan_text = "§60.9: | 901–905 | stack_lock_mismatch (8), input_schema_unsupported (5), work_budget_exhausted (4), worker_generation_stale (6), effect_indeterminate (9) | Substrate | per row | runtime, wire, warrantd; 902 also forl-ingest (INV-DATA-02, Part VII §49.4); 902 also forl-stream, forl-tankage, forl-unitops and forl-world, 903 also forl-flowsheet (E-WK0-03) and forl-thermo-bridge (E-M1-09) | B3 |\nImplementation mapping (provisional): Resolve the existing effect outcome before considering another dispatch; never turn uncertainty into a blind retry."
 
 [[refusal]]
 code = 911

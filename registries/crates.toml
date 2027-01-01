@@ -402,7 +402,9 @@ first = "M1"
 kloc_m6 = "6-10"
 # §60.3 erratum E-WK0-02 (2026-12-01, LEAD_INTEGRATION_LOG): `qty` added; INV-PS-04 has M1 truth kernels use fs-math's
 # strict `det` functions only as re-exported by forl-qty, and this crate calls `forl_qty::det::{exp, ln}`.
-deps = ["forl-qty", "forl-stream", "forl-basis"]
+# §60.3 erratum E-WK0-01 applied as that row prescribes (2026-12-31, BD-109): `types` added; a flash receipt names
+# forl-types' digest, host scope and determinism class.
+deps = ["forl-types", "forl-qty", "forl-stream", "forl-basis"]
 same_layer = [{ to = "forl-stream", declared = "K2->K1" }, { to = "forl-basis", declared = "K2->K0" }]
 upstream = ["fs-thermochem"]
 
