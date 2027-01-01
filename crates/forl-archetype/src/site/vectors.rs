@@ -18,11 +18,14 @@ use forl_thermo_bridge::sulfur;
 use forl_unitops::l0::{DeltaBaseFraction, L0Mode, L0Variable};
 use std::collections::BTreeMap;
 
+pub mod visbreaker;
+
 /// The cards of the units here. None of them is in the refinery.
-pub const CARDS: [&str; 3] = [
+pub const CARDS: [&str; 4] = [
     "card:hcu:l0:yields-of-a-gas-oil@1.0.0",
     "card:sda:l0:yields-of-a-pilot-plant@1.0.0",
     "card:lube:l0:furfural-raffinates-of-kuwait@1.0.0",
+    "card:visb:l0:yields-of-cartagena@1.0.0",
 ];
 
 /// The plant's case in `tests/fixtures/plant/figures.tsv`.

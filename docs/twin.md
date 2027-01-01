@@ -84,6 +84,7 @@ unit names that row (BD-111).
 | Tail gas unit | 1 | A bed at equilibrium that turns what the sulfur plant leaves into hydrogen sulfide, a quench, and one of FORL's amine circuits that sends it back. SciPy gives the same numbers. Nothing is fitted, and the solvent's flow and every temperature are chosen. EPA had such units tested in 1974 and 1982. The forecast for them held on hydrogen sulfide and on the chimney, where a factor of 3 was allowed and FORL's own range is ten times wider than that. It failed on carbonyl sulfide: 1.4 ppm, where three plants show 15 (RC-68, below) | A unit that prints its solvent, steam and temperatures beside its gas |
 | Desalter, pressure-swing unit | 0 | Supplied removal curves. The two pressure-swing units of the refinery below recover 89% of the hydrogen, as IEAGHG prints for a steam reformer's gas. How they split the other gases is assumed | Set the curves on the plants below, and say what stays unknown |
 | Gas-oil hydrocracker, deasphalter, extraction of lubricating oil | 0 | A vector of yields for each, as one plant or pilot plant printed them, and the atoms close what the vector leaves open. The hydrocracker's hydrogen was not told to it and comes out 6.9% below the plant's. The split of sulfur from one run puts the sulfur of another oil's better half within 4 to 14%. No yield is foretold: another oil is refused | Runs of one plant on several oils, so that a yield has a slope |
+| Visbreaker | 0 | The yields of one run of Cartagena's refinery, brought from 101.6 to 100, and the atoms close them. Nobody told it what the residue holds: vanadium comes out 2.1% above the page, nitrogen 0.8% and sulfur 0.2% below. Nickel is 18% off, because 15% of it is missing on the page | Runs at several temperatures, and the gas of one |
 | Alkylation | 0 | One isobutane for each olefin, and two for the 4.8% of the propylene that becomes propane. The isobutane comes out 2.0% and the alkylate 1.2% above the licensor's balance, and neither was told | A plant's own day, and the heats of the liquids |
 | Tanks | 0 | Stocks balance exactly. No loss to the air is computed | The EPA's loss equations, against the tanks below |
 | Hydrotreater, ageing | 2 | The catalyst's activity falls and the heater follows. A closed form gives the same temperatures. Set on the first 216 days of a diesel unit it misses what came next: the unit's ageing rose from 1.1 to 5.6 °F a month when it made cleaner diesel, the model's did not | A record that prints temperature, sulfur and hydrogen day by day |
@@ -124,6 +125,7 @@ A plant to compare with does not raise a unit's level. These wait in `tests/fixt
 | Gas-oil hydrocracker | One day of a unit for 92 t/h in Asia (Chang 2011, figures 2.92 to 2.96) | Feed, eleven products with their sulfur and nitrogen, gas analyses, make-up hydrogen | They are what the authors typed into their simulator, already reconciled to 0.16%. The hydrogen in the oils is round (17, 15, 14, 13 wt%) and is not used. The gases show 1,146 of 1,950 kg/h of hydrogen sulfide |
 | Deasphalter | Two pilot runs with butane and pentane (US 6,673,234, tables 1 to 3) | Yield, density, carbon residue and sulfur of residue, oil and asphalt | Both products of the first run hold 17% less sulfur than its residue. The printed hydrogen of both runs leaves the asphalt an impossible amount, so it is not used. No metals |
 | Extraction of lubricating oil | Eight fractions of Kuwait crude with furfural (US 4,085,036, tables I and II) | Yield, gravity and sulfur of feed, raffinate and extract | Two of the eight miss their sulfur by 5 and 9.5%, the others by 2.2% at most. No gravity of the extract, no metals |
+| Visbreaker | A performance run of the unit in Cartagena, Colombia (González 2010, table 2) | Yield, density and sulfur of six liquids, metals, nitrogen and carbon residue of the residue before and after | The liquids' yields are volumes. What the gas is made of isn't printed. The heavy gas oil's sulfur stands there as 22,715 wt% |
 | Alkylation | Phillips's own balance and a planning model's vector (Jechura 2019, two lectures), a pilot plant's ranges (Albright 1993, abstract) | Two feeds and four products, substance by substance, and the alkylate's density and octane numbers | The balance names no plant and no unit of weight, so it counts as design. The vector doesn't say whether it counts weights or volumes |
 | A whole refinery | Taranto in 2005, Falconara and Rome in 2004, Sarroch in 2003 (permit files of 2007 to 2010) | Taranto: every flow that its block diagram prints, the fuel, power, steam and water of each unit, and the chimneys. The others: crude and the charges of their towers | Yearly sums without temperatures. Of all flows, the files call only those of the chimneys measured. Some of Taranto's numbers contradict each other (below) |
 | Tanks | 42 measured losses: 30 fixed roofs, 11 external floating roofs, one internal (EPA 1997) | Product, vapor pressure, diameter, deck, seal, loss a day, and the EPA's own prediction | For the external floating roofs, the EPA's equations give 0.43 to 3.15 times the loss that was measured |
@@ -2511,6 +2513,29 @@ were refused 448 times.
 
 `cargo test --locked -p forl-archetype --test bd_119 -- --nocapture` prints every number of this section. `scripts/plant/hydrocracker_reference.py` works the hydrocracker out a second time, in moles.
 `scripts/e2e/bd_119_l0_skeleton.sh` runs the tests that carry the bead's criteria.
+
+### A visbreaker, and a comma in the wrong place
+
+A visbreaker cracks a vacuum residue for a minute or two in a furnace coil. What is left flows more easily and needs less good oil to thin it. This one has the yields of a performance run in Cartagena's refinery
+(BD-119). It runs on the same kernel as the hydrocracker above, but no hydrogen goes in, so the oils share what the residue and the gas leave them. It isn't in FORL's refinery.
+
+**What can't leave gathers in the residue.** Metals and basic nitrogen don't boil. So the yields alone say how much of them a kilogram of what is left holds.
+
+| In the residue that comes out | Foretold | Printed | Off |
+|---|---|---|---|
+| Vanadium, ppm | 348 | 340 | +2.1% |
+| Nickel, ppm | 203 | 172 | +18% |
+| Basic nitrogen, wt% | 0.290 | 0.292 | -0.8% |
+| Sulfur, wt% | 1.965 | 1.97 | -0.2% |
+
+- **The nickel can't be mended.** By the page's own numbers 15% of what came in is in no product.
+- **The page has a misprint, and the balance finds it.** It gives the heavy gas oil 22,715 wt% of sulfur. A tenth of that closes the sulfur of all products within 0.2%. The printed number would make it 2.4 times what
+  came in. FORL reads the tenth.
+- **The oils hold 10.1 wt% of hydrogen, and others of their densities would hold 10.7.** The gas took the rest along. Nobody measured it.
+- **The gas is borrowed.** The page gives only its amount, so it has the make-up of the gas of eight residues in a laboratory's coker.
+- **It is one run.** The printed products weigh 101.6 kg from 100, and all are brought down alike. An oil whose density is more than 0.01 away is refused (106).
+
+`cargo test --locked -p forl-archetype --test bd_119_visbreaker -- --nocapture` prints these numbers.
 
 ### An alkylation unit told by its atoms
 

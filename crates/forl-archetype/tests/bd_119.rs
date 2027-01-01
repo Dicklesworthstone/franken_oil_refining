@@ -4,7 +4,7 @@ use forl_archetype::site::refinery::plant::{figures, plant};
 use forl_archetype::site::refinery::{Basis, H2, cards};
 use forl_archetype::site::vectors::{
     AMMONIA, CARDS, CUBIC_METERS, FRACTIONS, Parting, hydrocracker, hydrocracker_basis,
-    hydrocracker_day, hydrocracker_yields, hydrogen, oil,
+    hydrocracker_day, hydrocracker_yields, hydrogen, oil, visbreaker,
 };
 use forl_balance::closure::StepMaterials;
 use forl_flowsheet::network::{
@@ -325,5 +325,8 @@ fn each_card_has_its_unit() {
         let kernel = unit.kernel(&basis, feed.gravity).unwrap();
         ids.push(kernel.spec().card.unit_card().id.as_str().to_owned());
     }
+    let residue = visbreaker::basis();
+    let coil = visbreaker::visbreaker(&residue, plant("visbreaker/cartagena", "feed_density"));
+    ids.push(coil.unwrap().spec().card.unit_card().id.as_str().to_owned());
     assert_eq!(ids, CARDS);
 }

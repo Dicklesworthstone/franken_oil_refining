@@ -7039,3 +7039,40 @@ alkylation/albright	alkylate_least	201	kg per 100 kg of olefin	measured	albright
 alkylation/albright	alkylate_most	220	kg per 100 kg of olefin	measured	albright-1993	-
 alkylation/albright	isobutane_least	101	kg per 100 kg of olefin	measured	albright-1993	-
 alkylation/albright	isobutane_most	120	kg per 100 kg of olefin	measured	albright-1993	-
+visbreaker/cartagena	feed_density	1.02	g/cm3	measured	gonzalez-2010	8
+visbreaker/cartagena	feed_sulfur	1.8	wt%	measured	gonzalez-2010	8
+visbreaker/cartagena	feed_nitrogen	0.2	wt%, basic	measured	gonzalez-2010	8
+visbreaker/cartagena	feed_nickel	140	ppm	measured	gonzalez-2010	8
+visbreaker/cartagena	feed_vanadium	240	ppm	measured	gonzalez-2010	8
+visbreaker/cartagena	feed_carbon_residue	19.6	wt%	measured	gonzalez-2010	8
+visbreaker/cartagena	gas	4.56	%	measured	gonzalez-2010	8
+visbreaker/cartagena	naphtha	3.84	vol% feed	measured	gonzalez-2010	8
+visbreaker/cartagena	naphtha_density	0.7416	g/cm3	measured	gonzalez-2010	8
+visbreaker/cartagena	naphtha_sulfur	0.912	wt%	measured	gonzalez-2010	8
+visbreaker/cartagena	kerosene	1.94	vol% feed	measured	gonzalez-2010	8
+visbreaker/cartagena	kerosene_density	0.8076	g/cm3	measured	gonzalez-2010	8
+visbreaker/cartagena	kerosene_sulfur	0.913	wt%	measured	gonzalez-2010	8
+visbreaker/cartagena	kerosene_boils_from	169	degC	measured	gonzalez-2010	8
+visbreaker/cartagena	kerosene_boils_to	256	degC	measured	gonzalez-2010	8
+visbreaker/cartagena	atmospheric_gas_oil	10.61	vol% feed	measured	gonzalez-2010	8
+visbreaker/cartagena	atmospheric_gas_oil_density	0.8845	g/cm3	measured	gonzalez-2010	8
+visbreaker/cartagena	atmospheric_gas_oil_sulfur	1.258	wt%	measured	gonzalez-2010	8
+visbreaker/cartagena	atmospheric_gas_oil_boils_from	207	degC	measured	gonzalez-2010	8
+visbreaker/cartagena	atmospheric_gas_oil_boils_to	396	degC	measured	gonzalez-2010	8
+visbreaker/cartagena	light_gas_oil	1.06	vol% feed	measured	gonzalez-2010	8
+visbreaker/cartagena	light_gas_oil_density	0.8685	g/cm3	measured	gonzalez-2010	8
+visbreaker/cartagena	light_gas_oil_sulfur	1.373	wt%	measured	gonzalez-2010	8
+visbreaker/cartagena	light_gas_oil_boils_from	206	degC	measured	gonzalez-2010	8
+visbreaker/cartagena	light_gas_oil_boils_to	387	degC	measured	gonzalez-2010	8
+visbreaker/cartagena	heavy_gas_oil	13.59	vol% feed	measured	gonzalez-2010	8
+visbreaker/cartagena	heavy_gas_oil_density	0.9356	g/cm3	measured	gonzalez-2010	8
+visbreaker/cartagena	heavy_gas_oil_sulfur	22.715	wt%	measured	gonzalez-2010	8
+visbreaker/cartagena	heavy_gas_oil_boils_from	270	degC	measured	gonzalez-2010	8
+visbreaker/cartagena	heavy_gas_oil_boils_to	520	degC	measured	gonzalez-2010	8
+visbreaker/cartagena	residue	68.1	vol% feed	measured	gonzalez-2010	8
+visbreaker/cartagena	residue_density	1.05	g/cm3	measured	gonzalez-2010	8
+visbreaker/cartagena	residue_sulfur	1.97	wt%	measured	gonzalez-2010	8
+visbreaker/cartagena	residue_nitrogen	0.292	wt%, basic	measured	gonzalez-2010	8
+visbreaker/cartagena	residue_nickel	171.761	ppm	measured	gonzalez-2010	8
+visbreaker/cartagena	residue_vanadium	340.24	ppm	measured	gonzalez-2010	8
+visbreaker/cartagena	residue_carbon_residue	30.6	wt%	measured	gonzalez-2010	8

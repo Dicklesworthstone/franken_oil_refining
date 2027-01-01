@@ -154,3 +154,10 @@ assumed = "2-Methylhexane and isooctane stand for all alkylate, isobutene and bo
 species = { cis-2-butene = "C4H8", isobutane = "C4H10", isobutene = "C4H8", isooctane = "C8H18", methylhexane = "C7H16", propane = "C3H8", propylene = "C3H6", trans-2-butene = "C4H8" }
 reactions = { cis-2-butene = "cis-2-butene + isobutane -> isooctane", isobutene = "isobutene + isobutane -> isooctane", propylene = "propylene + isobutane -> methylhexane", propylene-to-propane = "propylene + 2 isobutane -> propane + isooctane", trans-2-butene = "trans-2-butene + isobutane -> isooctane" }
 proof = "blake3:e7a0155e5179e27c26315190fc32e9bdebf23e79cc589ed4c5c89099ab176e9b"
+
+[[card]]
+id = "card:visb:l0:yields-of-cartagena@1.0.0"
+model = "A visbreaker: what one refinery made of its vacuum residue in a furnace coil. All metals and all nitrogen stay in what is left of the residue, and the oils share the hydrogen that the gas leaves them"
+energy_ref = "elements-298k15"
+rests_on = ["gonzalez-2010", "visbreaker/cartagena", "osti-889503"]
+assumed = "The gas is that of a laboratory's coker, because the run's own was not printed. A comma of the page stands one place too far to the right, in the heavy gas oil's sulfur. Oxygen parts like the sulfur, and the range of gravity in which the vector still holds"
