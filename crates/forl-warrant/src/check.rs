@@ -26,10 +26,10 @@ use crate::boundary::{
 use crate::classify::{ClassificationError, classify_effect};
 use crate::invariants::WarrantRegistry;
 use crate::types::{
-    AuthorityRoot, AuthorityUniverse, AutonomyLevel, CumulativeState, DecisionClass,
-    DelegationGrant, EffectIntent, EffectKind, EpochBindings, GymApproval, KillState,
-    PublicKeyVerifier, ReleasedBy, Rev, SevLevel, StepFailure, StepRecord, StopWorkState,
-    VerifiedEffect, WarrantCheckReceipt, WarrantRefusal, WitnessRule, after,
+    AuthorityRoot, AuthorityUniverse, AutonomyLevel, CumulativeState, DelegationGrant,
+    EffectIntent, EffectKind, EpochBindings, GymApproval, KillState, PublicKeyVerifier, ReleasedBy,
+    Rev, SevLevel, StepFailure, StepRecord, StopWorkState, VerifiedEffect, WarrantCheckReceipt,
+    WarrantRefusal, WitnessRule, after,
 };
 use forl_types::{Digest32, Encoder, NoAuthorityFlags, Refusal, UtcInstant};
 
@@ -62,11 +62,9 @@ fn whole_seconds(times: [UtcInstant; 2]) -> bool {
     times.iter().all(|t| t.0 % SECOND_NS == 0)
 }
 
-/// How long a person has for a veto once the effect is reserved: at A3 always, above it where the class asks for one.
-fn veto_secs(level: AutonomyLevel, class: Option<&DecisionClass>, grant: &DelegationGrant) -> u64 {
-    let by_class =
-        class.is_some_and(|row| matches!(row.witness, WitnessRule::VetoBeforeBinding { .. }));
-    if level == AutonomyLevel::A3 || by_class {
+/// How long a person has for a veto once the effect is reserved: that is what A3 means, and A4 has none.
+fn veto_secs(level: AutonomyLevel, grant: &DelegationGrant) -> u64 {
+    if level == AutonomyLevel::A3 {
         grant.veto_window_secs.unwrap_or(0)
     } else {
         0
@@ -404,23 +402,16 @@ pub fn check(
                 let witness = g.sod_witness.trim();
                 let op = intent.prepared_by.operator.trim();
                 let agent = intent.prepared_by.agent.trim();
-                let veto_ok = match class_row.map(|r| r.witness) {
-                    Some(WitnessRule::VetoBeforeBinding { veto_window_secs }) => {
-                        g.veto_window_secs.is_some_and(|w| w >= veto_window_secs)
-                    }
-                    // A3 is "act with veto": without a window nobody can veto.
-                    _ => {
-                        intent.requested_level != AutonomyLevel::A3
-                            || g.veto_window_secs.is_some_and(|w| w > 0)
-                    }
-                };
+                // A3 is "act with veto": without a window nobody can veto.
+                let veto_ok = intent.requested_level != AutonomyLevel::A3
+                    || g.veto_window_secs.is_some_and(|w| w > 0);
                 let valid_grant = !g.id.trim().is_empty()
                     && g.id == g.id.trim()
                     && verifier.verify_grant(g)
                     && !g.doa_ref.trim().is_empty()
                     && !signer.is_empty()
                     && !witness.is_empty()
-                    && g.expires > after(now, veto_secs(intent.requested_level, class_row, g))
+                    && g.expires > after(now, veto_secs(intent.requested_level, g))
                     && g.scope == intent.scope
                     && g.nonce != [0u8; 32]
                     && g.issued <= now
@@ -576,9 +567,7 @@ pub fn check(
     let is_moc_draft = intent.class == "DC-MOC"
         && intent.verb == "card_draft"
         && intent.requested_level <= AutonomyLevel::A1;
-    let moc_act_registered = reg
-        .authority()
-        .is_none_or(|auth| auth.acts.get("HA-MOC-APPROVE").is_some());
+    let moc_act_registered = reg.authority().acts.get("HA-MOC-APPROVE").is_some();
     let moc_verified = moc_act_registered
         && effect
             .moc_approval
@@ -677,7 +666,7 @@ pub fn check(
             ReleasedBy::Grant {
                 id: g.id.clone(),
                 expires: g.expires,
-                veto_window_secs: veto_secs(intent.requested_level, class_row, g),
+                veto_window_secs: veto_secs(intent.requested_level, g),
                 cumulative_cents: g.envelope.cumulative_cents,
                 window_secs: g.envelope.window_secs,
             }

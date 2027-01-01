@@ -12,7 +12,6 @@ pub fn shipped(option: DeploymentOption, phase: Milestone) -> WarrantRegistry {
     WarrantRegistry::load_from_toml(
         include_bytes!("../../../../registries/decision_classes.toml"),
         include_bytes!("../../../../registries/human_acts.toml"),
-        "registries/decision_classes.toml",
         option,
         phase,
         false,

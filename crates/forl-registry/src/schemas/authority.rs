@@ -18,8 +18,8 @@
 //!
 //! The rules that need both files are [`check_authority`]'s: `human_acts/unknown-class`, `decision_classes/unknown-act`
 //! and `decision_classes/act-outside-jurisdiction`. [`load_authority`] runs every rule and returns each registry's
-//! epoch (§44.11 `EpochSet.registry`). INV-WAR-12 (ceiling admissibility, the Band A verb sets) is forl-warrant's check
-//! (BD-080); these parses only carry the rows it reads.
+//! epoch (§44.11 `EpochSet.registry`). INV-WAR-12 (ceiling admissibility, the verb sets of closed classes) is
+//! [`load_classes`](super::load_classes)'s rule: a table that breaks it is well formed here.
 
 use crate::read::{Obj, R, document, invariant};
 use crate::{ErrorKind, Milestone, RegistryError, RegistrySchema};

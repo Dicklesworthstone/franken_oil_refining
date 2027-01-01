@@ -126,8 +126,8 @@ pub use check::{
 pub use classify::{ClassificationError, classify_effect};
 pub use envelope::Envelope;
 pub use invariants::{
-    FlagLintPhase, FlagLiteralFinding, InvWar12Error, InvWar12Violation, WarrantRegistry,
-    check_flag_literal_source, check_sod_at_commit, validate_inv_war_12,
+    FlagLintPhase, FlagLiteralFinding, WarrantRegistry, check_flag_literal_source,
+    check_sod_at_commit,
 };
 pub use reserve::{
     LimitId, LimitQuota, OutboxPlan, ReleaseBasis, Reservation, ReservationLedger, ReservationPlan,

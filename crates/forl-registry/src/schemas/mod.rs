@@ -2,6 +2,7 @@
 
 mod archive;
 mod authority;
+mod ceilings;
 mod claims;
 mod clock;
 mod data;
@@ -16,6 +17,7 @@ mod workspace;
 
 pub use archive::*;
 pub use authority::*;
+pub use ceilings::*;
 pub use claims::*;
 pub use clock::*;
 pub use data::*;

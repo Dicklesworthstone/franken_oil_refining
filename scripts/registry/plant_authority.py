@@ -10,7 +10,7 @@ refusal, the lint id and row the 902 payload must name. `expect` is one of:
 - `registry_load_refusal`: `load_authority` (the fixture paired with the other shipped registry) refuses 902
   `registry_load_rejected`;
 - `typed_parse_ok`: it loads. The Band A verb fixtures, DC-PRA above A0 and the B4-unamended ceiling table are `typed_parse_ok` here
-  and get their INV-WAR-12 rejection in forl-warrant (BD-080; X2 finding 106). The honest fixtures load too.
+  and get their INV-WAR-12 rejection from `load_classes` (BD-080; X2 finding 106). The honest fixtures load too.
 
 Python 3.11+ and the standard library suffice.
 """

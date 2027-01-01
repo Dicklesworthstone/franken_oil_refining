@@ -7,7 +7,11 @@
 //! refusal row and subcase.
 
 use forl_claim::{ClaimId, EvidenceClass, EvidenceFloor};
-use forl_registry::Milestone;
+use forl_registry::schemas::{
+    Authority, AutonomyLevel as RegistryLevel, Ceiling, DecisionClass as RegistryClass, INV_WAR_12,
+    LegalBand as RegistryBand,
+};
+use forl_registry::{Milestone, RegistryError};
 use forl_types::{
     ActionCall, Digest32, Fix, FixKind, JsonValue, NoAuthorityFlags, Refusal, RefusalClass,
     RefusalPayload, SceFlagId, SceFlags, SeatScope, SiteUid, UtcInstant, WallId, WoCriticality,
@@ -15,41 +19,45 @@ use forl_types::{
 };
 use forl_warrant::{
     AgentPrincipal, ApproverSessionCert, AuthorityRoot, AuthorityUniverse, AutonomyLevel,
-    CumulativeState, DecisionClass, DecisiveClaimRef, DelegationGrant, DeploymentOption,
-    EffectIntent, EffectKind, Envelope, EpochBindings, EpochCheckOutcome, FlagLintPhase,
-    HumanAuthorityToken, Jurisdiction, JurisdictionRow, KillState, MAX_A2_TOKEN_TTL_NS, Rev,
-    RevRange, SevLevel, SevRule, StopWorkState, TargetKind, VerifiedEffect, WarrantCheckReceipt,
-    WarrantRefusal, WarrantRegistry, WitnessRule, check_flag_literal_source, check_sod_at_commit,
-    refuse_reservation_conflict, validate_inv_war_12, verify_commit_epochs,
+    CumulativeState, DecisiveClaimRef, DelegationGrant, DeploymentOption, EffectIntent, EffectKind,
+    Envelope, EpochBindings, EpochCheckOutcome, FlagLintPhase, HumanAuthorityToken, Jurisdiction,
+    KillState, MAX_A2_TOKEN_TTL_NS, SevLevel, StopWorkState, TargetKind, VerifiedEffect,
+    WarrantCheckReceipt, WarrantRefusal, WarrantRegistry, check_flag_literal_source,
+    check_sod_at_commit, refuse_reservation_conflict, verify_commit_epochs,
 };
 use std::collections::{BTreeMap, BTreeSet};
 
 mod common;
 use common::{check, session_cert, shipped};
 
-fn shipped_classes() -> Vec<DecisionClass> {
-    let registry = shipped(DeploymentOption::A, Milestone::M0);
-    registry.classes().values().cloned().collect()
+/// What the loader says to the shipped registries once `edit` has changed them.
+fn load_with(edit: impl FnOnce(&mut Authority)) -> Result<WarrantRegistry, RegistryError> {
+    let shipped = shipped(DeploymentOption::A, Milestone::M0);
+    let mut authority = shipped.authority().clone();
+    edit(&mut authority);
+    WarrantRegistry::load_from_authority(authority, DeploymentOption::A, Milestone::M0, false)
 }
 
-/// B4's ceilings before DR-X5-2 and OPEN-OWN-11 lowered them (§44.6, FE-17).
-fn b4_unamended() -> Vec<DecisionClass> {
-    let mut rows = shipped_classes();
-    for (id, ceiling, witness) in [
-        ("DC-NOM", AutonomyLevel::A3, WitnessRule::FeasibilityWitness),
-        (
-            "DC-SPOT",
-            AutonomyLevel::A4,
-            WitnessRule::FeasibilityWitness,
-        ),
-        ("DC-HEDGE", AutonomyLevel::A3, WitnessRule::None),
-        ("DC-RIN-TRADE", AutonomyLevel::A3, WitnessRule::None),
-    ] {
-        let row = rows.iter_mut().find(|r| r.id == id).unwrap();
-        row.ceiling = ceiling;
-        row.witness = witness;
+fn row<'a>(authority: &'a mut Authority, id: &str) -> &'a mut RegistryClass {
+    let rows = &mut authority.classes.classes;
+    rows.iter_mut().find(|r| r.id == id).unwrap()
+}
+
+/// The registry's own refusal reaches the caller as it is.
+fn assert_902(error: &RegistryError, rows: &str) {
+    assert_eq!((error.lint_id(), error.row.as_str()), (INV_WAR_12, rows));
+    let refusal = error.refusal().unwrap().unwrap();
+    assert_eq!(refusal.code().value(), 902);
+    assert_eq!(refusal.subcase(), Some("registry_load_rejected"));
+    assert_eq!(refusal.exit().value(), 5);
+    assert_eq!(refusal.raised_by(), "forl-registry");
+    assert_eq!(refusal.what(), error.diagnostic());
+    for part in ["registries/decision_classes.toml", "INV-WAR-12"]
+        .into_iter()
+        .chain(rows.split(','))
+    {
+        assert!(refusal.what().contains(part), "{}", refusal.what());
     }
-    rows
 }
 
 fn assert_all_no_authority_false(flags: &NoAuthorityFlags) {
@@ -396,213 +404,41 @@ fn inv_war_12_b4_unamended_fails_and_open_own_11_and_verb_rules_enforce() {
     assert_eq!(dc_sis.ceiling, AutonomyLevel::A0);
     assert_eq!(reg.get("DC-PRA").unwrap().ceiling, AutonomyLevel::A0);
 
-    // Liveness: B4 unamended ceiling table fails INV-WAR-12 with 902 raised_by = forl-registry (exit 5).
-    let b4_err = validate_inv_war_12(
-        &b4_unamended(),
-        "registries/decision_classes.toml",
-        DeploymentOption::A,
-        Milestone::M0,
-        false,
-    )
-    .expect_err("B4 unamended table must fail INV-WAR-12");
-    let violating = b4_err.violating_class_ids();
-    assert!(violating.contains(&"DC-SPOT"));
-    assert!(violating.contains(&"DC-HEDGE"));
-    assert!(violating.contains(&"DC-RIN-TRADE"));
-    assert!(
-        !violating.contains(&"DC-NOM"),
-        "DC-NOM (A3 + witness, REV2) is admissible under INV-WAR-12"
-    );
-    let r902 = b4_err.refusal().unwrap();
-    assert_eq!(r902.code().value(), 902);
-    assert_eq!(r902.subcase(), Some("registry_load_rejected"));
-    assert_eq!(r902.exit().value(), 5);
-    assert_eq!(r902.raised_by(), "forl-registry");
-    assert!(r902.what().contains("INV-WAR-12"));
-    assert!(r902.what().contains("registries/decision_classes.toml"));
-    assert!(r902.what().contains("DC-SPOT"));
-    assert!(r902.what().contains("DC-HEDGE"));
-    assert!(r902.what().contains("DC-RIN-TRADE"));
-
-    // Three verb fixtures: DC-SIS gym verb, DC-SIS real verb, DC-REG real verb -> all 902 forl-registry.
-    let mut sis_gym = shipped_classes();
-    sis_gym
-        .iter_mut()
-        .find(|r| r.id == "DC-SIS")
-        .unwrap()
-        .gym_lane_verbs
-        .insert("gym_bypass_sis".into());
-    let err = validate_inv_war_12(
-        &sis_gym,
-        "registries/decision_classes.toml",
-        DeploymentOption::A,
-        Milestone::M0,
-        false,
-    )
-    .unwrap_err();
-    let r = err.refusal().unwrap();
-    assert_eq!(r.code().value(), 902);
-    assert_eq!(r.exit().value(), 5);
-    assert_eq!(r.raised_by(), "forl-registry");
-    assert_eq!(err.violating_class_ids(), vec!["DC-SIS"]);
-
-    let mut sis_real = shipped_classes();
-    sis_real
-        .iter_mut()
-        .find(|r| r.id == "DC-SIS")
-        .unwrap()
-        .real_lane_verbs
-        .insert("sis_override".into());
-    let err = validate_inv_war_12(
-        &sis_real,
-        "registries/decision_classes.toml",
-        DeploymentOption::A,
-        Milestone::M0,
-        false,
-    )
-    .unwrap_err();
-    assert_eq!(err.refusal().unwrap().raised_by(), "forl-registry");
-    assert_eq!(err.violating_class_ids(), vec!["DC-SIS"]);
-
-    let mut reg_real = shipped_classes();
-    reg_real
-        .iter_mut()
-        .find(|r| r.id == "DC-REG")
-        .unwrap()
-        .real_lane_verbs
-        .insert("pid_setpoint".into());
-    let err = validate_inv_war_12(
-        &reg_real,
-        "registries/decision_classes.toml",
-        DeploymentOption::A,
-        Milestone::M0,
-        false,
-    )
-    .unwrap_err();
-    assert_eq!(err.refusal().unwrap().raised_by(), "forl-registry");
-    assert_eq!(err.violating_class_ids(), vec!["DC-REG"]);
-
-    // DR-X5-2 repair (b): A3 on REV1 admissible ONLY with positive VetoBeforeBinding window.
-    let mut rev1_veto = shipped_classes();
-    let spot = rev1_veto.iter_mut().find(|r| r.id == "DC-SPOT").unwrap();
-    spot.ceiling = AutonomyLevel::A3;
-    spot.witness = WitnessRule::VetoBeforeBinding {
-        veto_window_secs: 600,
+    // Liveness: B4's ceilings before DR-X5-2 and OPEN-OWN-11 lowered them (§44.6, FE-17). DC-NOM's A3 with a witness is
+    // admissible at REV2, so it is not among the named rows.
+    let level = |level| Ceiling::Level {
+        level,
+        permanent: false,
     };
-    assert!(
-        validate_inv_war_12(
-            &rev1_veto,
-            "registries/decision_classes.toml",
-            DeploymentOption::A,
-            Milestone::M0,
-            false
-        )
-        .is_ok()
-    );
-    rev1_veto
-        .iter_mut()
-        .find(|r| r.id == "DC-SPOT")
-        .unwrap()
-        .witness = WitnessRule::VetoBeforeBinding {
-        veto_window_secs: 0,
-    };
-    assert!(
-        validate_inv_war_12(
-            &rev1_veto,
-            "registries/decision_classes.toml",
-            DeploymentOption::A,
-            Milestone::M0,
-            false
-        )
-        .is_err()
-    );
+    let b4 = load_with(|a| {
+        row(a, "DC-NOM").ceiling = level(RegistryLevel::A3);
+        row(a, "DC-SPOT").ceiling = level(RegistryLevel::A4);
+        row(a, "DC-HEDGE").ceiling = level(RegistryLevel::A3);
+        row(a, "DC-RIN-TRADE").ceiling = level(RegistryLevel::A3);
+    });
+    assert_902(&b4.unwrap_err(), "DC-SPOT,DC-HEDGE,DC-RIN-TRADE");
 
-    // SevRule::WorstCase missing horizon or empty reversal_model fails 902.
-    let mut bad_sev = shipped_classes();
-    bad_sev.iter_mut().find(|r| r.id == "DC-NOM").unwrap().sev = SevRule::WorstCase {
-        worst: SevLevel::Sev2,
-        consequence_horizon: " ".into(),
-        reversal_model: "carrier-renom".into(),
-    };
-    assert!(
-        validate_inv_war_12(
-            &bad_sev,
-            "registries/decision_classes.toml",
-            DeploymentOption::A,
-            Milestone::M0,
-            false
-        )
-        .is_err()
-    );
+    // A verb for a class that is closed to agents: DC-SIS in either lane, DC-REG in the real one.
+    let verb = |v: &str| Some(vec![v.to_string()]);
+    let sis_gym = load_with(|a| row(a, "DC-SIS").verbs_gym = verb("gym_bypass_sis"));
+    assert_902(&sis_gym.unwrap_err(), "DC-SIS");
+    let sis_real = load_with(|a| row(a, "DC-SIS").verbs_real = verb("sis_override"));
+    assert_902(&sis_real.unwrap_err(), "DC-SIS");
+    let reg_real = load_with(|a| row(a, "DC-REG").verbs_real = verb("pid_setpoint"));
+    assert_902(&reg_real.unwrap_err(), "DC-REG");
+    // Another band does not open it.
+    let reg_open = load_with(|a| {
+        row(a, "DC-REG").bands = vec![RegistryBand::C];
+        row(a, "DC-REG").ceiling = level(RegistryLevel::A2);
+    });
+    assert_902(&reg_open.unwrap_err(), "DC-REG");
+    let padded = load_with(|a| row(a, "DC-OPS").verbs_real = verb(" ops_target "));
+    assert_902(&padded.unwrap_err(), "DC-OPS");
 
-    // Inverted RevRange (worst > best) must be rejected by INV-WAR-12 even if worst == Rev3.
-    let mut inv_rev = shipped_classes();
-    inv_rev.iter_mut().find(|r| r.id == "DC-SPOT").unwrap().rev = RevRange {
-        worst: Rev::Rev3,
-        best: Rev::Rev1,
-    };
-    assert!(
-        validate_inv_war_12(
-            &inv_rev,
-            "registries/decision_classes.toml",
-            DeploymentOption::A,
-            Milestone::M0,
-            false
-        )
-        .is_err()
-    );
-
-    // Canadian jurisdiction row > A2 refuses until OPEN-OWN-21 is ruled.
-    let mut ca_above_a2 = shipped_classes();
-    ca_above_a2
-        .iter_mut()
-        .find(|r| r.id == "DC-SCHED")
-        .unwrap()
-        .jurisdictions
-        .push(JurisdictionRow {
-            jurisdiction: Jurisdiction::CaProvince("AB".into()),
-            max_level: AutonomyLevel::A3,
-            note: "test".into(),
-        });
-    assert!(
-        validate_inv_war_12(
-            &ca_above_a2,
-            "registries/decision_classes.toml",
-            DeploymentOption::C,
-            Milestone::M5,
-            false
-        )
-        .is_err()
-    );
-    assert!(
-        validate_inv_war_12(
-            &ca_above_a2,
-            "registries/decision_classes.toml",
-            DeploymentOption::C,
-            Milestone::M5,
-            true
-        )
-        .is_ok()
-    );
-
-    // Whitespace-padded verb entry must be rejected by INV-WAR-12.
-    let mut pad_verb = shipped_classes();
-    pad_verb
-        .iter_mut()
-        .find(|r| r.id == "DC-OPS")
-        .unwrap()
-        .real_lane_verbs
-        .insert(" ops_target ".into());
-    assert!(
-        validate_inv_war_12(
-            &pad_verb,
-            "registries/decision_classes.toml",
-            DeploymentOption::A,
-            Milestone::M0,
-            false
-        )
-        .is_err()
-    );
+    // What a class may do is what its row says after the load: a lower ceiling is always admissible.
+    let lower = load_with(|a| row(a, "DC-OPS").ceiling = level(RegistryLevel::A1)).unwrap();
+    assert_eq!(lower.get("DC-OPS").unwrap().ceiling, AutonomyLevel::A1);
+    assert_ne!(lower.digest, reg.digest, "the digest covers the classes");
 }
 
 #[test]
@@ -616,7 +452,6 @@ fn bd_079_shipped_toml_and_planted_fixtures_wire_end_to_end() {
     let reg1 = WarrantRegistry::load_from_toml(
         SHIPPED_CLASSES,
         SHIPPED_ACTS,
-        "registries/decision_classes.toml",
         DeploymentOption::A,
         Milestone::M0,
         false,
@@ -625,16 +460,13 @@ fn bd_079_shipped_toml_and_planted_fixtures_wire_end_to_end() {
     let reg2 = WarrantRegistry::load_from_toml(
         SHIPPED_CLASSES,
         SHIPPED_ACTS,
-        "registries/decision_classes.toml",
         DeploymentOption::A,
         Milestone::M0,
         false,
     )
     .unwrap();
     assert_eq!(reg1.len(), 27);
-    assert_eq!(reg1.authority().unwrap().acts.acts.len(), 36);
-    assert!(reg1.classes_epoch().is_some());
-    assert!(reg1.acts_epoch().is_some());
+    assert_eq!(reg1.authority().acts.acts.len(), 36);
     assert_eq!(
         reg1.digest, reg2.digest,
         "TOML-loaded registry digest must be deterministic"
@@ -661,7 +493,6 @@ fn bd_079_shipped_toml_and_planted_fixtures_wire_end_to_end() {
     let reg_c_m5 = WarrantRegistry::load_from_toml(
         SHIPPED_CLASSES,
         SHIPPED_ACTS,
-        "registries/decision_classes.toml",
         DeploymentOption::C,
         Milestone::M5,
         false,
@@ -746,23 +577,12 @@ fn bd_079_shipped_toml_and_planted_fixtures_wire_end_to_end() {
     let b4_err = WarrantRegistry::load_from_toml(
         B4_UNAMENDED,
         SHIPPED_ACTS,
-        "tests/fixtures/bd_079/planted/b4_unamended_ceilings.toml",
         DeploymentOption::A,
         Milestone::M0,
         false,
     )
     .expect_err("real BD-079 b4_unamended_ceilings.toml must fail INV-WAR-12");
-    let b4_ids = b4_err.violating_class_ids();
-    assert!(b4_ids.contains(&"DC-SPOT"));
-    assert!(b4_ids.contains(&"DC-HEDGE"));
-    assert!(b4_ids.contains(&"DC-RIN-TRADE"));
-    assert!(!b4_ids.contains(&"DC-NOM"));
-    let r = b4_err.refusal().unwrap();
-    assert_eq!(r.code().value(), 902);
-    assert_eq!(r.subcase(), Some("registry_load_rejected"));
-    assert_eq!(r.exit().value(), 5);
-    assert_eq!(r.raised_by(), "forl-registry");
-    assert!(r.what().contains("INV-WAR-12"));
+    assert_902(&b4_err, "DC-SPOT,DC-HEDGE,DC-RIN-TRADE");
 
     for (name, bytes, expected_class) in [
         ("sis_gym_verb.toml", SIS_GYM_VERB, "DC-SIS"),
@@ -773,18 +593,12 @@ fn bd_079_shipped_toml_and_planted_fixtures_wire_end_to_end() {
         let err = WarrantRegistry::load_from_toml(
             bytes,
             SHIPPED_ACTS,
-            name,
             DeploymentOption::A,
             Milestone::M0,
             false,
         )
-        .unwrap_err();
-        assert_eq!(err.violating_class_ids(), vec![expected_class], "{name}");
-        let r = err.refusal().unwrap();
-        assert_eq!(r.code().value(), 902, "{name}");
-        assert_eq!(r.exit().value(), 5, "{name}");
-        assert_eq!(r.raised_by(), "forl-registry", "{name}");
-        assert!(r.what().contains("INV-WAR-12"), "{name}");
+        .expect_err(name);
+        assert_902(&err, expected_class);
     }
 
     // 3. BD-079 forl-registry schema/cross-file rejections relay unchanged as 902 raised_by = forl-registry.
@@ -796,13 +610,12 @@ fn bd_079_shipped_toml_and_planted_fixtures_wire_end_to_end() {
     let ca_err = WarrantRegistry::load_from_toml(
         CA_FED_A3,
         SHIPPED_ACTS,
-        "ca_federal_a3.toml",
         DeploymentOption::A,
         Milestone::M0,
         false,
     )
     .unwrap_err();
-    let ca_ref = ca_err.refusal().unwrap();
+    let ca_ref = ca_err.refusal().unwrap().unwrap();
     assert_eq!(ca_ref.code().value(), 902);
     assert_eq!(ca_ref.exit().value(), 5);
     assert_eq!(ca_ref.raised_by(), "forl-registry");
@@ -811,13 +624,12 @@ fn bd_079_shipped_toml_and_planted_fixtures_wire_end_to_end() {
     let sec_err = WarrantRegistry::load_from_toml(
         SHIPPED_CLASSES,
         SEC_CERT_SITE,
-        "sec_cert_site_policy.toml",
         DeploymentOption::A,
         Milestone::M0,
         false,
     )
     .unwrap_err();
-    let sec_ref = sec_err.refusal().unwrap();
+    let sec_ref = sec_err.refusal().unwrap().unwrap();
     assert_eq!(sec_ref.code().value(), 902);
     assert_eq!(sec_ref.exit().value(), 5);
     assert_eq!(sec_ref.raised_by(), "forl-registry");
@@ -832,7 +644,6 @@ fn bd_079_shipped_toml_and_planted_fixtures_wire_end_to_end() {
         WarrantRegistry::load_from_toml(
             HONEST_CA_A2P,
             SHIPPED_ACTS,
-            "ca_federal_a2_p.toml",
             DeploymentOption::A,
             Milestone::M0,
             false,
@@ -843,7 +654,6 @@ fn bd_079_shipped_toml_and_planted_fixtures_wire_end_to_end() {
         WarrantRegistry::load_from_toml(
             SHIPPED_CLASSES,
             HONEST_PROMO,
-            "act_promotions.toml",
             DeploymentOption::A,
             Milestone::M0,
             false,
@@ -2555,50 +2365,6 @@ fn a_token_needs_its_own_certificate_in_force() {
             refusal.primary.what()
         );
     }
-}
-
-/// Where a class asks for more time to veto than a grant gives, the grant releases nothing (§44.4, DR-X5-2 repair (b)).
-#[test]
-fn a_class_sets_the_shortest_veto_window() {
-    let shipped = shipped(DeploymentOption::C, Milestone::M5);
-    let mut rows: Vec<DecisionClass> = shipped.classes().values().cloned().collect();
-    rows.iter_mut()
-        .find(|row| row.id == "DC-SCHED")
-        .unwrap()
-        .witness = WitnessRule::VetoBeforeBinding {
-        veto_window_secs: 7_200,
-    };
-    let asks_for_more = validate_inv_war_12(
-        &rows,
-        "registries/decision_classes.toml",
-        DeploymentOption::C,
-        Milestone::M5,
-        false,
-    )
-    .unwrap();
-    let now = base_now();
-    let payload = d("payload-veto");
-    let mut effect = base_effect(payload);
-    effect.kind = EffectKind::ScheduleRelease;
-    let codes = |reg: &WarrantRegistry| {
-        [3_600, 7_199, 7_200].map(|window| {
-            let mut grant = valid_grant("DC-SCHED", AutonomyLevel::A3, now);
-            grant.veto_window_secs = Some(window);
-            check(
-                &base_intent("DC-SCHED", "schedule_release", AutonomyLevel::A3, payload),
-                &effect,
-                AuthorityRoot::Grant(&grant),
-                &base_cumulative(),
-                now,
-                reg,
-                &KillState::default(),
-                &StopWorkState::default(),
-            )
-            .map_or_else(|refusal| refusal.code(), |_| 0)
-        })
-    };
-    assert_eq!(codes(&shipped), [0, 0, 0]);
-    assert_eq!(codes(&asks_for_more), [304, 304, 0]);
 }
 
 /// The digest that names a decision in a log tells what released it, at which level and under which registry, though the intent is the same.

@@ -35,8 +35,7 @@ rows. BD-032 compiles the owner-ruling lint that BD-001's Day-1 checker anticipa
   (exactly US-federal, US-CA, CA-federal, CA-provinces), `band-a-ceiling`, `delegation-forbidden` (HA-SEC-CERT,
   HA-NI52109-CERT, HA-BOARD-RESOLUTION), `unknown-selector` and `duplicate-id`, each under its registry's prefix.
   `Authority::acts_for(class, jurisdiction)` lists the acts in force for a class there (`per carrier` counts
-  everywhere, P1 S2 G03-I24). INV-WAR-12 and the Band A verb sets are forl-warrant's check (BD-080); the rows carry
-  `verbs_real`/`verbs_gym` for it. The plan's cells stay verbatim beside their typed reading;
+  everywhere, P1 S2 G03-I24). The plan's cells stay verbatim beside their typed reading;
   `scripts/registry/import_authority.py` writes both files and `plant_authority.py` the BD-079 fixtures.
 - `calendars` and `priority` (BD-060; §25.2, §25.4, §57.4) are parsed into forl-types' row types. A civil day is
   86,400 s at a fixed offset: a row with another day or with boundaries on the clock on the wall is
@@ -68,6 +67,12 @@ rows. BD-032 compiles the owner-ruling lint that BD-001's Day-1 checker anticipa
   narrower than the digits of the answer allow (`oracles/tolerance`). A gate's arm uses an oracle in one way only
   (`oracles/dual-scope`). `schemas::admit_oracles(oracles, milestones)` refuses a comparison at a phase before its crate
   exists (`oracles/before-its-crate`). The source has the other rules.
+- `schemas::load_classes(classes, acts)` (BD-080) is `load_authority` and then INV-WAR-12 (§44.4–§44.6, §46.2):
+  `DC-SIS`, `DC-REG`, `DC-PRA` and every Band A class stay at A0 without a real-lane verb, `DC-SIS` without a gym verb
+  too, Band B ends at A2, and above that REV3 admits A4, REV2 admits A3 (A4 with a feasibility witness) and the others
+  nothing. The error names every class that breaks the rule. A veto window that closes before a REV1 commitment
+  binds has no field in the file, so REV1 stays at A2. `xtask lint registries` still loads with `load_authority`,
+  because BD-079's planted tables have to be well formed; a program that lets an agent act uses `load_classes`.
 - `owner_lint::check(registry, &Inputs)` is BD-001's Day-1 owner-ruling checker (`scripts/owner/owner_rulings.py`)
   compiled: the same rows, fields, rules, details and exit code (0, 3, 5, 8) on the recorded fixtures. The caller
   passes the plan text, a repository-file reader (ADRs, evidence links) and the bead map, so the crate does no IO.

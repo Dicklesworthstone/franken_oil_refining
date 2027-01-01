@@ -1,52 +1,22 @@
-//! `INV-WAR-12` decision-class load validation, `INV-WAR-7` SoD
+//! The decision classes as `check()` reads them (loaded under `forl-registry`'s `INV-WAR-12`), `INV-WAR-7` SoD
 //! commit check, and `INV-WAR-1` phase-keyed flag-name literal lint (`BD-080`).
 
 use crate::types::{
     AutonomyLevel, DecisionClass, DemotionAction, DeploymentOption, Jurisdiction, JurisdictionRow,
     LegalBand, Rev, RevRange, SevLevel, SevRule, WitnessRule,
 };
-use forl_registry::schemas::{self as reg_auth, Authority, HumanAct, Package, load_authority};
-use forl_registry::{ErrorKind, ErrorRecord, Milestone, RegistryError};
+use forl_registry::schemas::{
+    self as reg_auth, Authority, HumanAct, Package, check_ceilings, load_authority,
+};
+use forl_registry::{Milestone, RegistryError};
 use forl_types::{Digest32, Encoder, NoAuthorityFlags, Refusal};
 use std::collections::{BTreeMap, BTreeSet};
-
-/// One `INV-WAR-12` violation found on a decision-class row at load time.
-#[derive(Clone, Debug, Eq, PartialEq)]
-pub struct InvWar12Violation {
-    pub class_id: String,
-    pub detail: String,
-}
-
-/// Load-time `INV-WAR-12` rejection carrying a canonical `forl_registry::RegistryError`
-/// so callers relay `FORL-REF-902 registry_load_rejected` (`raised_by = "forl-registry"`, exit 5).
-#[derive(Clone, Debug, Eq, PartialEq)]
-pub struct InvWar12Error {
-    pub file: String,
-    pub violations: Vec<InvWar12Violation>,
-    pub registry_error: RegistryError,
-}
-
-impl InvWar12Error {
-    /// Relay the `forl-registry` 902 `registry_load_rejected` refusal unchanged (X2 finding 107).
-    pub fn refusal(&self) -> Result<Refusal, forl_types::RegistryError> {
-        self.registry_error
-            .refusal()
-            .expect("INV-WAR-12 invariant error is never NotInstalled")
-    }
-
-    pub fn violating_class_ids(&self) -> Vec<&str> {
-        self.violations
-            .iter()
-            .map(|v| v.class_id.as_str())
-            .collect()
-    }
-}
 
 /// Validated decision-class registry consumed by `check()`.
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct WarrantRegistry {
     classes: BTreeMap<String, DecisionClass>,
-    authority: Option<Authority>,
+    authority: Authority,
     pub deployment_option: DeploymentOption,
     pub installed_phase: Milestone,
     pub open_own_21_ruled: bool,
@@ -62,20 +32,9 @@ impl WarrantRegistry {
         &self.classes
     }
 
-    /// Underlying `BD-079` `forl-registry` authority bundle (`decision_classes.toml` + `human_acts.toml`)
-    /// when loaded via [`Self::load_from_toml`] or [`Self::load_from_authority`].
-    pub fn authority(&self) -> Option<&Authority> {
-        self.authority.as_ref()
-    }
-
-    /// Canonical `forl-registry` epoch digest for `decision_classes.toml`, when loaded from TOML.
-    pub fn classes_epoch(&self) -> Option<Digest32> {
-        self.authority.as_ref().map(|a| a.classes_epoch)
-    }
-
-    /// Canonical `forl-registry` epoch digest for `human_acts.toml`, when loaded from TOML.
-    pub fn acts_epoch(&self) -> Option<Digest32> {
-        self.authority.as_ref().map(|a| a.acts_epoch)
+    /// The two registries that this was loaded from, with their epochs.
+    pub fn authority(&self) -> &Authority {
+        &self.authority
     }
 
     /// Query the `BD-079` human acts required for `class_id` in `jurisdiction`.
@@ -84,86 +43,74 @@ impl WarrantRegistry {
         class_id: &str,
         jurisdiction: &Jurisdiction,
     ) -> Vec<&HumanAct> {
-        let Some(auth) = &self.authority else {
-            return Vec::new();
-        };
-        auth.acts_for(class_id, map_to_registry_jurisdiction(jurisdiction))
+        self.authority
+            .acts_for(class_id, map_to_registry_jurisdiction(jurisdiction))
     }
 
     /// Query the California statutory packages (`8 CCR 5189.1`: `MoocT`, `MocN`, `DmrHcaN3`, `HfS5`)
     /// attached to `class_id`'s `US-CA` jurisdiction row.
     pub fn required_ca_packages(&self, class_id: &str) -> Vec<&Package> {
-        let Some(auth) = &self.authority else {
-            return Vec::new();
-        };
-        auth.classes
+        self.authority
+            .classes
             .get(class_id)
             .and_then(|c| c.jurisdiction(reg_auth::Jurisdiction::UsCa))
             .map(|row| row.packages.iter().collect())
             .unwrap_or_default()
     }
 
-    /// Load, cross-check (`BD-079`), and `INV-WAR-12`-validate raw `decision_classes.toml` and
-    /// `human_acts.toml` bytes (pure K1: zero IO).
-    ///
-    /// Both `forl-registry` schema/cross-file rejections and `INV-WAR-12` violations return
-    /// [`InvWar12Error`] relaying `902 registry_load_rejected` (`raised_by = "forl-registry"`, exit 5).
+    /// Load both files. Whatever `forl-registry` refuses, a file that is not well formed or a table that breaks
+    /// `INV-WAR-12`, comes back as its own error, and so as its 902 `registry_load_rejected`.
     pub fn load_from_toml(
         classes_bytes: &[u8],
         acts_bytes: &[u8],
-        file: &str,
         deployment_option: DeploymentOption,
         installed_phase: Milestone,
         open_own_21_ruled: bool,
-    ) -> Result<Self, InvWar12Error> {
-        let authority = load_authority(classes_bytes, acts_bytes).map_err(|registry_error| {
-            let class_id = registry_error.row.clone();
-            let detail = registry_error.to_string();
-            InvWar12Error {
-                file: file.to_string(),
-                violations: vec![InvWar12Violation { class_id, detail }],
-                registry_error,
-            }
-        })?;
+    ) -> Result<Self, RegistryError> {
         Self::load_from_authority(
-            authority,
-            file,
+            load_authority(classes_bytes, acts_bytes)?,
             deployment_option,
             installed_phase,
             open_own_21_ruled,
         )
     }
 
-    /// Convert and `INV-WAR-12`-validate an already-parsed `BD-079` [`Authority`] bundle,
-    /// binding its canonical `classes_epoch` and `acts_epoch` into [`WarrantRegistry::digest`].
+    /// The same from registries that are parsed already: `INV-WAR-12` is asked here, since a parse does not ask it.
+    /// The digest covers the classes as read here and both epochs.
     pub fn load_from_authority(
         authority: Authority,
-        file: &str,
         deployment_option: DeploymentOption,
         installed_phase: Milestone,
         open_own_21_ruled: bool,
-    ) -> Result<Self, InvWar12Error> {
-        let converted: Vec<DecisionClass> = authority
+    ) -> Result<Self, RegistryError> {
+        check_ceilings(&authority.classes)?;
+        let classes: BTreeMap<String, DecisionClass> = authority
             .classes
             .classes
             .iter()
-            .map(convert_registry_class)
+            .map(|row| (row.id.clone(), convert_registry_class(row)))
             .collect();
-        let mut reg = validate_inv_war_12(
-            &converted,
-            file,
+        let mut enc = Encoder::new();
+        enc.field(b"forl.warrant.registry.authority.v1");
+        enc.field(
+            classes_digest(
+                &classes,
+                deployment_option,
+                installed_phase,
+                open_own_21_ruled,
+            )
+            .as_bytes(),
+        );
+        enc.field(authority.classes_epoch.as_bytes());
+        enc.field(authority.acts_epoch.as_bytes());
+        Ok(Self {
+            classes,
+            digest: Digest32::of("forl.warrant.registry.v1", &enc.into_bytes()),
+            authority,
             deployment_option,
             installed_phase,
             open_own_21_ruled,
-        )?;
-        let mut enc = Encoder::new();
-        enc.field(b"forl.warrant.registry.authority.v1");
-        enc.field(reg.digest.as_bytes());
-        enc.field(authority.classes_epoch.as_bytes());
-        enc.field(authority.acts_epoch.as_bytes());
-        reg.digest = Digest32::of("forl.warrant.registry.v1", &enc.into_bytes());
-        reg.authority = Some(authority);
-        Ok(reg)
+        })
     }
 
     pub fn len(&self) -> usize {
@@ -225,229 +172,12 @@ impl WarrantRegistry {
     }
 }
 
-/// Validate every decision-class row against `INV-WAR-12` (§44.4, §44.5, §44.6, §46.2).
-///
-/// Any failure produces `InvWar12Error` whose `registry_error` relays `902 registry_load_rejected`
-/// (`raised_by = "forl-registry"`, exit 5) naming the file, every violating row ID, and `INV-WAR-12`.
-pub fn validate_inv_war_12(
-    rows: &[DecisionClass],
-    file: &str,
+fn classes_digest(
+    classes: &BTreeMap<String, DecisionClass>,
     deployment_option: DeploymentOption,
     installed_phase: Milestone,
     open_own_21_ruled: bool,
-) -> Result<WarrantRegistry, InvWar12Error> {
-    let mut violations = Vec::new();
-    let mut map = BTreeMap::new();
-
-    for row in rows {
-        if row.id.trim().is_empty() {
-            violations.push(InvWar12Violation {
-                class_id: "<empty>".into(),
-                detail: "decision class id must be non-empty (INV-WAR-12)".into(),
-            });
-            continue;
-        }
-        if map.contains_key(&row.id) {
-            violations.push(InvWar12Violation {
-                class_id: row.id.clone(),
-                detail: "duplicate decision class id".into(),
-            });
-            continue;
-        }
-        if row.rev.worst > row.rev.best {
-            violations.push(InvWar12Violation {
-                class_id: row.id.clone(),
-                detail: format!(
-                    "inverted RevRange ({:?} > {:?}); worst must be <= best (INV-WAR-12)",
-                    row.rev.worst, row.rev.best
-                ),
-            });
-        }
-        if row
-            .real_lane_verbs
-            .iter()
-            .chain(row.gym_lane_verbs.iter())
-            .any(|v| v.trim().is_empty() || v != v.trim())
-        {
-            violations.push(InvWar12Violation {
-                class_id: row.id.clone(),
-                detail: "verb entries must be non-empty and untrimmed-whitespace-free (INV-WAR-12)"
-                    .into(),
-            });
-        }
-
-        // 1. DC-SIS: Band A, empty real-lane verb set AND empty gym verb set (§44.6, §46.2; E080).
-        if row.id == "DC-SIS" {
-            if !row.real_lane_verbs.is_empty() {
-                violations.push(InvWar12Violation {
-                    class_id: row.id.clone(),
-                    detail: "DC-SIS must carry an empty real-lane verb set (INV-WAR-12)".into(),
-                });
-            }
-            if !row.gym_lane_verbs.is_empty() {
-                violations.push(InvWar12Violation {
-                    class_id: row.id.clone(),
-                    detail: "DC-SIS must carry an empty gym verb set (§46.2; INV-WAR-12)".into(),
-                });
-            }
-            if row.ceiling != AutonomyLevel::A0 {
-                violations.push(InvWar12Violation {
-                    class_id: row.id.clone(),
-                    detail: format!(
-                        "DC-SIS admits no agent path (expected A0, found {})",
-                        row.ceiling.as_str()
-                    ),
-                });
-            }
-        }
-
-        // 2. DC-REG: empty real-lane verb set (gym setpoint verbs ARE permitted).
-        if row.id == "DC-REG" && !row.real_lane_verbs.is_empty() {
-            violations.push(InvWar12Violation {
-                class_id: row.id.clone(),
-                detail: "DC-REG must carry an empty real-lane verb set (INV-WAR-12)".into(),
-            });
-        }
-
-        // 3. DC-PRA: barred at A0 by default (§44.6).
-        if row.id == "DC-PRA" && row.ceiling != AutonomyLevel::A0 {
-            violations.push(InvWar12Violation {
-                class_id: row.id.clone(),
-                detail: format!(
-                    "DC-PRA must remain A0 (barred) by default (found {})",
-                    row.ceiling.as_str()
-                ),
-            });
-        }
-
-        // 4. Band A and Band B classes never exceed A2 (Band A = A0 with empty real verbs, Band B <= A2-draft).
-        if row.band == LegalBand::A && row.ceiling > AutonomyLevel::A0 {
-            violations.push(InvWar12Violation {
-                class_id: row.id.clone(),
-                detail: format!(
-                    "Band A class cannot have ceiling above A0 (found {})",
-                    row.ceiling.as_str()
-                ),
-            });
-        }
-        if (row.band == LegalBand::A || row.ceiling == AutonomyLevel::A0)
-            && !row.real_lane_verbs.is_empty()
-            && row.id != "DC-SIS"
-            && row.id != "DC-REG"
-        {
-            violations.push(InvWar12Violation {
-                class_id: row.id.clone(),
-                detail: "Band A or A0 class must carry an empty real-lane verb set (INV-WAR-12)"
-                    .into(),
-            });
-        }
-        if row.band == LegalBand::B && row.ceiling > AutonomyLevel::A2 {
-            violations.push(InvWar12Violation {
-                class_id: row.id.clone(),
-                detail: format!(
-                    "Band B class cannot exceed A2-draft (found {})",
-                    row.ceiling.as_str()
-                ),
-            });
-        }
-
-        // 5. Ceiling above A2 admissibility for worst-case REV and witness rule (§44.4, §44.6).
-        let worst_rev = row.rev.worst.min(row.rev.best);
-        match row.ceiling {
-            AutonomyLevel::A3 => {
-                let admissible = match worst_rev {
-                    Rev::Rev2 | Rev::Rev3 => true,
-                    Rev::Rev1 => matches!(
-                        row.witness,
-                        WitnessRule::VetoBeforeBinding { veto_window_secs } if veto_window_secs > 0
-                    ),
-                    Rev::Rev0 => false,
-                };
-                if !admissible {
-                    violations.push(InvWar12Violation {
-                        class_id: row.id.clone(),
-                        detail: format!(
-                            "ceiling A3 is inadmissible for {:?} with {:?} (INV-WAR-12)",
-                            worst_rev, row.witness
-                        ),
-                    });
-                }
-            }
-            AutonomyLevel::A4 => {
-                let admissible = match worst_rev {
-                    Rev::Rev3 => true,
-                    Rev::Rev2 => matches!(row.witness, WitnessRule::FeasibilityWitness),
-                    Rev::Rev1 | Rev::Rev0 => false,
-                };
-                if !admissible {
-                    violations.push(InvWar12Violation {
-                        class_id: row.id.clone(),
-                        detail: format!(
-                            "ceiling A4 is inadmissible for {:?} with {:?} (INV-WAR-12)",
-                            worst_rev, row.witness
-                        ),
-                    });
-                }
-            }
-            AutonomyLevel::A0 | AutonomyLevel::A1 | AutonomyLevel::A2 => {}
-        }
-
-        // 6. SevRule::WorstCase requires a consequence horizon and a reversal model (§44.5).
-        if let SevRule::WorstCase {
-            consequence_horizon,
-            reversal_model,
-            ..
-        } = &row.sev
-            && (consequence_horizon.trim().is_empty() || reversal_model.trim().is_empty())
-        {
-            violations.push(InvWar12Violation {
-                class_id: row.id.clone(),
-                detail:
-                    "SevRule::WorstCase requires a consequence_horizon and a reversal_model (§44.5)"
-                        .into(),
-            });
-        }
-
-        // 7. Canadian jurisdiction row above A2 refuses until OPEN-OWN-21.
-        if !open_own_21_ruled {
-            for jrow in &row.jurisdictions {
-                if jrow.jurisdiction.is_canadian() && jrow.max_level > AutonomyLevel::A2 {
-                    violations.push(InvWar12Violation {
-                        class_id: row.id.clone(),
-                        detail: format!(
-                            "Canadian jurisdiction {:?} exceeds A2 ({}) before OPEN-OWN-21",
-                            jrow.jurisdiction,
-                            jrow.max_level.as_str()
-                        ),
-                    });
-                }
-            }
-        }
-
-        map.insert(row.id.clone(), row.clone());
-    }
-
-    if !violations.is_empty() {
-        let row_list: Vec<&str> = violations.iter().map(|v| v.class_id.as_str()).collect();
-        let detail = violations
-            .iter()
-            .map(|v| format!("{}: {}", v.class_id, v.detail))
-            .collect::<Vec<_>>()
-            .join("; ");
-        let registry_error = RegistryError::from(ErrorRecord {
-            registry: "decision_classes",
-            kind: ErrorKind::Invariant { rule: "INV-WAR-12" },
-            row: row_list.join(","),
-            path: "ceiling".into(),
-            detail: format!("{file}: {detail}"),
-        });
-        return Err(InvWar12Error {
-            file: file.to_string(),
-            violations,
-            registry_error,
-        });
-    }
-
+) -> Digest32 {
     let mut enc = Encoder::new();
     enc.field(b"forl.warrant.registry.v1");
     enc.field(&[
@@ -460,7 +190,7 @@ pub fn validate_inv_war_12(
         u8::from(open_own_21_ruled),
     ]);
     enc.field(installed_phase.as_str().as_bytes());
-    for (id, row) in &map {
+    for (id, row) in classes {
         enc.field(id.as_bytes());
         enc.field(&[
             match row.band {
@@ -484,16 +214,7 @@ pub fn validate_inv_war_12(
             enc.field(v.as_bytes());
         }
     }
-    let digest = Digest32::of("forl.warrant.registry.v1", &enc.into_bytes());
-
-    Ok(WarrantRegistry {
-        classes: map,
-        authority: None,
-        deployment_option,
-        installed_phase,
-        open_own_21_ruled,
-        digest,
-    })
+    Digest32::of("forl.warrant.registry.v1", &enc.into_bytes())
 }
 
 fn map_to_registry_jurisdiction(j: &Jurisdiction) -> reg_auth::Jurisdiction {
@@ -615,11 +336,7 @@ fn convert_registry_class(c: &reg_auth::DecisionClass) -> DecisionClass {
             note: jr.note.clone().unwrap_or_default(),
         })
         .collect();
-    let witness = if c
-        .b4_ceiling
-        .as_deref()
-        .is_some_and(|s| s.contains("witness") && !s.contains("inadmissible"))
-    {
+    let witness = if c.needs_feasibility_witness() {
         WitnessRule::FeasibilityWitness
     } else {
         WitnessRule::None

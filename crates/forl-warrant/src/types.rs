@@ -137,10 +137,6 @@ impl SevRule {
 pub enum WitnessRule {
     None,
     FeasibilityWitness,
-    /// DR-X5-2 repair (b): `A3` on `REV1` is admissible only if the veto window closes before binding.
-    VetoBeforeBinding {
-        veto_window_secs: u64,
-    },
 }
 
 /// §44.2 two authority universes (`Real` and `Gym` never cross; `309`).
