@@ -10,6 +10,7 @@ use forl_archetype::worth::{Beside, Earned, Settings, YEARS, Yields, months};
 use forl_archetype::{Crew, state, year};
 use threads::Threads;
 
+mod sulfur;
 mod threads;
 mod trip;
 
@@ -86,6 +87,9 @@ pub(crate) fn answer(words: &[&str]) -> Answer {
         ["limits", rest @ ..] => Asked::read(rest, &SETTING).and_then(|asked| limits(&asked)),
         ["crude", rest @ ..] => Asked::read(rest, &CRUDE).and_then(|asked| crude(&asked)),
         ["best", rest @ ..] => Asked::read(rest, &BEST).and_then(|asked| best(&asked)),
+        ["sulfur", rest @ ..] => {
+            Asked::read(rest, &sulfur::WORDS).and_then(|asked| sulfur::sulfur(&asked))
+        }
         ["trip", rest @ ..] => Asked::read(rest, &trip::WORDS).and_then(|asked| trip::trip(&asked)),
         ["units", rest @ ..] => {
             Asked::read(rest, &["--kerosene", "--diesel", "--gas-oil", "--run"])
@@ -94,7 +98,7 @@ pub(crate) fn answer(words: &[&str]) -> Answer {
         ["day", rest @ ..] => Asked::read(rest, &[]).map(|_| day()),
         ["year", rest @ ..] => Asked::read(rest, &["--cells"]).map(|asked| weather(&asked)),
         _ => Err(Answer::misused(
-            "ask the refinery for hour, air, limits, crude, best, trip, units, day or year",
+            "ask the refinery for hour, air, limits, crude, best, trip, sulfur, units, day or year",
             "forl refinery hour",
         )),
     };
@@ -535,6 +539,7 @@ fn units(asked: &Asked<'_>) -> Answer {
         diesel,
         gas_oil,
         run: run.checked_sub(1),
+        ..Hour::default()
     };
     match told(&basis(), hour) {
         Ok(told) => Answer::told(told.lines),

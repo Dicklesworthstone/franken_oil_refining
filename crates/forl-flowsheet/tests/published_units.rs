@@ -702,7 +702,7 @@ fn the_hydrotreater_does_in_the_network_what_its_bed_does_alone() {
     let [oil, gas] = [&inlets[0], &inlets[1]];
     let ppmw = 1e6 * sulfur(oil) * 0.032_06 / kilograms(oil);
     let bed = AdiabaticBed {
-        kinetics: hds_kinetics(units.site.sulfur_ppmw),
+        kinetics: hds_kinetics(units.site.oil_over_catalyst, units.site.sulfur_ppmw),
         warming_k: run.warming_k,
     };
     let inlet = HydrotreaterConditions {

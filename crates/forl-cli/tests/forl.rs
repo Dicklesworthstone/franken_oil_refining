@@ -63,6 +63,8 @@ fn wrong_words_exit_2_and_name_a_call_that_works() {
             "refinery trip --after 1801",
             "refinery trip --size 99",
             "refinery trip --cells 3",
+            "refinery sulfur --after 20",
+            "refinery sulfur --merey 1001",
             "refinery units --run 36",
             "refinery day --cells 3",
             "refinery year --cells 0",
@@ -239,6 +241,42 @@ mod refinery {
         let enough = |run: &JsonValue| member(run, "enough") == &JsonValue::Bool(true);
         assert!(!enough(&runs[0]), "the boilers were not needed");
         assert!(enough(&runs[4]), "nothing saves the rest");
+    }
+
+    /// The page tells what the answer for programs says, and both hours have the same rows.
+    #[test]
+    fn a_stopped_sulfur_train_holds_back_the_crude() {
+        let told = ask("refinery sulfur --json");
+        assert_eq!((told.exit, told.err.as_str()), (0, ""));
+        let told = json(&told.out);
+        let page = ask("refinery sulfur");
+        println!("told\n{}", page.out);
+        assert_eq!(page.exit, 0);
+        let number = |of: &JsonValue, name: &str| match member(of, name) {
+            JsonValue::Number(one) => one.parse::<f64>().expect("a number"),
+            other => panic!("{name}: {other:?}"),
+        };
+        let [crude, least, minutes] =
+            ["crude", "least_crude", "flare_rule_minutes"].map(|name| number(&told, name));
+        assert!(least < crude && crude < 1.0, "{least} {crude}");
+        for shown in [
+            format!("{:.1}% of the usual", 100.0 * crude),
+            format!("Below {:.1}%", 100.0 * least),
+            format!("after {minutes:.0} minutes"),
+        ] {
+            assert!(page.out.contains(&shown), "{shown}");
+        }
+        let JsonValue::Array(rows) = member(&told, "rows") else {
+            panic!("no rows");
+        };
+        let products = rows.iter().filter(|row| {
+            matches!(member(row, "name"), JsonValue::String(name) if name.starts_with("product."))
+        });
+        let mut lost = 0;
+        for row in products {
+            lost += i32::from(number(row, "after") < number(row, "before"));
+        }
+        assert!(lost > 10, "{lost} products came down with the crude");
     }
 
     /// The discount is what is left of the price of Leona's class, and the page tells the same years.

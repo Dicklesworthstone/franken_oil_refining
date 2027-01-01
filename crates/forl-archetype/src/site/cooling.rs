@@ -223,6 +223,11 @@ pub fn fans() -> Fans {
     }
 }
 
+/// Cells that get water: all of them, unless each would get less than the least with which the pilot tower was measured. Then some are shut, fans and all.
+pub fn in_service(water_kg_s: f64) -> f64 {
+    CELLS.min((water_kg_s / ALMERIA.water_kg_s[0]).floor())
+}
+
 /// `lifted`: all pumps of the hour, as `pumps::run` found them beside [`others_w`].
 pub fn run(
     whole: &Whole<'_>,
@@ -231,7 +236,10 @@ pub fn run(
     hour: usize,
 ) -> Result<Cooled, Uncooled> {
     let heats_w = heats_w(others_w(whole, own)?, pumps::in_the_tower_w(lifted));
-    in_air(heats_w, weather(hour), CELLS)
+    let cells = in_service(pumps::water_kg_s(heats_w.iter().sum())?);
+    let mut cooled = in_air(heats_w, weather(hour), cells)?;
+    cooled.fans_w *= cells / CELLS;
+    Ok(cooled)
 }
 
 fn air(weather: Weather) -> Result<MoistAir, GasError> {

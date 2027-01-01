@@ -325,6 +325,26 @@ pub fn tower(assay: &Assay) -> Tower {
     tower
 }
 
+/// A tower at a share of its flows, as a board man turns it down: steam, products and the heat of the pumparounds go with the crude. So every tray stays as
+/// warm as it was.
+pub fn at_load(mut tower: Tower, share: f64) -> Tower {
+    for flow in [
+        &mut tower.distillate_kg_h,
+        &mut tower.steam_kg_h,
+        &mut tower.feed_steam_kg_h,
+    ] {
+        *flow *= share;
+    }
+    for side in &mut tower.sides {
+        side.steam_kg_h *= share;
+        side.product_kg_h *= share;
+    }
+    for pump in &mut tower.pumparounds {
+        pump.heat_j_h *= share;
+    }
+    tower
+}
+
 /// Where Luján's light and heavy gas oil end, °C.
 pub fn vacuum_cut_points_c() -> [f64; 2] {
     ["light", "heavy"]
@@ -332,15 +352,15 @@ pub fn vacuum_cut_points_c() -> [f64; 2] {
 }
 
 /// Luján's vacuum tower with what boils up to its own cut points as gas oil. `residue`: the oil that comes from the crude tower.
-pub fn vacuum_tower(assay: &Assay, residue: &Cuts) -> Tower {
+pub fn vacuum_tower(assay: &Assay, residue: &Cuts, share: f64) -> Tower {
     let boiled = |c| assay.boiled(c);
     let [light, heavy] = vacuum_cut_points_c().map(boiled);
     let first = boiled(CUT_POINTS_C[4]);
     vacuum::tower(
         residue,
         1.0,
-        (light - first) * kg_h(),
-        (heavy - light) * kg_h(),
+        (light - first) * kg_h() * share,
+        (heavy - light) * kg_h() * share,
     )
 }
 
@@ -443,10 +463,11 @@ pub fn attributed(kilograms: f64, elements: [f64; 7]) -> MaterialAmount {
 /// An hour of the crude: the lumps by `lump`, then the heavy cuts by `heavy`, which takes the numbers of [`HEAVY`].
 pub fn amounts(
     assay: &Assay,
+    share: f64,
     lump: impl Fn(Lump) -> ComponentIx,
     heavy: impl Fn(usize) -> ComponentIx,
 ) -> Vec<(ComponentIx, MaterialAmount)> {
-    let hundredth = kg_h() / 100.0;
+    let hundredth = kg_h() * share / 100.0;
     let molecules = lumps(assay).into_iter().map(|(which, weights)| {
         let [c, h] = which.atoms().map(f64::from);
         let kilograms = hundredth * weights.iter().sum::<f64>();

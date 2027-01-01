@@ -46,7 +46,7 @@ fn catalysts() -> [f64; 9] {
         lhsv_per_hour: [0.01, 10.0],
         inlet_sulfur_ppmw: [1.0, 30_000.0],
     };
-    let law = hds_kinetics(everywhere.inlet_sulfur_ppmw).coefficients();
+    let law = hds_kinetics(everywhere.lhsv_per_hour, everywhere.inlet_sulfur_ppmw).coefficients();
     let kinetics = HdsKinetics::new(law, everywhere).expect("the same law in a wider range");
     let activities = runs.map(|(from, to, celsius, lhsv, megapascal)| {
         let from = match from {

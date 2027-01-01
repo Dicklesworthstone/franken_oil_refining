@@ -71,6 +71,7 @@ pub mod sulfur;
 pub mod tail_gas;
 pub mod vacuum;
 pub mod warmth;
+pub mod weeping;
 
 use crudes::Assay;
 use forl_assay::viscosity::{self, Between};
@@ -92,11 +93,12 @@ use forl_flowsheet::network::hydrocarbons::Hydrocarbons;
 use forl_flowsheet::network::published::ModelError;
 use forl_flowsheet::network::published::hydrotreater::{BedOperation, NORMAL_M3_MOL};
 use forl_flowsheet::network::{
-    ComponentIx, ComponentKind, FlowEnthalpyPort, MapError, Mixer, ProcessStream, StreamInventory,
+    ComponentIx, ComponentKind, FlowEnthalpyPort, MapError, Mixer, PassportId, ProcessStream,
+    StreamInventory,
 };
 use forl_flowsheet::oils::{Books, Oils};
 use forl_flowsheet::staged::Settled;
-use forl_flowsheet::{FlowsheetResult, Port, RunError};
+use forl_flowsheet::{FeedFloor, FlowsheetResult, Port, RunError};
 use forl_thermo_bridge::naphtha::{LUMPS, Lump};
 use forl_thermo_bridge::records::{
     GAS_CONSTANT, HeatRecord, cis_2_butene, graphite, isobutane, isobutene, pentene, propylene,
@@ -106,10 +108,11 @@ use forl_thermo_bridge::sulfur::liquid_record;
 use forl_unitops::crude::CrudeError;
 use forl_unitops::crude::cuts::{self, Cuts, WATER_KG_M3};
 use forl_unitops::crude::tower::Tower;
+use forl_unitops::hydrotreater::HdsKinetics;
 use refinery::{
-    Basis, CO2, Case, DIESEL, ExampleError, H2, H2S, HOUR, Kernels, More, N2, O2, Outcome, SO2,
-    SULFUR_PPMW, Site, Units, WATER, Wiring, bed_operation, id, joints, kmol, plant, port, run_on,
-    settle,
+    Basis, CO2, Case, DIESEL, ExampleError, H2, H2S, HOUR, Kernels, More, N2, O2,
+    OIL_OVER_CATALYST, Outcome, SO2, SULFUR_PPMW, Site, Units, WATER, Wiring, bed_operation, id,
+    joints, kmol, plant, port, run_on, settle_above,
 };
 use std::collections::BTreeMap;
 use std::sync::Arc;
@@ -346,9 +349,9 @@ fn steam(basis: &Basis, tower: &CrudeOperation) -> ProcessStream {
     )
 }
 
-/// An hour of the crude.
-fn crude_oil(basis: &Basis, pascal: f64) -> ProcessStream {
-    let rows = crudes::amounts(assay(basis), lump, heavy);
+/// An hour of the crude, at a share of its usual flow.
+fn crude_oil(basis: &Basis, pascal: f64, share: f64) -> ProcessStream {
+    let rows = crudes::amounts(assay(basis), share, lump, heavy);
     let inventory = StreamInventory::new(&basis.layout, rows, []).unwrap();
     // The network knows no liquid butane.
     let phase = |ix: Option<ComponentIx>| match ix {
@@ -414,6 +417,8 @@ pub fn gravity(basis: &Basis, stream: &StreamInventory) -> f64 {
 /// What an hour changes. The default changes nothing: that is the refinery of `docs/twin.md`.
 #[derive(Clone, Copy, Debug)]
 pub struct Hour {
+    /// The crude's flow over its usual one. Every other flow of the two towers goes with it, and so does the natural gas of the steam reformer.
+    pub crude: f64,
     /// The kerosene's flow over its usual one. What is not drawn of it goes to the vacuum tower with the residue.
     pub kerosene: f64,
     /// The diesel's flow over its usual one.
@@ -427,6 +432,7 @@ pub struct Hour {
 impl Default for Hour {
     fn default() -> Self {
         Self {
+            crude: 1.0,
             kerosene: 1.0,
             diesel: 1.0,
             gas_oil: 1.0,
@@ -575,18 +581,18 @@ pub fn towers_at(basis: &Basis, hour: Hour) -> Result<Towers<'_>, ModelError> {
         _ => ModelError::InvalidOperation,
     })?;
     let heavy = crudes::crude(oil, lump, heavy, Known::AsHeavy);
-    let mut tower = crudes::tower(oil);
+    let mut tower = crudes::at_load(crudes::tower(oil), hour.crude);
     tower.sides[KEROSENE_SIDE].product_kg_h *= hour.kerosene;
     tower.sides[DIESEL_SIDE].product_kg_h *= hour.diesel;
     tower.sides[GAS_OIL_SIDE].product_kg_h *= hour.gas_oil;
     let first = kernel("card:cdu:l1:trays-from-a-boiling-curve@1.0.0", heavy, tower)?;
     let inlets = [
-        crude_oil(basis, first.operation().pascal),
+        crude_oil(basis, first.operation().pascal, hour.crude),
         steam(basis, first.operation()),
     ];
     let run = first.evaluate_with_report(layout, &inlets, &[])?;
     let residue = first.residue(&run, Known::AsHeavy)?;
-    let tower = crudes::vacuum_tower(oil, residue.slices());
+    let tower = crudes::vacuum_tower(oil, residue.slices(), hour.crude);
     let second = kernel(
         "card:vdu:l1:trays-from-a-boiling-curve@1.0.0",
         residue,
@@ -837,6 +843,7 @@ fn site(
     [naphtha, oil]: [&ProcessStream; 2],
     m3_h: f64,
     stands: Option<&Site>,
+    oil_over_catalyst: [f64; 2],
 ) -> Result<Site, RunError<ExampleError>> {
     let plant = |case: &str, quantity: &str| plant::plant(case, quantity);
     let bandar = |quantity: &str| plant("hydrotreater/bandar-abbas", quantity);
@@ -865,6 +872,7 @@ fn site(
         with_oil: lumps
             .filter(|ix| *ix < DIESEL && *ix > lump(Lump::Paraffin(4)))
             .collect(),
+        oil_over_catalyst,
         sulfur_ppmw: [lowest, SULFUR_PPMW[1]],
         hydrotreater_gas: [gas, 0.0],
         amine_trains: stands.map_or(AMINE_TRAINS, |site| site.amine_trains),
@@ -967,13 +975,14 @@ pub fn run(basis: &Basis) -> Result<Whole<'_>, RunError<ExampleError>> {
 
 pub fn run_at(basis: &Basis, hour: Hour) -> Result<Whole<'_>, RunError<ExampleError>> {
     let ahead = ahead(basis, hour)?;
-    let site = built_for(basis, &ahead, None)?;
-    behind_it(basis, ahead, site)
+    let site = built_for(basis, &ahead, None, OIL_OVER_CATALYST)?;
+    behind_it(basis, ahead, site, hour)
 }
 
 /// The units behind the towers in the size that the usual hour asks for.
 pub fn usual_size(basis: &Basis) -> Result<Site, RunError<ExampleError>> {
-    built_for(basis, &ahead(basis, Hour::default())?, None)
+    let ahead = ahead(basis, Hour::default())?;
+    built_for(basis, &ahead, None, OIL_OVER_CATALYST)
 }
 
 /// An hour of the refinery whose reactors and circuits stand already, whatever comes to them. Both gas recycles and the make-up hydrogen follow the hour's
@@ -984,8 +993,12 @@ pub fn run_in<'a>(
     built: &Site,
 ) -> Result<Whole<'a>, RunError<ExampleError>> {
     let ahead = ahead(basis, hour)?;
-    let site = built_for(basis, &ahead, Some(built))?;
-    behind_it(basis, ahead, site)
+    let mut range = OIL_OVER_CATALYST;
+    if hour.crude < 1.0 {
+        [range[0], _] = HdsKinetics::pilot_gas_oil().domain().lhsv_per_hour;
+    }
+    let site = built_for(basis, &ahead, Some(built), range)?;
+    behind_it(basis, ahead, site, hour)
 }
 
 /// Aromatics in 100 of what leaves the reformer with five carbon atoms and more.
@@ -1019,8 +1032,19 @@ const TOO_HOT_K: f64 = 2.0;
 /// down that its liquid holds as much aromatics as asked. Pashikanti, whose plant the reformer is, holds an octane number with the inlets when the feed
 /// changes (Virginia Tech 2011). FORL has no octane number, so the aromatics stand in for it. A crude with less naphtha leaves
 /// the oil longer on the catalyst, and at the old inlets the last bed would run away from its law. Where the law refuses a bed as too hot, the search goes
-/// on below. Any other refusal ends it. The setting is found in the usual hour and holds for all, because no hour changes the naphtha.
+/// on below. Any other refusal ends it. The setting is found in the usual hour and holds for all, because none of them changes the naphtha.
 pub fn suited(basis: &Basis, built: &Site, asked: f64) -> Result<Site, RunError<ExampleError>> {
+    run_suited(basis, built, asked, Hour::default()).map(|whole| whole.units.site)
+}
+
+/// The hour for which [`suited`] finds the inlets, settled, with them in `units.site`. Less crude brings less naphtha too, which leaves it longer on the
+/// catalyst.
+pub fn run_suited<'a>(
+    basis: &'a Basis,
+    built: &Site,
+    asked: f64,
+    hour: Hour,
+) -> Result<Whole<'a>, RunError<ExampleError>> {
     let mut warm: Option<[f64; 2]> = None;
     let mut cold: Option<[f64; 2]> = None;
     let mut at = built.cooler_k;
@@ -1030,9 +1054,9 @@ pub fn suited(basis: &Basis, built: &Site, asked: f64) -> Result<Site, RunError<
             cooler_k: at,
             ..built.clone()
         };
-        let run = run_in(basis, Hour::default(), &site);
-        match run.map(|whole| (aromatics(&whole) - asked, whole.units.site)) {
-            Ok((over, site)) if over.abs() <= AROMATICS_APART => return Ok(site),
+        let run = run_in(basis, hour, &site);
+        match run.map(|whole| (aromatics(&whole) - asked, whole)) {
+            Ok((over, whole)) if over.abs() <= AROMATICS_APART => return Ok(whole),
             Ok((over, _)) if over > 0.0 => warm = Some([at, over]),
             Ok((over, _)) => cold = Some([at, over]),
             Err(error) => {
@@ -1071,6 +1095,18 @@ struct Ahead<'a> {
     feeds: BTreeMap<Port, ProcessStream>,
 }
 
+/// The crude tower's own limit: with less than this it weeps (`weeping.rs`), and the hour is refused.
+fn least_crude(run: &CrudeRun) -> FeedFloor {
+    let least = weeping::least_crude(run) * crudes::kg_h();
+    FeedFloor {
+        unit: id("TOWER"),
+        passport: PassportId::parse("PP-SITE-000001-TOWER-1-least-feed").expect("an id"),
+        inlets: vec![0],
+        // Femtograms.
+        minimum_mass_fg: (least * 1e18) as i128,
+    }
+}
+
 fn ahead(basis: &Basis, hour: Hour) -> Result<Ahead<'_>, RunError<ExampleError>> {
     let case = Case::default();
     let towers = towers_at(basis, hour).map_err(|error| RunError::Kernel {
@@ -1080,7 +1116,16 @@ fn ahead(basis: &Basis, hour: Hour) -> Result<Ahead<'_>, RunError<ExampleError>>
     let (feeds, [tower, vacuum]) = (towers.feeds, towers.runs);
     let front = Front::new(basis, towers.kernels, towers.coker, towers.cracker);
     let nothing = refinery::nothing();
-    let first = settle(basis, WIRING, &front.kernels(), &feeds, &nothing, &case)?;
+    let floors = vec![least_crude(&tower)];
+    let first = settle_above(
+        basis,
+        WIRING,
+        &front.kernels(),
+        &feeds,
+        &nothing,
+        &case,
+        floors,
+    )?;
     Ok(Ahead {
         front,
         first,
@@ -1101,9 +1146,10 @@ fn built_for(
     basis: &Basis,
     ahead: &Ahead<'_>,
     stands: Option<&Site>,
+    oil_over_catalyst: [f64; 2],
 ) -> Result<Site, RunError<ExampleError>> {
     let volume = diesel_m3_h(&ahead.tower.slices, &ahead.tower);
-    site(basis, ahead.hands_on(), volume, stands)
+    site(basis, ahead.hands_on(), volume, stands, oil_over_catalyst)
 }
 
 /// How often the splitter may move before a loop counts as not settled.
@@ -1115,8 +1161,12 @@ fn behind_it<'a>(
     basis: &'a Basis,
     ahead: Ahead<'a>,
     mut site: Site,
+    hour: Hour,
 ) -> Result<Whole<'a>, RunError<ExampleError>> {
-    let case = Case::default();
+    let case = Case {
+        natural_gas: hour.crude,
+        ..Case::default()
+    };
     let [naphtha, oil] = ahead.hands_on();
     let loops = BTreeMap::from([
         (port("NAPHTHA", 0), naphtha.clone()),

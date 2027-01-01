@@ -80,7 +80,7 @@ impl Setting {
             kerosene: share(self.kerosene),
             diesel: share(self.diesel),
             gas_oil: share(self.gas_oil),
-            run: None,
+            ..site::Hour::default()
         }
     }
 

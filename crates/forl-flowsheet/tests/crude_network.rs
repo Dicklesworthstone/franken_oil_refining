@@ -238,7 +238,7 @@ fn leona_crude() -> (Basis, StreamInventory) {
         crudes::heat_record(cut.gravity, (cut.from_c + cut.to_c) / 2.0)
     });
     let basis = basis(records.collect());
-    let rows = crudes::amounts(crudes::leona(), lump, heavy);
+    let rows = crudes::amounts(crudes::leona(), 1.0, lump, heavy);
     let inventory = StreamInventory::new(&basis.layout, rows, []).unwrap();
     (basis, inventory)
 }

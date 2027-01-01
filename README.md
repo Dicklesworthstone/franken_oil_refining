@@ -48,6 +48,7 @@ forl refinery hour --diesel 920
 forl refinery air
 forl refinery limits
 forl refinery crude
+forl refinery sulfur
 forl month play
 ```
 
@@ -55,7 +56,8 @@ The second line runs one hour of an invented refinery on Leona crude, with 8% le
 usual. It prints what leaves the site, its steam and power, what the units do inside, and the books, where lost atoms and
 lost heat have to be 0. The third says what goes up each chimney. The fourth says how near each unit
 runs to what would stop it, the nearest first. The fifth says what a barrel of a heavier
-crude may cost there beside the usual one, at real prices of 1983 to 2022. The last hands you that refinery for a
+crude may cost there beside the usual one, at real prices of 1983 to 2022. The sixth stops one of the two sulfur trains and
+says how far the crude has to come down. The last hands you that refinery for a
 made-up month of ships, tanks and prices, in tables at a terminal and in lines of JSON for a program, and `forl month help` has the rules. `forl` alone lists the rest. Ask for a setting
 that a unit's law does not cover, such as `--diesel 800`, and it refuses with a code; `forl refusal 106` says what that
 one means.

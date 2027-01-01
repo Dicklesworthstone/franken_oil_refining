@@ -6878,3 +6878,10 @@ amine-plant/mongstad-case-7	co2_product	0.74	kg/s	measured	montanes-2017	9
 amine-plant/mongstad-case-8	co2_product	0.75	kg/s	measured	montanes-2017	9
 amine-plant/mongstad-case-9	co2_product	0.77	kg/s	measured	montanes-2017	9
 amine-plant/mongstad-case-10	co2_product	0.76	kg/s	measured	montanes-2017	9
+trays/summers	least_stability	0.6	1	derived by the authors	summers-2010	612
+trays/summers	weeping_there	30	% of the liquid	derived by the authors	summers-2010	612
+trays/summers	smallest_usual_weir	40	mm	operating range	summers-2010	611
+trays/summers	largest_usual_weir	50	mm	operating range	summers-2010	611
+sulfur-plants/us-2018	capacity	41,419	short tons/day	design	eia-capacity-2018	1
+sulfur-plants/us-2018	recovered	8,380	1,000 t	measured	usgs-sulfur-2018	8
+sulfur-plants/port-arthur-total	cut_without_one_unit	40	% of capacity	measured	reuters-2018-port-arthur	-

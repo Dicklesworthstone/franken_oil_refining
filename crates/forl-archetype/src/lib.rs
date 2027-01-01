@@ -7,6 +7,7 @@
 //! - [`air`] counts what an hour sends up the chimneys.
 //! - [`limits`] says what holds the refinery back in an hour.
 //! - [`trip`] puts the boilers' fire out and says who has to give up its steam, and how soon.
+//! - [`sulfur_trip`] stops one of the two sulfur trains and says how far the crude has to come down.
 //! - [`worth`] says what a barrel of Merey is worth here beside one of Leona, at forty years of real prices.
 //!
 //! Most units were held against a printed plant, and `docs/twin.md` says how well, and which were not. The whole is invented: no plant was found that prints its crude and
@@ -23,6 +24,7 @@ pub mod choice;
 pub mod limits;
 pub mod site;
 pub mod state;
+pub mod sulfur_trip;
 pub mod trip;
 pub mod worth;
 pub mod year;

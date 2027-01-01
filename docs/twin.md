@@ -71,7 +71,7 @@ unit names that row (BD-111).
 | Drum and recontactor behind the reformer | 1 | Gas and liquid at rest by FrankenSim's equation of state, with the gas that goes round. Nothing is fitted. At one plant, whose analyses were known before, the hydrogen-rich gas comes within 0.16 mol in 100 and 1.4% of its weight. The recycle gas misses by 1.19 where 1.0 was allowed, and in both gases only a third to six tenths of the pentanes come out. The analyses may count everything heavier as pentane. A perfect separator misses by 3.7 and 9.3 mol in 100 (RC-33.45, below). Behind FORL's own reformer, from the naphtha alone, both gases stay within a wider rule of 2.0 mol in 100 (RC-33.46, below) | A plant that prints its gases beyond pentane, with the drum's measured temperature and pressure |
 | Naphtha, spread over carbon numbers | 2 | Three measured totals and a boiling curve become paraffins, naphthenes and aromatics by carbon number. Each group owns the temperatures from the highest-boiling member of the group below to its own, by the CRC Handbook. Nothing is fitted. A forecast for 24 commercial solvents, posted before they were read, has 23.4 in 100 of the weight at the wrong carbon number, and a patent's naphtha 17.3, where 10 was allowed. The simplest guess, a ruler of normal paraffins, has 28.7 and 20.7 (RC-33.49, below). A reformer hardly notices the difference | A second naphtha whose boiling curve and carbon numbers were both measured on the same sample |
 | Crude above the end of its assay | 2 | Riazi's distribution, fitted to the part of a crude's boiling curve that was measured, foretells the rest. Over 37 crudes whose last cuts were hidden it misses the weight that boils below 550 °C by 5.7 in 100 when it knows the curve up to 360 °C, and by 3.0 when it knows it up to 490 °C. Allowed were 3 and 1. The average of the other crudes misses by 5.7 and 2.1. One crude, foretold before its residue was read, holds within 0.8 vol%, on a single point (RC-33.52, below) | Crudes distilled beyond 550 °C |
-| Crude tower in the network | 1 | The crude column above, fed with components of the network instead of slices of a boiling curve. Leona crude: the reformer's lumps below 200 °C, six measured cuts above, and its residue in three pieces. Every element closes to the count, and a second calculation gives the same trays and products. Nothing is fitted. No plant was found that prints a crude's analysis together with the composition of its tower's products, so nothing here was held against a measurement (RC-33.50, below) | A plant that prints both |
+| Crude tower in the network | 1 | The crude column above, fed with components of the network instead of slices of a boiling curve. Leona crude: the reformer's lumps below 200 °C, six measured cuts above, and its residue in three pieces. Every element closes to the count, and a second calculation gives the same trays and products. Nothing is fitted. No plant was found that prints a crude's analysis together with the composition of its tower's products, so nothing here was held against a measurement (RC-33.50, below). Below 57% of the usual crude its trays weep and the hour is refused (BD-111, below) | A plant that prints both |
 | Vacuum tower in the network | 1 | The vacuum column above, behind the crude tower, with Luján's temperatures, pressures and cut points and Leona's residue in three pieces. Every element, nickel and vanadium with them, closes to the count, and a second calculation gives the same trays and products. The pieces' sulfur and density follow from the last two cuts, which foretold the next cut of 36 and 37 crudes within 9 in 100 and 0.0063 g/cm³. The gas oil's yield is given by the cut points, and nobody ran this crude through this tower (RC-33.54, below) | A plant that prints its crude's assay and its vacuum tower's products |
 | Refinery from crude | 1 | One crude through both towers, coker, cracker, drum, dehexanizer, reformer, hydrotreater, amine unit and hydrogen plant, in one network, and since RC-33.70 the wash of its own gas. The units keep their own levels. Elements close to the count and heat to 0 J, and a second calculation from the assay to the reformer's products gives the same. No plant was found that prints a crude's analysis and what each of its units made of it (RC-33.51, below) | A plant that prints both |
 | Refinery on another crude than its own | 1 | Merey mixed into Leona, in the refinery that was built for Leona: 0 to 36 in 100 in the usual hour, less at other settings of the crude tower. The reformer's inlets go down until its liquid holds as many aromatics as before. A second calculation agrees. Nobody has measured such a refinery, and every end so far is the end of a law and not of a plant | A refinery's own numbers on two crudes |
@@ -2935,6 +2935,51 @@ temperatures and pressures. Both gas recycles follow the oil that comes, as a co
   naphtha hydrotreater's stripper at one setting. It is mended and has a test.
 
 `cargo run --release --locked -p forl-flowsheet --example crude_choice -- 50` prints every mixture at every setting of the month as a table, in about two minutes. `scripts/e2e/rc_33_crude_choice.sh OUT` judges it.
+
+### The refinery on less crude, and with one of its two sulfur trains
+
+Until now every hour took the same 637.5 t of crude. Now an hour has a share of it (BD-111). The flows of both towers go with the crude, and so does the natural gas of the hydrogen plant. The reactors stand as they
+were built, so less oil stays longer on their catalyst, and the reformer's inlets go down until its liquid holds as many aromatics as before.
+
+**How little is too little?** With too little vapor the liquid falls through the holes of a tray instead of over its weir. [Summers, Spiegel and Kolesnikov](https://skoge.folk.ntnu.no/prost/proceedings/distillation10/DA2010%20Conference%20Proceedings/7.%20Equipment%20Design%20&%20Operation/OR47%20Summers%20Tray%20Stability%20at%20Low%20Vapor%20Load.pdf) put 688 measured points of five kinds of trays on
+one number: the root of the pressure drop through the dry tray over the head of the liquid on it. Above 0.6 a tray still works, but for four points. The drop through the dry tray goes with the square of the vapor, so
+one measured pressure drop is enough to say at which share of its flows a tower comes there. For the tower whose flows FORL's has, the plant measured 0.28 bar over 42 trays.
+
+| Liquid on a tray | The tower weeps below this share of the usual crude |
+|---|---|
+| 40 mm, the lowest weir that the paper calls usual | 51.4% |
+| 45 mm, what FORL takes | 57.2% |
+| 50 mm, the highest | 63.5% |
+
+An hour with less is refused as unstable (108). It is not told as so many per cent of every product.
+
+**One of two sulfur trains stops.** `forl refinery sulfur` says what that does to the whole refinery. Nobody prints how large the trains of an invented refinery are. So both have the same size, and together they are as full
+as the sulfur plants of all refineries in the United States were in 2018: 8.38 million tonnes of sulfur in plants for 41,419 short tons a day, 61%. One alone can then make 81.8% of the usual sulfur.
+
+| | Both trains | One |
+|---|---|---|
+| Crude, t/h | 637.5 | 509.5 |
+| Sulfur made, t/h | 2.07 | 1.69 |
+| Diesel, t/h, and the sulfur left in it, ppm | 109.6 and 1,861 | 87.5 and 1,410 |
+| Cracked gasoline, t/h | 97.5 | 77.9 |
+| Both reformates, t/h | 40.9 | 33.0 |
+| Coke, t/h | 54.1 | 43.3 |
+| Hydrogen for sale, t/h | 1.56 | 1.27 |
+| Power left, MW | 6.7 | 4.2 |
+
+- **The crude comes down to 79.9%.** It has to fall further than the sulfur may, because the diesel then stays 1.25 times as long on its catalyst. That takes 39 kg an hour more
+  sulfur out of it, and the one train has to make that too. The reformer runs 5.0 K colder.
+- **Until then a flare burns the rest:** 752 kg of sulfur dioxide an hour. In the United States a refinery has to look for the cause once a flare has sent up 227 kg within a day (40 CFR 60.103a). That is after
+  18 minutes.
+- **A real case.** When one sulfur unit of the refinery in Port Arthur was shut in November 2018, its production was [cut by 40% of capacity](https://hydrocarbonprocessing.com/news/2018/12/totals-port-arthur-texas-refinery-production-cut-by-sru-outage/). That refinery had three, and their sizes are not public. So this shows
+  only that it happens, not that FORL's number is right.
+
+`forl refinery sulfur --json` prints every row of both hours, and `--merey 100` asks the same with a tenth of Merey in the crude. With less heat to take, the cooling tower shuts
+cells before one of them gets less water than the pilot tower ever had.
+
+**What is not there.** How long it takes to come down, tanks for the acid water or for the oils between two units, and a second grade of crude with less sulfur, which is what a refinery would also try. The vacuum tower has
+no least feed, because its pressure drop was printed for no single tray. A burner's least fire and a compressor's surge are missing too: no printed number was found. Below the usual crude the law of the diesel's bed is used
+down to 1.22 volumes of oil an hour over one of catalyst, the lowest load of the pilot plant that it comes from. At the usual crude its range is that of Bandar Abbas's own runs, as before.
 
 ### What is a barrel of Merey worth here?
 

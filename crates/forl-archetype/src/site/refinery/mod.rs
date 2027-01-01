@@ -75,8 +75,8 @@ use forl_flowsheet::network::thermal::{
 use forl_flowsheet::network::*;
 use forl_flowsheet::oils::{Books, Oils, rests};
 use forl_flowsheet::{
-    FlowsheetGraph, FlowsheetResult, FlowsheetState, GraphSpec, Link, Port, RunError, StepContext,
-    UnitNode,
+    FeedFloor, FlowsheetGraph, FlowsheetResult, FlowsheetState, GraphSpec, Link, Port, RunError,
+    StepContext, UnitNode,
 };
 use forl_thermo_bridge::gas::GasData;
 use forl_thermo_bridge::naphtha::{LUMPS, Lump, NaphthaGas, vapor};
@@ -775,8 +775,12 @@ fn bandar(quantity: &str) -> f64 {
 /// Sulfur in Bandar Abbas's oil, ppm by weight: 1.34%, times the lowest and the highest start of its drawings over the usual one.
 pub const SULFUR_PPMW: [f64; 2] = [12_600.0, 14_400.0];
 
-/// The order and the activation energy of a pilot plant's law, used where Bandar Abbas's own runs lie.
-pub fn hds_kinetics(inlet_sulfur_ppmw: [f64; 2]) -> HdsKinetics {
+/// Volumes of oil an hour over one of catalyst in Bandar Abbas's own runs.
+pub const OIL_OVER_CATALYST: [f64; 2] = [2.1, 2.34];
+
+/// The order and the activation energy of a pilot plant's law, used where Bandar Abbas's own runs lie. At less crude than usual it is used down to the
+/// pilot's lowest load, because how the sulfur goes with the load was measured there.
+pub fn hds_kinetics(lhsv_per_hour: [f64; 2], inlet_sulfur_ppmw: [f64; 2]) -> HdsKinetics {
     let coefficients = HdsCoefficients {
         order: plant("hydrotreater/shokri", "order"),
         ..HdsKinetics::pilot_gas_oil().coefficients()
@@ -786,7 +790,7 @@ pub fn hds_kinetics(inlet_sulfur_ppmw: [f64; 2]) -> HdsKinetics {
         temperature_k: [607.0, 640.2],
         // From the pilot's 50 bar to the highest of the refinery's runs.
         hydrogen_partial_pressure_pa: [5e6, 6.1e6],
-        lhsv_per_hour: [2.1, 2.34],
+        lhsv_per_hour,
         inlet_sulfur_ppmw,
     };
     HdsKinetics::new(coefficients, domain).unwrap()
@@ -915,7 +919,8 @@ pub struct Site {
     pub bed: BedOperation,
     /// What of the molecules comes with the hydrotreater's oil.
     pub with_oil: Vec<ComponentIx>,
-    /// Sulfur in the hydrotreater's oil for which its law may be used, ppm by weight.
+    /// Oil over catalyst in the hydrotreater for which its law may be used, 1/h, and sulfur in its oil, ppm by weight.
+    pub oil_over_catalyst: [f64; 2],
     pub sulfur_ppmw: [f64; 2],
     /// Kilomoles an hour of gas to the hydrotreater, and of hydrogen that its reactions take. The header's make-up follows from both.
     pub hydrotreater_gas: [f64; 2],
@@ -933,6 +938,7 @@ impl Site {
             beside: 0,
             bed: bed_operation(),
             with_oil: Vec::new(),
+            oil_over_catalyst: OIL_OVER_CATALYST,
             sulfur_ppmw: SULFUR_PPMW,
             hydrotreater_gas: hydrotreater_gas(),
             amine_trains: joints::AMINE_TRAINS,
@@ -1191,7 +1197,7 @@ pub fn hydrotreater<'a>(basis: &'a Basis, site: &Site) -> HydrotreaterBedKernel<
             hydrogen_sulfide: H2S,
             hydrogen_per_sulfur: HYDROGEN_PER_SULFUR as _,
         },
-        hds_kinetics(site.sulfur_ppmw),
+        hds_kinetics(site.oil_over_catalyst, site.sulfur_ppmw),
         [1.0, 3.0],
         // In how many parts the removed share is counted. A billionth of an hour's sulfur is 25 µmol and takes 75 µmol of
         // hydrogen. With parts that coarse the returning gas can jump to and fro and never repeat itself (RC-33.62).
@@ -1643,6 +1649,19 @@ pub fn settle(
     opening: &FlowsheetState,
     case: &Case,
 ) -> Result<FlowsheetResult, RunError<ExampleError>> {
+    settle_above(basis, wiring, kernels, feeds, opening, case, Vec::new())
+}
+
+/// [`settle`] with the least that some of the units have to be fed.
+pub fn settle_above(
+    basis: &Basis,
+    wiring: Wiring,
+    kernels: &Kernels<'_>,
+    feeds: &BTreeMap<Port, ProcessStream>,
+    opening: &FlowsheetState,
+    case: &Case,
+    floors: Vec<FeedFloor>,
+) -> Result<FlowsheetResult, RunError<ExampleError>> {
     let here = |unit: &str| kernels.contains_key(&id(unit));
     let inner = wiring.links.iter();
     let inner = inner.filter(|link| here(link.0) && here(link.2));
@@ -1670,6 +1689,8 @@ pub fn settle(
         feeds: feeds.keys().cloned().collect(),
         products: products.chain(away).collect(),
     })
+    .unwrap()
+    .with_feed_floors(floors)
     .unwrap();
     let mut meter = Meter(u64::MAX);
     graph.run_interval_stepping_back(

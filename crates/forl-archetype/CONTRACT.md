@@ -16,6 +16,10 @@ stood in example programs, which no command and no other crate could call.
   in which a model was set or tested.
 - `worth`: what a barrel of Merey may cost beside one of Leona, from the products of two hours and forty years of real prices (RC-61). It foretells no price: that was tried and failed.
   `Settings` says which setting of the crude tower earns the most at the same prices (RC-66).
+- `site::Hour::crude`: the crude of an hour over the usual one. The flows of both crude towers go with it and the reactors stand. `site::run_suited` sets the reformer's inlets again.
+- `site::weeping`: the least crude that the crude tower can take before its trays weep, from a published law and a measured pressure drop (BD-111). It stands on the
+  tower's node as a least feed, so an hour with less is refused (108).
+- `sulfur_trip::trip`: one of the two sulfur trains stops, and the crude comes down until the other takes all hydrogen sulfide. It says what a flare burns until then.
 - `trip::sheds`: the high steam main after the boilers lose their fire, and which users have to give up their steam, and how soon, so that the rest go on.
 - `site::sulfur`: the plant that makes liquid sulfur of both acid gases (RC-60). `balanced` runs one with the caller's gases, beds and pressures, and finds the air.
   A bed that sulfur would wet and an acid gas without hydrogen sulfide are refused. `closed` runs it with the unit behind it.
@@ -60,6 +64,7 @@ families = [
   { name = "choice", paths = ["src/choice.rs"], forbid_imports = ["state", "year", "air"] },
   { name = "limits", paths = ["src/limits.rs"], forbid_imports = ["state", "year", "air"] },
   { name = "trip", paths = ["src/trip.rs"], forbid_imports = ["state", "year", "choice", "air"] },
+  { name = "sulfur_trip", paths = ["src/sulfur_trip.rs"], forbid_imports = ["state", "year", "air"] },
   { name = "worth", paths = ["src/worth.rs"], forbid_imports = ["state", "year", "air"] },
 ]
 ```

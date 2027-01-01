@@ -25,7 +25,7 @@ use forl_flowsheet::RunError;
 use site::cooling::Uncooled;
 use site::pumps::Unlifted;
 use site::refinery::{Basis, ExampleError, Site};
-use site::{Hour, Whole, cooling, crudes, gas_machines, own_gas, pumps, tonnes};
+use site::{Hour, Whole, cooling, crudes, gas_machines, own_gas, pumps, sulfur, tonnes, weeping};
 
 /// Kerosene, diesel and gas oil in thousandths of the usual: `MENU` of the month's managers.
 pub const MENU: [[u32; 3]; 8] = [
@@ -103,10 +103,21 @@ const RUN: [(&str, &str, usize); 4] = [
 /// One setting of one mixture.
 pub fn rows(basis: &Basis, site: &Site, setting: [u32; 3]) -> Result<Vec<Row>, Refusal> {
     let whole = site::run_in(basis, hour(setting), site).map_err(refusal)?;
+    rows_of(basis, &whole)
+}
+
+/// The same rows for any hour that has settled.
+pub fn rows_of(basis: &Basis, whole: &Whole<'_>) -> Result<Vec<Row>, Refusal> {
     let mut rows = vec![
-        ("cooler".into(), site.cooler_k, "K"),
+        ("cooler".into(), whole.units.site.cooler_k, "K"),
         ("beside".into(), whole.units.site.beside as f64, "1e-6"),
-        ("aromatics".into(), site::aromatics(&whole), "%"),
+        ("aromatics".into(), site::aromatics(whole), "%"),
+        // Of the usual crude. With less the crude tower weeps.
+        (
+            "least_crude".into(),
+            100.0 * weeping::least_crude(&whole.tower),
+            "%",
+        ),
     ];
     let [came, left] = whole.books(basis);
     let atoms = came.0.iter().zip(left.0);
@@ -121,7 +132,7 @@ pub fn rows(basis: &Basis, site: &Site, setting: [u32; 3]) -> Result<Vec<Row>, R
         "%",
     ));
     rows.push(("vacuum_residue".into(), tonnes(basis, residue), "t/h"));
-    treated(basis, &whole, &mut rows)?;
+    treated(basis, whole, &mut rows)?;
     // How thick the towers' oils run. An oil without a viscosity has no row.
     for (name, unit, index) in RUN {
         let runs = site::runs(basis, whole.outlet(unit, index));
@@ -139,7 +150,7 @@ pub fn rows(basis: &Basis, site: &Site, setting: [u32; 3]) -> Result<Vec<Row>, R
         let name = format!("product.{}", name.replace(' ', "_"));
         rows.push((name, tonnes(basis, stream), "t/h"));
     }
-    powered(basis, &whole, &mut rows)?;
+    powered(basis, whole, &mut rows)?;
     Ok(rows)
 }
 
@@ -166,6 +177,7 @@ fn treated(basis: &Basis, whole: &Whole<'_>, rows: &mut Vec<Row>) -> Result<(), 
 /// Steam and electricity.
 fn powered(basis: &Basis, whole: &Whole<'_>, rows: &mut Vec<Row>) -> Result<(), Refusal> {
     let own = own_gas::run(basis, whole, &site::parted(basis, whole)).map_err(refusal)?;
+    rows.push(("sulfur_made".into(), sulfur::tonnes(&own.sulfur), "t/h"));
     let uncooled = |error: Uncooled| {
         let code = match &error {
             Uncooled::Water(error) => error.refusal_code(),
