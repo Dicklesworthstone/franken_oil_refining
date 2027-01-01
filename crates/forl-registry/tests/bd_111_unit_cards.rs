@@ -1,6 +1,6 @@
 //! BD-111: the table of unit cards refuses a row that leaves something out, and a card's digest binds all that its row says.
 
-use forl_registry::schemas::{UnitCardRows, UnitCardTable};
+use forl_registry::schemas::{LeverCredit, UnitCardRows, UnitCardTable};
 use forl_registry::{ErrorKind, Milestone, REGISTRY_LOAD_REJECTED, RegistryError, hydrate};
 use std::collections::BTreeSet;
 
@@ -193,6 +193,53 @@ fn a_card_s_digest_binds_all_that_its_row_says_but_the_proof() {
     let energy = SMALL.replacen("elements-298k15", "steam-tables", 1);
     assert_ne!(digest(&energy), usual);
     assert_eq!(digest(&SMALL.replace("blake3:1111", "blake3:2222")), usual);
+}
+
+/// BD-119: a vector of level 0 is a unit itself, or it is what a planner has of a unit that runs by a deeper model. The row says which.
+#[test]
+fn a_planner_s_card_names_the_card_by_which_its_unit_runs() {
+    let id = "card:ht:l0:vector@1.0.0";
+    let bed = "card:ht:l1:bed@1.0.0";
+    let with = |truth: &str| {
+        format!(
+            "{SMALL}\n[[card]]\nid = \"{id}\"\nservice = \"diesel\"\nmodel = \"A vector\"\n\
+             energy_ref = \"elements-298k15\"\nrests_on = []\nassumed = \"Two hours\"\n{truth}"
+        )
+    };
+    let plain = load(&with("")).unwrap().cards;
+    let told = load(&with(&format!("truth = \"{bed}\"\n"))).unwrap().cards;
+    for (rows, rung, credit) in [
+        (&plain, "l0", LeverCredit::DecisionOnly),
+        (&told, "l1", LeverCredit::Full),
+    ] {
+        let row = &rows[2];
+        assert_eq!((row.id.as_str(), row.truth_rung()), (id, rung));
+        assert_eq!(row.credit(), credit);
+        assert_eq!(
+            (rows[1].truth_rung(), rows[1].credit()),
+            ("l1", LeverCredit::Full)
+        );
+    }
+    assert_ne!(plain[2].card().digest, told[2].card().digest);
+
+    let shift = "card:smr:l1:shift@1.0.0";
+    let kerosene = with(&format!("truth = \"{bed}\"\n"));
+    let (front, back) = kerosene.rsplit_once("diesel").unwrap();
+    for (text, row) in [
+        // No card at all, one of no table, of another kind, and of the same level.
+        (with("truth = \"the bed\"\n"), id),
+        (with("truth = \"card:ht:l1:tube@1.0.0\"\n"), id),
+        (with(&format!("truth = \"{shift}\"\n")), id),
+        (with(&format!("truth = \"{id}\"\n")), id),
+        // A bed for another oil.
+        (format!("{front}kero{back}"), id),
+        // A deeper card that names one.
+        (format!("{SMALL}truth = \"{bed}\"\n"), bed),
+    ] {
+        let error = load(&text).unwrap_err();
+        let found = (error.lint_id(), error.row.as_str());
+        assert_eq!(found, ("unit_cards/truth", row), "{text}");
+    }
 }
 
 #[test]

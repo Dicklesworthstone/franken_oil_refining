@@ -757,7 +757,8 @@ measured with them, and one set of lines for each way in which the unit is run. 
   of the molecules comes from it, and the oils keep what the feed held. Each split has its receipt
   (`forl-balance::ModelWeights`), and the network replays the whole as reactions.
 - **What it tells beside the products.** `YieldRun::made` says for each product how far it came out from the vector, and `YieldRun::hydrogen` and `YieldRun::oxygen` how much
-  of each was used. All are limits of the unit too: `off-balance`, `hydrogen-uptake` and `oxygen-uptake`. `YieldRun::credit` is `DecisionOnly`: planner and truth read the same vector.
+  of each was used. All are limits of the unit too: `off-balance`, `hydrogen-uptake` and `oxygen-uptake`.
+  A vector is the unit itself, or it is what a planner has of a unit that runs by a deeper model. The card's row says which (`UnitCardRow::truth`).
 - **What it refuses (106).** An oil outside what was measured, one with which a product would miss its yield by more than the card bears, and a hydrogen uptake
   outside the card's bounds, an element in the feed of which the vector does not say where it goes, or less hydrogen or oxygen than the unit takes up.
 - **What it does not know.** Why a yield is what it is. Another temperature or another catalyst is another vector. Ash is refused.

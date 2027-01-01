@@ -31,6 +31,8 @@ stood in example programs, which no command and no other crate could call.
 - `site::tail_gas`: that unit (RC-68). It turns what the beds leave into hydrogen sulfide, washes it out with a small amine circuit and sends it back to the
   furnace. A tail gas with too little hydrogen, one that would wet the bed with sulfur, and one that is too dry for a quench are refused.
 - `choice`: an hour as some fifty numbers, for Leona crude or a mixture with Merey. `Built::takes` sets the refinery for the mixture first.
+- `planner`: the same refinery as its planner sees it (BD-119). `planner.tsv` holds two hours of it, and `plan` tells every stream of a crude between them by one vector a unit,
+  without running a tower or a reactor. A lever is not in the table. A crude outside of it is refused (106).
 
 ## What it promises
 
@@ -68,6 +70,7 @@ families = [
   { name = "air", paths = ["src/air.rs"], forbid_imports = ["state", "year"] },
   { name = "choice", paths = ["src/choice.rs"], forbid_imports = ["state", "year", "air"] },
   { name = "limits", paths = ["src/limits.rs"], forbid_imports = ["state", "year", "air"] },
+  { name = "planner", paths = ["src/planner.rs"], forbid_imports = ["state", "year", "air", "limits", "trip", "sulfur_trip"] },
   { name = "trip", paths = ["src/trip.rs"], forbid_imports = ["state", "year", "choice", "air"] },
   { name = "sulfur_trip", paths = ["src/sulfur_trip.rs"], forbid_imports = ["state", "year", "air"] },
   { name = "worth", paths = ["src/worth.rs"], forbid_imports = ["state", "year", "air"] },

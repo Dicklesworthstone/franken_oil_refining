@@ -5,6 +5,8 @@
 # - energy_ref: the zero of its heats. elements-298k15 counts from the elements at 298.15 K.
 # - rests_on: cases of tests/fixtures/plant/figures.tsv ("smr/petrokemija") and sources of its sources.tsv ("maqbool-2021").
 # - assumed: what nobody measured.
+# - truth: for a vector of yields that only a planner reads, the card by which the refinery runs the unit. A card of level 0
+#   without it is the unit itself, and nobody can know that unit better than the planner does.
 # - species, reactions, proof: for a model with fixed reactions. The proof is the digest of their balance, atom by atom. It is
 #   worked out again whenever the cards are loaded.
 #
@@ -188,3 +190,98 @@ assumed = "All of it is unverified. 89 % of every olefin reacts, which is what a
 species = { cis-2-butene = "C4H8", hexene = "C6H12", isobutene = "C4H8", octene = "C8H16", propylene = "C3H6", trans-2-butene = "C4H8" }
 reactions = { cis-2-butene = "2 cis-2-butene -> octene", isobutene = "2 isobutene -> octene", propylene = "2 propylene -> hexene", trans-2-butene = "2 trans-2-butene -> octene" }
 proof = "blake3:c6bc82226d074800157cde2161d72ad40dc8ad6e9457d745c8bec2e82faa0ab0"
+
+[[card]]
+id = "card:cdu:l0:two-hours-of-its-cuts@1.0.0"
+model = "A planner's crude tower: naphtha, kerosene, diesel and residue from two hours of the refinery"
+energy_ref = "elements-298k15"
+rests_on = []
+assumed = "Between an hour on Leona and one with a fifth of Merey everything goes along a line over the sulfur of the feed, and no lever was ever moved. All products have the heat of the crude's oil"
+truth = "card:cdu:l1:trays-from-a-boiling-curve@1.0.0"
+
+[[card]]
+id = "card:gasplant:l0:one-split-of-the-naphtha@1.0.0"
+model = "A planner's dehexanizer: one split of the naphtha"
+energy_ref = "elements-298k15"
+rests_on = []
+assumed = "It makes at any time what it made of Leona's. All products have the heat of the crude's oil"
+truth = "card:gasplant:l2:light-column@1.0.0"
+
+[[card]]
+id = "card:reformer:l0:yields-at-one-severity@1.0.0"
+model = "A planner's reformer with its columns and its adsorber: yields at the aromatics for which the refinery was built"
+energy_ref = "elements-298k15"
+rests_on = []
+assumed = "It makes at any time what it made of Leona's. All products have the heat of the crude's oil"
+truth = "card:reformer:l2:krane-beds@1.0.0"
+
+[[card]]
+id = "card:vdu:l0:two-hours-of-its-cuts@1.0.0"
+model = "A planner's vacuum tower: gas oils and residue from two hours of the refinery"
+energy_ref = "elements-298k15"
+rests_on = []
+assumed = "Between an hour on Leona and one with a fifth of Merey everything goes along a line over the sulfur of the feed, and no lever was ever moved. All products have the heat of the crude's oil"
+truth = "card:vdu:l1:trays-from-a-boiling-curve@1.0.0"
+
+[[card]]
+id = "card:coker:l0:two-hours-of-its-drums@1.0.0"
+model = "A planner's coker: coke, gas, naphtha and gas oil from two hours of the refinery"
+energy_ref = "elements-298k15"
+rests_on = []
+assumed = "Between an hour on Leona and one with a fifth of Merey everything goes along a line over the sulfur of the feed, and no lever was ever moved. All products have the heat of the crude's oil"
+truth = "card:coker:l1:tulsa-yields@1.0.0"
+
+[[card]]
+id = "card:fcc:l0:two-hours-of-its-riser@1.0.0"
+model = "A planner's catalytic cracker: gas, gasoline, cycle oils and the coke that it burns, from two hours of the refinery"
+energy_ref = "elements-298k15"
+rests_on = []
+assumed = "Between an hour on Leona and one with a fifth of Merey everything goes along a line over the sulfur of the feed, and no lever was ever moved. All products have the heat of the crude's oil"
+truth = "card:fcc:l1:coke-from-its-own-heat@1.0.0"
+
+[[card]]
+id = "card:gasplant:l0:two-hours-of-its-recovery@1.0.0"
+model = "A planner's gas plant: what goes into the dry gas, the liquefied gas and the gasoline, from two hours of the refinery"
+energy_ref = "elements-298k15"
+rests_on = []
+assumed = "Between an hour on Leona and one with a fifth of Merey everything goes along a line over the sulfur of the feed, and no lever was ever moved. All products have the heat of the crude's oil"
+truth = "card:gasplant:l2:absorber-desorber-stabilizer@1.0.0"
+
+[[card]]
+id = "card:ht:l0:two-hours-of-its-diesel@1.0.0"
+service = "diesel"
+model = "A planner's hydrotreater: how much sulfur leaves the diesel and how much hydrogen stays in it, from two hours of the refinery"
+energy_ref = "elements-298k15"
+rests_on = []
+assumed = "Between an hour on Leona and one with a fifth of Merey everything goes along a line over the sulfur of the feed, and no lever was ever moved. All products have the heat of the crude's oil. Its catalyst does not age"
+truth = "card:ht:l1:diesel-bed-warmed-by-its-reactions@1.0.0"
+
+[[card]]
+id = "card:amine:l0:two-hours-of-its-wash@1.0.0"
+model = "A planner's amine unit: how much sulfide leaves the dry gas, from two hours of the refinery"
+energy_ref = "elements-298k15"
+rests_on = []
+assumed = "Between an hour on Leona and one with a fifth of Merey everything goes along a line over the sulfur of the feed, and no lever was ever moved. All products have the heat of the crude's oil"
+truth = "card:amine:l1:mdea-contactor@1.0.0"
+
+[[card]]
+id = "card:smr:l0:one-yield-of-hydrogen@1.0.0"
+model = "A planner's hydrogen plant: how much of its methane becomes carbon monoxide and how much dioxide, behind the shift beds"
+energy_ref = "elements-298k15"
+rests_on = []
+assumed = "It always runs as in the refinery's usual hour"
+truth = "card:smr:l2:xu-froment-tubes@1.0.0"
+species = { CH4 = "CH4", CO = "CO", CO2 = "CO2", H2 = "H2", H2O = "H2O" }
+reactions = { reforming = "CH4 + H2O -> CO + 3 H2", reforming-to-dioxide = "CH4 + 2 H2O -> CO2 + 4 H2" }
+proof = "blake3:7935965d0f259c266c8d979c2e56f71c756a80f371127e0d74526fb262b131f6"
+
+[[card]]
+id = "card:sru:l0:one-yield-of-sulfur@1.0.0"
+model = "A planner's sulfur plant: how much of the sulfide becomes liquid sulfur"
+energy_ref = "elements-298k15"
+rests_on = []
+assumed = "It always recovers what it recovers in the refinery's usual hour, and it gets as much air as it needs for that"
+truth = "card:sru:l1:claus-at-equilibrium@1.1.0"
+species = { H2O = "H2O", H2S = "H2S", O2 = "O2", sulfur = "S" }
+reactions = { claus = "2 H2S + O2 -> 2 H2O + 2 sulfur" }
+proof = "blake3:51880e99010e7c2f921287745830fa0d5a11f0d0a75342d46951252736d8ddf5"

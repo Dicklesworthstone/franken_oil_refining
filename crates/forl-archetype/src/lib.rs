@@ -22,6 +22,7 @@
 pub mod air;
 pub mod choice;
 pub mod limits;
+pub mod planner;
 pub mod site;
 pub mod state;
 pub mod sulfur_trip;

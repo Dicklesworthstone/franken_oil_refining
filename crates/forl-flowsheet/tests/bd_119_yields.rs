@@ -12,9 +12,7 @@ use forl_flowsheet::yields::{
     Holds, Hydrogen, Oxygen, Product, YieldError, YieldKernel, YieldOperation, YieldRun,
     YieldVector,
 };
-use forl_unitops::l0::{
-    DeltaBaseFraction, L0ConversionError, L0Credit, L0Mode, L0Variable, delta_base,
-};
+use forl_unitops::l0::{DeltaBaseFraction, L0ConversionError, L0Mode, L0Variable, delta_base};
 use std::collections::BTreeMap;
 
 const H2: ComponentIx = ComponentIx(0);
@@ -338,7 +336,6 @@ fn an_oil_becomes_what_its_vector_says_and_takes_up_what_the_atoms_miss() {
         .unwrap();
     lab.audit(&kernel, &inlets, &run);
     assert_eq!(kernel.spec().rung, Rung::L0);
-    assert_eq!(run.credit, L0Credit::DecisionOnly);
     let [gas, light, heavy] = run.output.outlets.as_slice() else {
         panic!("gas and two oils");
     };

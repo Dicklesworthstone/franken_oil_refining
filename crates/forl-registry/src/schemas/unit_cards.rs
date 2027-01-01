@@ -5,6 +5,7 @@
 //! - `unit_cards/kind`: the card's id names none of the 25 kinds of unit;
 //! - `unit_cards/service`: a hydrotreater, a lube step or a header that does not say which, or another unit that does;
 //! - `unit_cards/unsourced`: a model that neither names a source nor says what it assumes;
+//! - `unit_cards/truth`: a planner's card that names no other card of its unit, or a card above level 0 that names one;
 //! - `unit_cards/equation`: a reaction or a formula that cannot be read, or a molecule that is only on one of the two lists;
 //! - `unit_cards/proof`: reactions without the digest of their balance, a digest without reactions, or another than the one worked out again.
 //!
@@ -76,6 +77,15 @@ pub const UNIT_SERVICES: [(&str, &[&str]); 3] = [
     ),
 ];
 
+/// What somebody can earn by knowing a unit better than its planner does (§13.4, §24.3).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum LeverCredit {
+    /// The unit runs by a deeper model than the planner's.
+    Full,
+    /// The unit runs by the planner's own vector, so only what is decided counts.
+    DecisionOnly,
+}
+
 /// Atomic numbers and how many atoms of each, in the order of the numbers.
 pub type Formula = Vec<(u8, u16)>;
 
@@ -100,6 +110,8 @@ pub struct UnitCardRow {
     pub rests_on: Vec<String>,
     /// What nobody measured.
     pub assumed: Option<String>,
+    /// For a vector that only a planner reads: the card by which the unit runs.
+    pub truth: Option<UnitCardId>,
     pub species: BTreeMap<SpeciesToken, Formula>,
     pub reactions: Vec<UnitReactionRow>,
     /// Of the balance of `reactions`.
@@ -118,6 +130,9 @@ impl UnitCardRow {
         text(&self.rests_on.len().to_string());
         self.rests_on.iter().for_each(|case| text(case));
         text(self.assumed.as_deref().unwrap_or(""));
+        if let Some(truth) = &self.truth {
+            text(truth.as_str());
+        }
         for (name, formula) in &self.species {
             text(name.as_str());
             for (z, count) in formula {
@@ -131,6 +146,18 @@ impl UnitCardRow {
         UnitCardRef {
             id: self.id.clone(),
             digest: Digest32::of("forl.unit-card.v1", &body.into_bytes()),
+        }
+    }
+
+    /// The rung of the model by which the unit runs, `l0` to `l3`.
+    pub fn truth_rung(&self) -> &str {
+        rung(self.truth.as_ref().unwrap_or(&self.id))
+    }
+
+    pub fn credit(&self) -> LeverCredit {
+        match self.truth_rung() {
+            "l0" => LeverCredit::DecisionOnly,
+            _ => LeverCredit::Full,
         }
     }
 
@@ -153,6 +180,10 @@ impl UnitCardRow {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct UnitCardRows {
     pub cards: Vec<UnitCardRow>,
+}
+
+fn rung(id: &UnitCardId) -> &str {
+    id.as_str().split(':').nth(2).unwrap_or_default()
 }
 
 /// `C2H6` is two carbons and six hydrogens.
@@ -237,6 +268,17 @@ fn card(mut o: Obj<'_>) -> R<UnitCardRow> {
         let said = "the published cases that the model rests on, or what it assumes";
         return Err(o.invariant("unit_cards/unsourced", "rests_on", said));
     }
+    let truth = o.opt_str("truth")?;
+    let truth = truth.map(|text| UnitCardId::parse(&text).map_err(|_| text));
+    let truth = match truth.transpose() {
+        Ok(Some(truth)) if rung(&id) != "l0" || rung(&truth) == "l0" => Err(truth.as_str().into()),
+        other => other,
+    };
+    let truth = truth.map_err(|text| {
+        let said =
+            format!("{text:?}: a card of level 0 names a deeper one, and no other card does");
+        o.invariant("unit_cards/truth", "truth", said)
+    })?;
     let bad = |o: &Obj<'_>, key: &str, said: String| o.invariant("unit_cards/equation", key, said);
     let mut species = BTreeMap::new();
     let mut reactions = Vec::new();
@@ -285,6 +327,7 @@ fn card(mut o: Obj<'_>) -> R<UnitCardRow> {
         energy_ref,
         rests_on,
         assumed,
+        truth,
         species,
         reactions,
         proof,
@@ -318,6 +361,17 @@ impl RegistrySchema for UnitCardTable {
             cards.push(row);
         }
         root.finish()?;
+        let lost = cards.iter().find(|row| {
+            let runs = |truth: &UnitCardId| {
+                let one = cards.iter().find(|one| one.id == *truth);
+                one.is_some_and(|one| (one.kind, one.service) == (row.kind, row.service))
+            };
+            !row.truth.as_ref().is_none_or(runs)
+        });
+        if let Some(row) = lost {
+            let (id, said) = (row.id.as_str(), "no card here for the same kind of unit");
+            return Err(invariant(NAME, "unit_cards/truth", id, "truth", said));
+        }
         Ok(UnitCardRows { cards })
     }
 

@@ -64,7 +64,9 @@ rows. BD-032 compiles the owner-ruling lint that BD-001's Day-1 checker anticipa
   the same table, except for its hydrogen: it takes the edition's 1.008.
 - `unit_cards` (BD-111; §16.2.6, §14.13) says what model stands behind a unit of one of the 25 kinds (`unit_cards/kind`), and for a
   hydrotreater, a lube step and a header also what it works on (`unit_cards/service`). A row names the zero of its heats and the published
-  cases that the model rests on, or what it assumes (`unit_cards/unsourced`). Reactions are written as equations over molecules with their
+  cases that the model rests on, or what it assumes (`unit_cards/unsourced`). A vector that only a planner reads names the deeper card by which the
+  unit runs (`unit_cards/truth`). `UnitCardRow::truth_rung` and `UnitCardRow::credit` are what a `LeverRungMap` needs of it (§24.3): who knows a
+  unit better than its planner earns something only where the unit runs by another model. Reactions are written as equations over molecules with their
   formulas (`unit_cards/equation`) and stand beside the digest of their balance (`unit_cards/proof`). forl-unitops works that balance out
   again when it loads the cards and holds it against the row with `UnitCardRow::confirm`. `UnitCardRow::card` is the card of the receipts.
 - `units` (BD-043.1; §57.4) is rendered from forl-qty's table and is not written by hand; that crate's

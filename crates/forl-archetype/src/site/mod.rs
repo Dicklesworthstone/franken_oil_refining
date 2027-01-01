@@ -227,7 +227,7 @@ fn gases() -> Vec<refinery::Gas> {
 }
 
 /// A unit's card of level 0 by its row in `registries/unit_cards.toml`. Of what a reaction takes, `drives` picks the one that decides how far it goes.
-fn conversion_card(
+pub(crate) fn conversion_card(
     basis: &refinery::Basis,
     id: &str,
     component: impl Fn(&str) -> ComponentIx,

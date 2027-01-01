@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# BD-119 end to end, as far as it goes: units told by a vector of yields, whose atoms close. A hydrocracker, a visbreaker, a deasphalter,
-# an extraction of lubricating oil, an asphalt still, an alkylation and an isomerization stand on printed runs, and a polymerization on a guess. Every other unit of level 0 is still to come, and with it
-# the bead's other criteria.
+# BD-119 end to end: units told by a vector of yields, whose atoms close. A hydrocracker, a visbreaker, a deasphalter, an extraction of lubricating
+# oil, an asphalt still, an alkylation and an isomerization stand on printed runs, and a polymerization on a guess. For every unit of the refinery itself
+# a planner has a vector from two of its hours.
 # The tests that carry the criteria pass, each by its name, wherever they stand.
 #
 # Usage: scripts/e2e/bd_119_l0_skeleton.sh [OUT]. OUT is evidence/BD-119 if nothing is said. For budget, exit codes and files see named_tests.py.
@@ -15,6 +15,8 @@ forl-archetype bd_119_visbreaker a_tenth_of_the_printed_sulfur_closes_the_balanc
 forl-archetype bd_119_isomerization the_unit_gives_back_the_printed_points a_point_left_out_is_foretold_by_the_others the_first_reactor_is_near_equilibrium_and_the_second_is_not one_point_and_equilibrium_foretell_the_first_reactor no_atom_and_no_joule_is_lost normal_pentane_would_warm_the_first_reactor_a_little_more_than_the_page_says what_was_not_tried_is_refused the_card_says_what_it_rests_on
 forl-archetype bd_119_blower the_oxygen_follows_from_what_the_gas_still_held oxygen_foretells_the_hardness_at_another_temperature two_stills_use_more_oxygen_for_the_same_hardness no_atom_and_no_joule_of_the_asphalt_is_lost hydrogen_alone_is_less_than_what_a_still_loses more_oxygen_than_was_tried_is_refused the_card_says_what_it_rests_on
 forl-archetype bd_119_polymerization what_reacts_is_what_is_made the_same_olefins_make_less_than_half_as_much_as_in_an_alkylation no_atom_and_no_joule_is_lost longer_chains_give_off_more_heat the_card_says_what_it_rests_on
+forl-archetype bd_119_planner the_table_is_what_the_refinery_does both_hours_come_back_through_the_whole_chain every_atom_of_the_crude_leaves_somewhere between_the_two_hours_the_planner_is_nearly_right a_lever_is_not_in_the_table a_crude_beyond_the_table_has_no_plan a_row_says_by_what_its_unit_runs
+forl-registry bd_111_unit_cards a_planner_s_card_names_the_card_by_which_its_unit_runs
 forl-thermo-bridge records the_records_are_nasas
 forl-archetype limits every_unit_of_a_kind_runs_on_a_card_of_the_table
 forl-archetype unit_cards every_case_and_source_of_a_row_stands_in_the_plants_files

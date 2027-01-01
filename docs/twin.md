@@ -88,6 +88,7 @@ unit names that row (BD-111).
 | Asphalt still | 0 | Water for the oxygen that the air loses, and hardness by that oxygen, from one run at 200 °C in a stirred laboratory still. It foretells where a run at 250 °C softens within 1.7 °C. By the air alone the two are 9.7 °C apart. Two other stills harden by a half and by three quarters of what it says | Carbon dioxide, the oil that the air carries off, and a law for stills of other shapes |
 | Alkylation | 0 | One isobutane for each olefin, and two for the 4.8% of the propylene that becomes propane. The isobutane comes out 2.0% and the alkylate 1.2% above the licensor's balance, and neither was told | A plant's own day, and the heats of the liquids |
 | Polymerization | 0 | Unverified. 89% of every olefin joins another of its kind, which is what a pilot plant converted of propylene to a heavier product. What is made weighs what reacted | Everything: a plant's feed and products |
+| A planner's view of each unit | 0 | Yields from two hours of this refinery, on Leona and with a fifth of Merey. A test holds the table against the refinery itself. Between the two no stream is off by more than 0.25%, and what comes of the naphtha by 2.63% | Vectors of a real planner, and levers in them |
 | Isomerization | 0 | Two straight lines for each of Sisak's two reactors, through five printed points each. Four points foretell the fifth within 0.5 points in the first reactor and within 2.6 in the second. By NASA's data the first stands at 96% of equilibrium, and one of its points and that equilibrium foretell the other four within 0.3 | Methylpentanes, rings and benzene, and a kinetic model |
 | Tanks | 0 | Stocks balance exactly. No loss to the air is computed | The EPA's loss equations, against the tanks below |
 | Hydrotreater, ageing | 2 | The catalyst's activity falls and the heater follows. A closed form gives the same temperatures. Set on the first 216 days of a diesel unit it misses what came next: the unit's ageing rose from 1.1 to 5.6 °F a month when it made cleaner diesel, the model's did not | A record that prints temperature, sulfur and hydrogen day by day |
@@ -3144,6 +3145,33 @@ cells before one of them gets less water than the pilot tower ever had.
 **What is not there.** How long it takes to come down, tanks for the acid water or for the oils between two units, and a second grade of crude with less sulfur, which is what a refinery would also try. The vacuum tower has
 no least feed, because its pressure drop was printed for no single tray. A burner's least fire and a compressor's surge are missing too: no printed number was found. Below the usual crude the law of the diesel's bed is used
 down to 1.22 volumes of oil an hour over one of catalyst, the lowest load of the pilot plant that it comes from. At the usual crude its range is that of Bandar Abbas's own runs, as before.
+
+### What a planner sees of this refinery
+
+Whoever buys crude for a refinery doesn't run its towers. They have a table of what each unit made before. FORL has one now too (BD-119): every stream in two hours of the refinery, one on Leona and one with a fifth of
+Merey. From the elements of a crude between the two it tells every stream behind it, unit by unit, and no atom is lost on the way. It runs no tower and no reactor for that.
+
+A tenth of Merey stands in neither hour. Held against the refinery itself, in tons an hour:
+
+| Stream | The refinery | The planner is off by | Leona's yields would be off by |
+|---|---|---|---|
+| Residue of the crude tower | 425.68 | 0.00 | −9.54 |
+| Vacuum residue | 201.97 | −0.01 | −6.53 |
+| Coke | 57.22 | −0.02 | −3.11 |
+| Cracked gasoline | 98.82 | 0.00 | −1.31 |
+| Kerosene | 44.91 | 0.00 | +2.23 |
+| Diesel | 107.11 | 0.00 | +2.45 |
+| Reformate | 38.10 | −0.29 | +2.82 |
+| LPG of the reformer | 7.84 | +0.21 | +0.87 |
+
+- **Between two crudes that it knows, the planner is as good as the refinery.** It reads each unit's yields along a line over the sulfur of its feed. Nothing is off by more than 0.25%, apart from what comes of the naphtha.
+  Naphtha holds no sulfur, so those units keep Leona's yields, and the reformer's LPG is 2.6% too much. A mixture of the same two crudes is an easy test. A third crude would be a harder one.
+- **What it can't see is a lever.** Let the crude tower draw 15% less kerosene. The planner still counts on 7.07 t/h that aren't drawn, and expects 7.01 t/h too little vacuum residue and 0.63 t/h too little coke.
+- **That is what a manager can still find out.** So each of these vectors names the card by which the refinery itself runs the unit. Knowing a unit better than the planner can earn something only where the two differ.
+  The eight kinds of unit that FORL runs by a vector alone earn nothing that way.
+- **A crude outside the table is refused.** One percent less sulfur than Leona is enough.
+
+`cargo test --locked -p forl-archetype --test bd_119_planner -- --nocapture` prints these numbers.
 
 ### What is a barrel of Merey worth here?
 

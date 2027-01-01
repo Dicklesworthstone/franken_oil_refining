@@ -23,6 +23,7 @@ pub use super::site;
 
 use forl_flowsheet::RunError;
 use site::cooling::Uncooled;
+use site::own_gas::OwnGas;
 use site::pumps::Unlifted;
 use site::refinery::{Basis, ExampleError, Site};
 use site::{Hour, Whole, cooling, crudes, gas_machines, own_gas, pumps, sulfur, tonnes, weeping};
@@ -150,7 +151,8 @@ pub fn rows_of(basis: &Basis, whole: &Whole<'_>) -> Result<Vec<Row>, Refusal> {
         let name = format!("product.{}", name.replace(' ', "_"));
         rows.push((name, tonnes(basis, stream), "t/h"));
     }
-    powered(basis, whole, &mut rows)?;
+    let own = own_gas::run(basis, whole, &site::parted(basis, whole)).map_err(refusal)?;
+    rows.extend(powered(basis, whole, &own)?);
     Ok(rows)
 }
 
@@ -175,9 +177,8 @@ fn treated(basis: &Basis, whole: &Whole<'_>, rows: &mut Vec<Row>) -> Result<(), 
 }
 
 /// Steam and electricity.
-fn powered(basis: &Basis, whole: &Whole<'_>, rows: &mut Vec<Row>) -> Result<(), Refusal> {
-    let own = own_gas::run(basis, whole, &site::parted(basis, whole)).map_err(refusal)?;
-    rows.push(("sulfur_made".into(), sulfur::tonnes(&own.sulfur), "t/h"));
+pub fn powered(basis: &Basis, whole: &Whole<'_>, own: &OwnGas) -> Result<Vec<Row>, Refusal> {
+    let mut rows = vec![("sulfur_made".into(), sulfur::tonnes(&own.sulfur), "t/h")];
     let uncooled = |error: Uncooled| {
         let code = match &error {
             Uncooled::Water(error) => error.refusal_code(),
@@ -185,8 +186,8 @@ fn powered(basis: &Basis, whole: &Whole<'_>, rows: &mut Vec<Row>) -> Result<(), 
         };
         (code, format!("{error:?}"))
     };
-    let others = cooling::others_w(whole, &own).map_err(|error| uncooled(error.into()))?;
-    let lifted = pumps::run(basis, whole, &own, others.iter().sum());
+    let others = cooling::others_w(whole, own).map_err(|error| uncooled(error.into()))?;
+    let lifted = pumps::run(basis, whole, own, others.iter().sum());
     let lifted = lifted.map_err(|error| {
         let code = match &error {
             Unlifted::Water(error) => error.refusal_code(),
@@ -194,7 +195,7 @@ fn powered(basis: &Basis, whole: &Whole<'_>, rows: &mut Vec<Row>) -> Result<(), 
         };
         (code, format!("{error:?}"))
     })?;
-    let shed = cooling::run(whole, &own, &lifted, 0).map_err(uncooled)?;
+    let shed = cooling::run(whole, own, &lifted, 0).map_err(uncooled)?;
     let turned = own.steam.mains.watt();
     let pushed: f64 = own.pushed.iter().map(gas_machines::Pushed::watt).sum();
     let lifted: f64 = lifted.iter().map(pumps::Lifted::wire_w).sum();
@@ -212,5 +213,5 @@ fn powered(basis: &Basis, whole: &Whole<'_>, rows: &mut Vec<Row>) -> Result<(), 
         rows.push((name.into(), watt / 1e6, "MW"));
     }
     rows.push(("steam_left".into(), own.steam.left() / 1e3, "t/h"));
-    Ok(())
+    Ok(rows)
 }

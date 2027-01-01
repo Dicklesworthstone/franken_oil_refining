@@ -17,7 +17,7 @@
 use crate::coker::kernel::{ELEMENTS, UMOL, extents, grams, reactions, whole};
 use forl_balance::attributed_reaction::AttributedReactionCard;
 use forl_balance::{ApportionmentError, ApportionmentReceipt, ModelWeights};
-use forl_unitops::l0::{L0ConversionError, L0Credit, L0Mode, L0Variable, delta_base};
+use forl_unitops::l0::{L0ConversionError, L0Mode, L0Variable, delta_base};
 use forl_unitops::network::caloric::{CaloricError, CaloricPackage, CaloricPhase};
 use forl_unitops::network::limits::LimitUse;
 use forl_unitops::network::published::ModelError;
@@ -169,8 +169,6 @@ pub struct YieldRun {
     pub hydrogen: f64,
     /// Kilograms of oxygen gas that 100 kg of oil used up.
     pub oxygen: f64,
-    /// A planner and the truth read the same vector, so nobody earns anything for knowing this unit better.
-    pub credit: L0Credit,
 }
 
 pub struct YieldKernel<'a> {
@@ -565,7 +563,6 @@ impl<'a> YieldKernel<'a> {
             made,
             hydrogen,
             oxygen: burned,
-            credit: L0Credit::DecisionOnly,
         })
     }
 
