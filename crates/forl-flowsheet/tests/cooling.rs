@@ -573,7 +573,13 @@ fn the_air_for_a_wanted_cold_water() {
     assert_eq!(refused.refusal_code(), Some(106));
 }
 
-type Settled = (&'static Basis, Whole<'static>, OwnGas, [f64; 19], Cooled);
+type Settled = (
+    &'static Basis,
+    Whole<'static>,
+    OwnGas,
+    [f64; TAKEN.len()],
+    Cooled,
+);
 
 /// The usual hour, in the air of the day's first.
 fn settled() -> &'static Settled {
@@ -637,6 +643,10 @@ fn every_joule_has_a_taker() {
     // The sulfur plant gives its heat to the boilers' water, and what steam warms there comes back with it.
     let steam: f64 = own.steam.condensed.iter().map(|one| one.1).sum();
     let steam = steam - own.sulfur.train.warmed_j.iter().sum::<f64>();
+    // The unit for its tail gas takes steam too, and gives heat to this water itself (RC-68).
+    let cleaned = &own.sulfur.cleaned;
+    let steam = steam - cleaned.warmed_j - cleaned.reboiled_j;
+    assert_eq!(heats[18], cleaned.cooled_j / HOUR_S);
     let units = "TOWER OVERHEAD DEHEXANIZER VACUUM COKER CRACKER GASPLANT REFORMER REFSEP RECONTACT1 RECONTACT2 STABILIZER SPLITTER LIGHTCOOLER HEAVYCOOLER SHIFT KNOCKOUT PSA HYDROTREATER HTSEP REGENERATOR";
     let units: f64 = units.split(' ').map(kept).sum();
     let behind = own
@@ -673,7 +683,7 @@ fn every_joule_has_a_taker() {
         all / 1e6,
         cooled.water_kg_s,
         machines / 1e6,
-        heats[18] / 1e6,
+        heats[19] / 1e6,
         100.0 * records
     );
     println!(
@@ -690,7 +700,7 @@ fn every_joule_has_a_taker() {
 }
 
 /// The fewest cells that can cool this heat in this air. Each may get no more water than the fill's law covers, and no less.
-fn cells_for(heats: [f64; 19], weather: Weather) -> f64 {
+fn cells_for(heats: [f64; TAKEN.len()], weather: Weather) -> f64 {
     let water = water_kg_s(heats.iter().sum()).unwrap();
     let range = ALMERIA.water_kg_s.map(|each| water / each);
     zero([range[1] * 1.001, range[0] / 1.001], |cells| {
@@ -705,7 +715,7 @@ fn cells_for(heats: [f64; 19], weather: Weather) -> f64 {
 /// The hour that `HARDEST_W` stands for needs every cell. That no other hour needs more, a day shows: it would be refused.
 #[test]
 fn the_hardest_hour_needs_every_cell() {
-    let mut heats = [0.0; 19];
+    let mut heats = [0.0; TAKEN.len()];
     heats[0] = HARDEST_W;
     let least = cells_for(heats, weather(18));
     let tower = in_air(heats, weather(18), CELLS).unwrap();

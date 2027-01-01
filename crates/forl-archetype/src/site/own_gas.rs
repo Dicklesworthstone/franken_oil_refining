@@ -9,7 +9,8 @@
 //!                     stabilizer's vapor, hydrogen purifier's tail gas ─┘
 //! ```
 //!
-//! What both regenerators drive out goes to the sulfur plant, whose burner is one more fire and whose boiler makes steam: `sulfur.rs` (RC-60).
+//! What both regenerators drive out goes to the sulfur plant, whose burner is one more fire and whose boiler makes steam: `sulfur.rs` (RC-60). A unit behind it
+//! cleans its tail gas: `tail_gas.rs` (RC-68).
 //!
 //! - **It runs behind the refinery**, as the hydrogen plant's furnace does. Nothing of it goes back into the oil.
 //! - **The wash** is FORL's first amine circuit once more, at the gas plant's pressure, with as many circuits side by side as give the solvent the same
@@ -38,6 +39,7 @@ use super::naphtha_treater::{self, Treated};
 use super::preheat::{self, Leaves, ORDER, Preheat, preheat};
 use super::refinery::{self, ExampleError, Kernels, id, joints, port, reformer_drums, settle};
 use super::sulfur::{self, Plant};
+use super::tail_gas;
 use super::warmth::{self, TAKERS, Warmth};
 use super::{Basis, WATER_KG, Whole, ZERO_K, coked, gravity, pumps, tonnes};
 use forl_flowsheet::coker::GRAVITY;
@@ -133,8 +135,9 @@ pub const GASES: [(Place, &str, Place); 4] = [
     (("REGENERATOR", 1), "acid gas", (sulfur::UNIT, 2)),
 ];
 
-pub const PRODUCTS: [(&str, &str, usize); 14] = [
+pub const PRODUCTS: [(&str, &str, usize); 15] = [
     ("sulfur", sulfur::UNIT, 1),
+    ("sour water of the tail gas unit", sulfur::UNIT, 2),
     ("flue gas of the crude heater", FIRES[0].0, 0),
     ("flue gas of the vacuum heater", FIRES[1].0, 0),
     ("flue gas of the reformer's heater 1", FIRES[2].0, 0),
@@ -522,7 +525,7 @@ fn wash(
     settle(basis, WIRING, &kernels, feeds, &opening, &case)
 }
 
-/// Burns the mixed gas, each heater its part, and one of them under the tail gas of the sulfur plant, which has the `acid` gases.
+/// Burns the mixed gas, each heater its part, and one of them under what is left of the tail gas of the sulfur plant, which has the `acid` gases.
 fn burn(
     basis: &Basis,
     gas: &ProcessStream,
@@ -542,12 +545,12 @@ fn burn(
     for ((name, _, stack), one) in FIRES.iter().zip(fired) {
         let (card, kept, more) = match *name {
             sulfur::UNIT => {
-                let card = basis.unit("card:sru:l1:claus-at-equilibrium@1.0.0");
-                (card, Some(plant.kept), plant.air.iter().sum())
+                let card = basis.unit("card:sru:l1:claus-at-equilibrium@1.1.0");
+                (card, &plant.kept[..], plant.air.iter().sum())
             }
             _ => {
                 let card = basis.card(&format!("{}:l1", name.to_lowercase()));
-                (card, None, 0.0)
+                (card, &[][..], 0.0)
             }
         };
         let kelvin = stack.kelvin;
@@ -701,15 +704,18 @@ fn needs(
         let heat = run.evaluation.utilities.heating_j as f64;
         reboilers.push((name, heat, run.regeneration.reboiler_k));
     }
-    for (name, (joule, kelvin)) in ["SULFUR/heater.1", "SULFUR/heater.2"].into_iter().zip(
-        plant_of_sulfur
-            .train
-            .warmed_j
-            .into_iter()
-            .zip(sulfur::BEDS_K),
-    ) {
-        reboilers.push((name, joule, kelvin));
-    }
+    let [first, second] = plant_of_sulfur.train.warmed_j;
+    let cleaned = &plant_of_sulfur.cleaned;
+    reboilers.extend([
+        ("SULFUR/heater.1", first, sulfur::BEDS_K[0]),
+        ("SULFUR/heater.2", second, sulfur::BEDS_K[1]),
+        ("SULFUR/heater.3", cleaned.warmed_j, tail_gas::BED_K),
+        (
+            "SULFUR/regenerator",
+            cleaned.reboiled_j,
+            cleaned.regenerated.reboiler_k,
+        ),
+    ]);
     // Where hot products are not enough. An hour in which they are asks for no steam here.
     let warmth = warmth::run(whole, train, columns.each_ref())?;
     let helped = TAKERS.into_iter().zip(warmth.rest);
@@ -904,10 +910,15 @@ impl OwnGas {
         products.collect()
     }
 
-    /// What a fire of [`FIRES`] gives to anything but its walls, J: a heater to its tubes, and the sulfur plant to the boilers' water.
+    /// What a fire of [`FIRES`] gives to anything but its walls, J: a heater to its tubes, and the sulfur plant to the boilers' water and the cooling water,
+    /// less what it takes from steam.
     pub fn given_j(&self, fire: usize) -> f64 {
         match fire {
-            SULFUR => self.sulfur.gives_j - self.sulfur.train.warmed_j.iter().sum::<f64>(),
+            SULFUR => {
+                let (plant, cleaned) = (&self.sulfur, &self.sulfur.cleaned);
+                let warmed_j = plant.train.warmed_j.iter().sum::<f64>() + cleaned.warmed_j;
+                plant.gives_j + cleaned.cooled_j - warmed_j - cleaned.reboiled_j
+            }
             _ => self.fired[fire].given_j,
         }
     }
@@ -1013,13 +1024,28 @@ pub fn report(basis: &Basis, own: &OwnGas) -> Vec<refinery::Line> {
         2,
         vec![
             ("sulfur_t_h", sulfur::tonnes(&own.sulfur)),
-            ("recovered", train.recovered()),
+            ("recovered", own.sulfur.recovered()),
+            ("recovered_by_the_beds", train.recovered()),
             ("made_in_the_furnace", sulfur::made_in_the_furnace(train)),
             ("furnace_c", train.furnace_k - ZERO_K),
             ("first_bed_c", train.beds_k[0] - ZERO_K),
             ("second_bed_c", train.beds_k[1] - ZERO_K),
             ("steam_mw", megawatts(own.sulfur.gives_j)),
             ("sulfur_dioxide_kg_h", kmol(left, SO2) * 64.058),
+        ],
+    ));
+    let cleaned = &own.sulfur.cleaned;
+    lines.push(line(
+        "TAILGASUNIT",
+        "chemical equilibrium in a bed, and a closed circuit of amine",
+        1,
+        vec![
+            ("bed_c", cleaned.bed_k - ZERO_K),
+            ("hydrogen_sulfide_before_ppm", 1e6 * cleaned.sour()),
+            ("hydrogen_sulfide_behind_ppm", 1e6 * cleaned.absorbed.h2s),
+            ("steam_mw", megawatts(cleaned.warmed_j + cleaned.reboiled_j)),
+            ("cooling_water_mw", megawatts(cleaned.cooled_j)),
+            ("sour_water_t_h", cleaned.water * 18.015e-6),
         ],
     ));
     let e = &own.exchanged;

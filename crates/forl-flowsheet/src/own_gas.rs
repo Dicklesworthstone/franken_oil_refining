@@ -345,10 +345,10 @@ impl UnitKernel for SetAside<'_> {
     }
 }
 
-/// Sulfur that a sulfur plant keeps out of its chimney.
+/// A liquid that a sulfur plant keeps out of its chimney.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Kept {
-    /// S8, which needs a record as a liquid.
+    /// S8 or water. It needs a record as a liquid.
     pub ix: ComponentIx,
     pub umol: i64,
     pub kelvin: f64,
@@ -356,7 +356,8 @@ pub struct Kept {
 
 /// Inlets: gas and air. The outlet is the flue gas in the chimney. The heat that leaves the unit is that of the tubes and the walls together.
 ///
-/// A sulfur plant ([`FireKernel::keeping`]) is such a fire too, with two more inlets for its acid gases and liquid sulfur as its second outlet.
+/// A sulfur plant ([`FireKernel::keeping`]) is such a fire too, with two more inlets for its acid gases and one more outlet for each liquid
+/// that it keeps.
 pub struct FireKernel<'a> {
     spec: KernelSpec,
     smoke: Smoke,
@@ -364,7 +365,7 @@ pub struct FireKernel<'a> {
     weights: &'a AtomicWeights,
     caloric: &'a CaloricPackage,
     stack_k: f64,
-    kept: Option<Kept>,
+    kept: Vec<Kept>,
 }
 
 /// What passes a fire unburned: parts of a micromole.
@@ -379,7 +380,7 @@ impl<'a> FireKernel<'a> {
         caloric: &'a CaloricPackage,
         stack_k: f64,
     ) -> Result<Self, ModelError> {
-        Self::keeping(layout, source, smoke, weights, caloric, stack_k, None)
+        Self::keeping(layout, source, smoke, weights, caloric, stack_k, &[])
     }
 
     pub fn keeping(
@@ -389,9 +390,9 @@ impl<'a> FireKernel<'a> {
         weights: &'a AtomicWeights,
         caloric: &'a CaloricPackage,
         stack_k: f64,
-        kept: Option<Kept>,
+        kept: &[Kept],
     ) -> Result<Self, ModelError> {
-        if !(stack_k.is_finite() && stack_k >= START_K) || kept.is_some_and(|one| one.umol < 0) {
+        if !(stack_k.is_finite() && stack_k >= START_K) || kept.iter().any(|one| one.umol < 0) {
             return Err(ModelError::InvalidOperation);
         }
         let mut parameters = Encoder::new();
@@ -409,12 +410,12 @@ impl<'a> FireKernel<'a> {
             parameters.field(&ix.0.to_le_bytes());
         }
         parameters.field(&stack_k.to_bits().to_le_bytes());
-        if let Some(Kept { ix, umol, kelvin }) = kept {
+        for Kept { ix, umol, kelvin } in kept {
             parameters.field(&ix.0.to_le_bytes());
             parameters.field(&umol.to_le_bytes());
             parameters.field(&kelvin.to_bits().to_le_bytes());
         }
-        let more = usize::from(kept.is_some());
+        let sour = if kept.is_empty() { 0 } else { 2 };
         let spec = KernelSpec {
             card: bind_card(
                 &source,
@@ -422,8 +423,8 @@ impl<'a> FireKernel<'a> {
                 &parameters.into_bytes(),
             )?,
             rung: Rung::L1,
-            inlet_count: 2 + 2 * more,
-            outlet_count: 1 + more,
+            inlet_count: 2 + sour,
+            outlet_count: 1 + kept.len(),
             holdup_count: 0,
             sink_count: 0,
         };
@@ -436,22 +437,21 @@ impl<'a> FireKernel<'a> {
             weights,
             caloric,
             stack_k,
-            kept,
+            kept: kept.to_vec(),
         })
     }
 
     /// Whole micromoles of each element that may burn, and the nanomoles beside them, which pass the fire.
-    fn atoms(
-        &self,
+    fn atoms<'s>(
         layout: &ComponentLayout,
-        streams: &[ProcessStream],
+        inventories: impl IntoIterator<Item = &'s StreamInventory>,
     ) -> Result<([i64; 7], Beside), ModelError> {
         let (mut found, mut beside) = ([0_i64; 7], Vec::new());
-        for stream in streams {
-            if stream.inventory.traces().values().any(|&n| n != 0) {
+        for inventory in inventories {
+            if inventory.traces().values().any(|&n| n != 0) {
                 return Err(ModelError::TraceInventory);
             }
-            for (&ix, amount) in stream.inventory.rows() {
+            for (&ix, amount) in inventory.rows() {
                 match *amount {
                     MaterialAmount::Species { umol, carry_nmol } => {
                         let slot = layout.slots().iter().find(|slot| slot.0 == ix);
@@ -485,17 +485,31 @@ impl<'a> FireKernel<'a> {
         Ok((found, beside))
     }
 
+    /// The liquids that stay out of the chimney.
+    fn liquids(&self, layout: &ComponentLayout) -> Result<Vec<StreamInventory>, ModelError> {
+        let each = self.kept.iter().map(|&Kept { ix, umol, .. }| {
+            let carry_nmol = 0;
+            let row = (ix, MaterialAmount::Species { umol, carry_nmol });
+            Ok(StreamInventory::new(layout, [row], [])?)
+        });
+        each.collect()
+    }
+
     /// What comes out of the fire, and how near it was to too little air.
     fn flue(
         &self,
         layout: &ComponentLayout,
         inputs: &[ProcessStream],
     ) -> Result<(StreamInventory, LimitUse), ModelError> {
-        let ([c, h, s, n, o, ..], beside) = self.atoms(layout, inputs)?;
-        let s = s - self.kept.map_or(0, |one| 8 * one.umol); // numbers: exact
-        if s < 0 {
+        let (mut burnt, beside) = Self::atoms(layout, inputs.iter().map(|one| &one.inventory))?;
+        let (stays, _) = Self::atoms(layout, &self.liquids(layout)?)?;
+        for (atoms, stays) in burnt.iter_mut().zip(stays) {
+            *atoms -= stays;
+        }
+        if burnt.iter().any(|&atoms| atoms < 0) {
             return Err(ModelError::InvalidOperation);
         }
+        let [c, h, s, n, o, ..] = burnt;
         let water = 2 * (h / 4);
         let left = o - 2 * (c + s) - water;
         if left < 0 {
@@ -588,11 +602,8 @@ impl UnitKernel for FireKernel<'_> {
             inventory,
             enthalpy: priced.enthalpy,
         }];
-        if let Some(Kept { ix, umol, kelvin }) = self.kept {
-            let carry_nmol = 0;
-            let row = (ix, MaterialAmount::Species { umol, carry_nmol });
-            let inventory = StreamInventory::new(layout, [row], [])?;
-            let (weights, liquid) = (self.weights, CaloricPhase::Liquid);
+        for (inventory, one) in self.liquids(layout)?.into_iter().zip(&self.kept) {
+            let (weights, liquid, kelvin) = (self.weights, CaloricPhase::Liquid, one.kelvin);
             let priced =
                 (self.caloric).evaluate(layout, &inventory, weights, kelvin, STACK_PA, liquid)?;
             outlets.push(ProcessStream {

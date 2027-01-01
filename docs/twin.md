@@ -81,7 +81,8 @@ unit names that row (BD-111).
 | Gas plant | 1 | A drum, an absorber, a desorber, a stabilizer and a second absorber, every balance on every stage, FrankenSim's equation of state, published constants. Nothing is fitted. A forecast for a plant in China, stamped before the answers were read, misses its eight temperatures by 24.0 K, where 5 were allowed and a rival without any column misses by 14.2. Most of it is the foot of one tower, for which the paper prints 56.3 °C in one table and 120.5 in another. The four products come within 1.5 t/h, where 3.1 were allowed and a sharp cut misses by 1.9 (RC-33.67, below). The same columns, foretold for ENAP's refinery at Bío Bío in Chile, hold on the design (seven temperatures within 2.2 K, two recycles within 8.1 in 100) and on four temperatures of a measured day (4.0 K). They fail on that day's fuel gas: 15.5 in 100 too much, where 5 were allowed (RC-33.69, below). Since RC-33.68 it stands in FORL's refinery, behind its cracker and its coker | Trays that weep, and water. A measured day whose flows close. A main fractionator that takes the wash oil back |
 | Sour water stripper | 2 | A published equilibrium (Wilson 1980) that returns the report's own results, in a column of trays; SciPy gives the same columns. Nothing is fitted but one tray efficiency. At the 11 towers of the 1972 survey without a condenser it is off by a typical factor of 6.5 in ammonia, where "every tower lets the same share through" is off by 5.0. One tower does that: without it the factors are 2.1 and 5.4. At the 9 with a condenser it is worse than that simple guess, 9.2 against 4.9. **Hydrogen sulfide is far worse**: typical factors of 970 without and 2,400 with a condenser, where the simple guess has 16. One tower in each group makes most of that, where the column leaves practically none and the plant left 5 and 0.1 ppm; four towers with a condenser come out 27 to 130 times too high. Without tower 47 the open ones stand at 4.9 against 16. (A typical factor weighs the large misses, by the root mean square of the logarithm. By the plain mean the open towers' ammonia is off by 3.0, like the guess.) So it does not predict yet | Towers whose steam and acids were measured, not worked out |
 | Sulfur plant | 2 | A furnace, two beds and three condensers. What the gases become follows from free energies, with NASA's records, and SciPy finds the same. Nothing is fitted. Beside a refinery's plant in the Middle East it is 2 °C too cold behind the first bed and 59 °C in the furnace. That was no forecast (RC-60, below) | A plant whose temperatures and sulfur were not known here before |
-| Desalter, tail gas unit, pressure-swing unit | 0 | Supplied removal curves. The two pressure-swing units of the refinery below recover 89% of the hydrogen, as IEAGHG prints for a steam reformer's gas. How they split the other gases is assumed | Set the curves on the plants below, and say what stays unknown |
+| Tail gas unit | 1 | A bed at equilibrium that turns what the sulfur plant leaves into hydrogen sulfide, a quench, and one of FORL's amine circuits that sends it back. SciPy gives the same numbers. Nothing is fitted, and the solvent's flow and every temperature are chosen. EPA had such units tested in 1974 and 1982. The forecast for them held on hydrogen sulfide and on the chimney, where a factor of 3 was allowed and FORL's own range is ten times wider than that. It failed on carbonyl sulfide: 1.4 ppm, where three plants show 15 (RC-68, below) | A unit that prints its solvent, steam and temperatures beside its gas |
+| Desalter, pressure-swing unit | 0 | Supplied removal curves. The two pressure-swing units of the refinery below recover 89% of the hydrogen, as IEAGHG prints for a steam reformer's gas. How they split the other gases is assumed | Set the curves on the plants below, and say what stays unknown |
 | Tanks | 0 | Stocks balance exactly. No loss to the air is computed | The EPA's loss equations, against the tanks below |
 | Hydrotreater, ageing | 2 | The catalyst's activity falls and the heater follows. A closed form gives the same temperatures. Set on the first 216 days of a diesel unit it misses what came next: the unit's ageing rose from 1.1 to 5.6 °F a month when it made cleaner diesel, the model's did not | A record that prints temperature, sulfur and hydrogen day by day |
 | Preheat train | 1 | Counterflow exchangers with one number of transfer units for all, in the arrangement that each plant prints. Set on Gothenburg, it put the crude before Suez's heater at 165 °C, where the plant has 253 and 15 K were allowed. Set on Suez after that, it put a South African design at 243 °C, where its table has 224: closer than all four rivals, and still a miss. One exchanger there is far smaller than the rest, and one number cannot know that. FORL's refinery uses the second number, in an arrangement of its own (RC-33.63, below) | A train whose temperatures were measured on both sides of every exchanger on one day, and the size of each exchanger |
@@ -598,7 +599,7 @@ Until RC-33.82 only a number stood behind the refinery's turbine: 0.05 bar, copi
 | 3 | 82.6 | 5.35 | 2.0 | 10.61 | 10.71 |
 | 11, most steam | 114.3 | 6.95 | 3.0 | 10.49 | 10.98 |
 
-Over this day the turbine gives 0.05 MW less on average than the fixed pressure said. In the hours with little steam it gives more.
+Over this day the turbine gives 0.05 MW less on average than the fixed pressure said. In the hours with little steam it gives more. The table is from before RC-68. Since then about 1.5 t/h less come to the condenser: 57.4 t in the first hour, and 20.8 to 112.7 over the day.
 
 **The year.** The refinery stands in its usual hour, and Detroit's airport gives the air of each hour of 2019. While the fans can hold 16 °C they do. If they cannot, they run at full speed and the water gets as warm as it must.
 
@@ -620,7 +621,7 @@ Over this day the turbine gives 0.05 MW less on average than the fixed pressure 
 - **More cells help a little.** With 3,603 cells instead of 3,278 the year loses 0.89 GWh instead of 1.00. That is the most that FORL answers for: with one more, each cell gets less water than any pilot tower ran with, and every hour is refused. The rule asked for twice the cells. The second calculation, stretched beyond what was measured, says 0.50 GWh for them.
 - **The refinery never runs short in its usual hour.** After pumps, fans and the loop of propane 5.2 to 7.4 MW are left, in the 5,316 hours whose fans FORL can answer for. Running all fans at full speed whenever there is no frost would waste 0.77 GWh.
 - **Every hour is counted once:** 5,316 answered, 3,328 answered but for the fans' power, because in frost FORL's moist air ends, none refused, 106 with incomplete reports only, 10 without a report. The sums are not scaled up for the missing ones.
-- **Tables and numbers are those since the sulfur plant (RC-60),** whose steam lets more reach the condenser. With RC-33.89 ("Nothing for free", below) the year lost 0.95 GWh, and 1.41 before a deaerator took its steam. The checks below are those of RC-33.82.
+- **Tables and numbers are those since the sulfur plant (RC-60),** whose steam lets more reach the condenser. The unit for its tail gas (RC-68) takes 1.5 t/h of that again, which they do not show. With RC-33.89 ("Nothing for free", below) the year lost 0.95 GWh, and 1.41 before a deaerator took its steam. The checks below are those of RC-33.82.
 - **Remember RC-33.81.** At a real unit FORL overstated the cost of warm water by 43 in 100.
 
 | Check | Found | Allowed |
@@ -1132,7 +1133,8 @@ flame and then over two beds of catalyst, and behind each of the three a condens
 
 - **The chimneys send out more sulfur dioxide than before,** because the hydrogen sulfide used to leave unburnt and stood among the products. Of the 437 kg the cracker's regenerator sends out 305.
 - **Take the 97 in 100 as the most that two beds can recover** at these temperatures. FORL gives them all the time that they need, and a real bed has seconds.
-- **Not here:** a unit for the tail gas, which real refineries have behind such a plant, the sulfur that leaves as a mist, the gas that liquid sulfur keeps, and ammonia, because this refinery has no stripper for its sour water.
+- **Since RC-68 a unit cleans the tail gas** (next section), and those three in 100 come back. The numbers above are the plant's without it.
+- **Not here:** the sulfur that leaves as a mist, the gas that liquid sulfur keeps, and ammonia, because this refinery has no stripper for its sour water.
 
 | Check | Found | Allowed |
 |---|---|---|
@@ -1141,6 +1143,46 @@ flame and then over two beds of catalyst, and behind each of the three a condens
 | Second calculation of the whole gas system from both acid gases, 1,079 numbers in the first hour | 9.0e-05 of a number, 0.0035 K | 1e-4, 0.01 K |
 
 `crates/forl-thermo-bridge/src/sulfur.rs` holds the gases and `crates/forl-archetype/src/site/sulfur.rs` the plant. `cargo test --locked -p forl-archetype --test sulfur -- --nocapture` prints the numbers. `scripts/plant/sulfur_reference.py` is the second calculation: it finds the same equilibrium as the top of a concave hill, and shares no line with FORL.
+
+### A unit cleans the sulfur plant's tail gas
+
+Two beds leave 3 in 100 of the sulfur, because the reaction goes no further at their temperatures. A refinery does not send that up a chimney. In the United States [40 CFR 60.104](https://www.ecfr.gov/current/title-40/section-60.104) allows such a plant 250 ppm of sulfur dioxide, dry and without the spare air. FORL's had 13,000 in the day's first hour.
+
+**Now a third bed turns all of it back into hydrogen sulfide with the hydrogen that the furnace leaves, water washes the gas cold, and a small amine circuit takes the hydrogen sulfide out and sends it to the furnace again. In the usual hour 99.98 in 100 of the sulfur become a product, and 0.9 kg of sulfur dioxide go up the chimney where 124 kg went. That costs 1.1 MW of steam and 1.9 MW of cooling water.**
+
+- **The circuit is the one that was set on the Signalta plant's tests** (RC-33.3), with its solvent and its steam for each kilogram of it. It had stood in the code since 22 December, and only a test used it.
+- **What is invented:** the bed's inlet of 234 °C, the quench at 38 °C, 2.5 kg/s of solvent, four stages, and pressures from 1.06 to 1.03 bar.
+- **The bed has all the time that it needs,** like the two before it.
+- **Its water leaves as a product.** The quench takes out 0.92 t/h, most of the water that the sulfur plant makes. A refinery strips it of what it dissolves. Here it dissolves nothing.
+
+**Held against tested plants.** For its rule EPA had such units tested, one of this kind and three of the kind with another solvent in 1974 ([EPA-450/2-76-016a](https://archive.org/details/micro_IA41159431_0332)), and six more until 1982 ([EPA-450/3-83-014](https://archive.org/details/micro_IA41159437_0032)). A helper copied the results into a closed file, and the forecast was written down with its hash before that file was opened ([evidence](../evidence/RC-68/result.md)). No outside clock stamped it.
+
+| | FORL, ppm | Plants, ppm | Allowed | |
+|---|---|---|---|---|
+| Hydrogen sulfide behind the absorber, one plant | 270 | 197 | 90 to 810 | holds |
+| Sulfur dioxide in the chimney, median of six | 235 | 176 | 78 to 705 | holds |
+| Sulfur in carbonyl sulfide and carbon disulfide, median of three | 1.4 | 15.4 | 0.5 to 4.2 | **fails, 11 times too low** |
+| The same at the first plant | 1.4 | not printed | 0.5 to 4.2 | not judged |
+
+- **The two that hold prove little.** No report says how much solvent and steam a plant used. Over what is usual FORL gives anything from 30 to 4,600 ppm in the chimney. "The plant keeps the law" is as good a guess, and those tests made that law.
+- **The one that fails was the one that could be judged.** Those three plants make their hydrogen by burning fuel gas with little air, so 6 in 100 of their gas is carbon dioxide. FORL's has next to none. With their carbon dioxide and hydrogen the same equilibrium gives 4 to 40 ppm. That was calculated after the answer was known and counts as an explanation, not as a hit.
+- **So the unit stands at level 1.**
+
+**What it does to the refinery** on its day, 4 February 2019:
+
+| | Before | Now |
+|---|---|---|
+| Sulfur dioxide from the plant's chimney, usual hour, kg | 124 | 0.9 |
+| Steam from the sulfur plant, first hour, t | 4.6 | 4.7 |
+| Steam left for the turbine's condenser, first hour, t | 58.9 | 57.4 |
+| Heat to the cooling tower, first hour, MW | 361.4 | 362.5 |
+| Power left after machines, pumps, fans and propane, first hour, MW | 6.0 | 5.7 |
+| The same, mean of the day, MW | 6.0 | 5.9 |
+| Hours in which the refinery buys electricity | 3 | 4 |
+
+- **In the first month of the game** all chimneys together send out 229 t of sulfur dioxide where it was 320. The carbon dioxide stays 80,579 t, because all of the refinery's gas is burnt either way. No manager earns a dollar more or less: the game has no price for sulfur dioxide.
+
+`crates/forl-archetype/src/site/tail_gas.rs` holds the unit. `cargo test --locked -p forl-archetype --test sulfur -- --nocapture` prints the numbers, and `scripts/plant/tail_gas_reference.py` is the second calculation.
 
 ### FORL treats its naphtha before the reformer
 
@@ -1228,9 +1270,9 @@ FORL's boilers make more steam than the columns need, and it all came straight f
 
 | Main | FORL | Taranto | Who takes from it |
 |---|---|---|---|
-| High | 39.5 bar, 370 °C | 60 bar, 471 °C | The steam reformer's feed 9.6 t/h, the reboiler of the reformate's stabilizer (230 °C), and since RC-60 the sulfur plant's two heaters (234 and 210 °C) |
+| High | 39.5 bar, 370 °C | 60 bar, 471 °C | The steam reformer's feed 9.6 t/h, the reboiler of the reformate's stabilizer (230 °C), since RC-60 the sulfur plant's two heaters (234 and 210 °C), and since RC-68 the heater of the unit behind it (234 °C) |
 | Middle | 14.8 bar, 264 °C | 14.8 bar, 322 °C | The reboilers of the reformate's splitter (169 °C) and of the gas plant's stabilizer (176 °C) |
-| Low | 4.5 bar, 154 °C | 4.5 bar, 235 °C | The steam blown into the crude tower, the vacuum tower and the cracker, 25.0 t/h together, and the reboilers of the dehexanizer, the gas plant's desorber and both amine units (114 to 128 °C), and since RC-33.89 the deaerator, 10.2 t/h |
+| Low | 4.5 bar, 154 °C | 4.5 bar, 235 °C | The steam blown into the crude tower, the vacuum tower and the cracker, 25.0 t/h together, and the reboilers of the dehexanizer, the gas plant's desorber, both amine units and since RC-68 the one behind the sulfur plant (114 to 128 °C), and since RC-33.89 the deaerator, 10.2 t/h |
 | Condenser | 0.047 bar, 32 °C, 87 in 100 of it still vapor. Since RC-33.82 this is the usual hour's, and it moves with steam and weather | 0.05 bar | 63.2 t/h |
 
 | Part of the turbine | Steam, t/h | Power, MW | Of what the steam could give |
@@ -1464,16 +1506,16 @@ FORL's refinery throws away 344 to 396 MW in condensers, coolers and cooled drum
 
 | 4 February 2019, hour of UTC | Heat, MW | Wet bulb, °C | Fans' speed, in 100 | Fans, MW | All pumps, MW | Left of the turbine's power after the loop of propane too, MW |
 |---|---|---|---|---|---|---|
-| 0 | 361.4 | 7.2 | 75 | 0.87 | 5.25 | 6.0 |
-| 4 | 363.0 | 5.8 | 67 | 0.72 | 5.28 | 8.8 |
-| 10, coldest air | 352.2 | 3.7 | 56 | 0.54 | 5.16 | 5.1 |
-| 11, most heat | 395.7 | 4.0 | 66 | 0.70 | 5.61 | 8.4 |
-| 18, damp air and much heat | 376.2 | 8.5 | 94 | 1.28 | 5.41 | 8.0 |
-| 20 | 347.0 | 8.8 | 84 | 1.05 | 5.10 | −0.4 |
-| 23, dampest air, hardest for the tower | 344.2 | 9.7 | 95 | 1.30 | 5.06 | −3.7 |
+| 0 | 362.5 | 7.2 | 75 | 0.88 | 5.26 | 5.7 |
+| 4 | 364.0 | 5.8 | 67 | 0.72 | 5.29 | 8.6 |
+| 10, coldest air | 353.2 | 3.7 | 57 | 0.54 | 5.17 | 4.9 |
+| 11, most heat | 396.6 | 4.0 | 66 | 0.70 | 5.62 | 8.4 |
+| 18, damp air and much heat | 377.0 | 8.5 | 95 | 1.29 | 5.41 | 8.0 |
+| 20 | 348.1 | 8.8 | 85 | 1.06 | 5.11 | −0.6 |
+| 23, dampest air, hardest for the tower | 345.2 | 9.7 | 96 | 1.32 | 5.07 | −4.0 |
 
-- **In three of the last five hours the refinery has to buy electricity,** 0.4, 3.4 and 3.7 MW. The boilers raise the least steam then, and in the last hour the turbine gives 16.4 MW. Over the day 6.0 MW are left on average. The table and these numbers are those since RC-60, whose sulfur plant makes steam.
-- **The cooling water's pump is now the greatest of all.** It lifts 7,480 to 8,600 kg/s by 30 m and takes 2.7 to 3.1 MW. Before, with the heat of two places only, it took 0.39 MW. The fans take a third of that.
+- **In the last four hours the refinery has to buy electricity,** 0.6, 0.2, 3.7 and 4.0 MW. The boilers raise the least steam then, and in the last hour the turbine gives 16.2 MW. Over the day 5.9 MW are left on average. The table and these numbers are those since RC-68, whose unit takes steam and cooling water.
+- **The cooling water's pump is now the greatest of all.** It lifts 7,500 to 8,620 kg/s by 30 m and takes 2.7 to 3.1 MW. Before, with the heat of two places only, it took 0.39 MW. The fans take a third of that.
 - **The heat is more than was thought.** The rule says "more than 200 MW". Earlier counts looked at the coolers that the day file names. The main columns of coker and cracker and the coolers of light products are hidden in the net heat of their units. Taken from each unit's own balance, both towers, coker and cracker give 208 MW together, the turbine's condenser 35 and the gas plant 40.
 - **The month that an agent plays (RC-34) counts these pumps and not the fans.** Its cooling water's pump lifts the water for all this heat too. Its power has no fans in it, because that month has no weather.
 - **Two places are too cold for this water,** the condenser of the reformate's stabilizer (12 °C) and the second recontactor (10 °C). Since RC-33.83 a loop of propane serves them and gives its heat to this tower (next section).
@@ -1536,7 +1578,7 @@ Two places in FORL's refinery are colder than its cooling water. The head of the
 | Cooling water 5 or 13 K warmer | 628 or 1,010 |
 | A turbo machine of 74 in 100 with FORL's motor, as for the gas machines | 417 |
 
-- **Over 4 February 2019** it takes the same in every hour, since the reformer runs alike in all of them. After it 6.0 MW of the turbine's power are left on average, and in three of the last four hours 0.4 to 3.7 MW have to be bought.
+- **Over 4 February 2019** it takes the same in every hour, since the reformer runs alike in all of them. After it 5.9 MW of the turbine's power are left on average, and in the last four hours 0.2 to 4.0 MW have to be bought.
 - **Over the weather of 2019** warm water makes it dearer: 603 kW on average in June, 721 in July, and 1,004 in the hardest hour, in which the propane condenses at 50.8 °C. The 8,644 answered hours add up to 4.65 GWh, 0.64 of them because of warm water. That is two thirds of what the turbine loses to it.
 - **The machine is 45 times larger than any that judged the law.** It takes in 2,175 m³ of vapor an hour, and the largest one on the list sweeps 49. A refinery would use another kind of compressor. That is why the loop stands at level 1 whatever the law earns.
 - **The vapor comes without superheat,** because it boils off a pool. The law was set on points with 4.8 K or more. By its own formula that is worth 0.006 of an efficiency of 0.62.
@@ -3305,7 +3347,7 @@ runs, with the riser between 544 and 550 °C and the dense bed between 681 and 7
 | The preheat train: 11 exchangers, each with four temperatures and the heat that passes, and the desalter's place between them. The arrangement is FORL's own | The size of an exchanger, its shells, its dirt, and the desalter's size and water |
 | What eleven heaters give, the crude tower's 70.1 and the vacuum tower's 18.5 MW in the first hour, and the boilers. What each burns of the refinery's own gas, its air, and the gas in its stack: how much, how hot and of what (level 1, RC-33.66, RC-33.70 and RC-33.72) | Their size and the stacks' |
 | The wash of that gas stage by stage, the gases that meet, and the steam: who raises it and who takes it (level 1, RC-33.70) | The pipes, a flare |
-| The sulfur plant (level 2, RC-60): how hot its furnace is, both beds with inlet, outlet and pressure, three condensers with their heat and their liquid sulfur, the air, what the tail gas holds, and what goes up the chimney | The size of the furnace, the beds and the condensers, the pit for the sulfur, and how warm the walls are |
+| The sulfur plant (level 2, RC-60): how hot its furnace is, both beds with inlet, outlet and pressure, three condensers with their heat and their liquid sulfur, the air, what the tail gas holds, and what goes up the chimney. Since RC-68 (level 1) the unit behind it: bed, quench, absorber and regenerator with their pressures and temperatures, and what the gas holds behind the bed and behind the absorber | The size of the furnace, the beds and the condensers, the pit for the sulfur, how warm the walls are, and the unit's vessels |
 | Where the heat comes from that used to be free (level 1, RC-33.89): the deaerator with its three waters and its steam, four exchangers with the temperatures of both sides, the coils in the crude heater and in the hydrogen furnace with the flue gas before and behind them, and every line of the site's balance at its border | The size of these exchangers, the coils and the deaerator, and what leaks |
 | The steam's three mains and the turbine between them (level 1, RC-33.73): pressure, temperature and wetness of each main and behind the last part, which main feeds whom, the steam through and around each part, its power, and what the machines for gas leave of it. Its condenser (level 2, RC-33.82): tubes in a pass, passes, length, both diameters and surface, pressure, coefficient and condensate, and its water with flow, speed and both temperatures | The turbine's size and speed, the condenser's shell and how its tubes are arranged |
 | Eight machines that move gas (level 1, RC-33.74), in 13 steps: how much gas, pressure, temperature and heat on both sides of each step, the power that it takes and the least that it could take, the heat for the cooler behind it, and in the header which streams each machine pushes | Their size, speed and casings, motors and gears, and the pipes between them and the units |

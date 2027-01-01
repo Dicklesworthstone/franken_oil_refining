@@ -669,6 +669,10 @@ bead = "RC-66"
 tests = ["forl-archetype/worth", "forl-cli/forl"]
 
 [[target_override]]
+bead = "RC-68"
+tests = ["forl-archetype/sulfur", "forl-flowsheet/own_gas", "forl-flowsheet/cooling"]
+
+[[target_override]]
 bead = "RC-33.87"
 tests = ["forl-flowsheet/crude_choice"]
 

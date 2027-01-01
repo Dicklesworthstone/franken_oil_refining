@@ -65,7 +65,7 @@ impl Main {
         let [cracker, furnace, boilers, sulfur] = made;
         // The sulfur plant's heaters only get colder with their steam. No column stands on them.
         let boil = steam.condensed.iter();
-        let boil = boil.filter(|one| !one.0.starts_with("SULFUR/"));
+        let boil = boil.filter(|one| !one.0.starts_with("SULFUR/heater"));
         let hottest = boil.map(|one| one.2);
         Self {
             others_kg_s: cracker + furnace + sulfur,

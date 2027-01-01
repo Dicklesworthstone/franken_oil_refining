@@ -307,7 +307,7 @@ regenerator, the furnace of the hydrogen plant, the boilers, eleven heaters and 
 - **No hour can be forgotten.** `forl-emissions` takes a month only if its intervals follow each other without a gap, and those in which the refinery stood count as nothing.
 - **No fire can be forgotten either.** Free oxygen and sulfur dioxide leave in no other stream than these fifteen (`what_nobody_burned_and_what_burned_leave_by_the_chimneys_alone`).
   Carbon dioxide leaves in one more, the hydrogen for sale. That is less than one part in ten thousand, and it is not in the sum.
-- **The sulfur plant (RC-60) has no tail gas unit.** What its two beds leave of the acid gases' sulfur is burned and goes up its own chimney as sulfur dioxide.
+- **The sulfur plant's tail gas is cleaned since RC-68.** What little sulfur is left is burned and goes up the plant's own chimney as sulfur dioxide.
 - **What it leaves out:** flares, leaks and tanks; nitrogen oxides; the power that comes from outside; and whatever is burned by those who buy the products. No plant has checked the total. It is a sum of physics at level 1, not a report under any
   rule for emissions.
 

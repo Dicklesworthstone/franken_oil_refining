@@ -11,7 +11,7 @@
 #      of the gas, the fires and the steam in it, and the levels of docs/twin.md
 #   5  own_gas_reference.py calculates all hours of that day, and every number is within 1 in 10^4 or 0.01 K
 #   6  check_state.py must refuse the same day with a fire that burns a little more than its part, with more hydrogen sulfide in the gas than the law
-#      allows, with steam that nobody made, and with sulfur that nobody brought (RC-60)
+#      allows, with steam that nobody made, with sulfur that nobody brought (RC-60), and with sulfur that the unit behind that plant does not let go (RC-68)
 #   7  own_gas_reference.py must refuse the day's first hour with a gas that is 0.02 K too warm
 #   8  writes OUT/<host triple>/{test,second,state,day}.txt and log.jsonl: a line for each check (ts, step, check, ok, seconds, counted) and one for each
 #      verdict (ts, verdict, words)
@@ -95,6 +95,7 @@ with tempfile.TemporaryDirectory() as folder, concurrent.futures.ThreadPoolExecu
         "law": ("0\tFUELGAS.0\tamount.H2S\t", {"factor": 50.0}),
         "steam": ("0\tSTEAM/from.boilers\tsteam\t", {"factor": 1.001}),
         "sulfur": ("0\tSULFUR/condenser.2\tsulfur\t", {"factor": 1.0001}),
+        "tailgas": ("0\tSULFUR\tclean_gas.H2S\t", {"factor": 1.0001}),
     }
     for check, (start, how) in faults.items():
         (folder / f"{check}.tsv").write_text(changed(lines, start, **how), encoding="utf-8")

@@ -26,6 +26,7 @@ use super::site::deaerator::MAKE_UP_K;
 use super::site::own_gas::HOUR_S;
 use super::site::own_gas::{self, FIRES, GASES, LINKS, OwnGas, PRODUCTS};
 use super::site::sulfur::{self, Plant};
+use super::site::tail_gas;
 use super::site::warmth::{EXCHANGERS, TAKERS};
 use super::site::{Whole, refinery};
 use forl_flowsheet::gas_plant::kernel::GasPlantRun;
@@ -39,6 +40,8 @@ const OWN: Origin<'static> = (Some(1), "model:forl_flowsheet::own_gas");
 const FIRED: &str = "model:forl_flowsheet::own_gas";
 const CLAUS: Origin<'static> = (Some(2), "model:forl_thermo_bridge::sulfur");
 const CHOSEN: Origin<'static> = (Some(0), "invented:the sulfur plant's beds and condensers");
+const TAILED: Origin<'static> = (Some(1), "model:forl_archetype::site::tail_gas");
+const SIZED: Origin<'static> = (Some(0), "invented:the unit behind the sulfur plant");
 const TURNED: Origin<'static> = (Some(1), "model:forl_flowsheet::steam_turbine");
 const BEHIND: [Origin<'static>; 3] = [
     (None, "figure:steam/taranto/middle_pressure"),
@@ -144,7 +147,7 @@ pub fn write(rows: &mut Rows<'_>, whole: &Whole<'_>, dry: &GasPlantRun, own: &Ow
             ("GASREGENERATOR", 0) => (Phases::Known(refinery::joints::LEAN_K), None),
             ("GASREGENERATOR", _) => (Phases::Gas, None),
             ("FUELGAS" | "BURNERS", _) => (Phases::KnownGas(mixed_k), None),
-            (sulfur::UNIT, 1) => (Phases::Known(own.sulfur.kept.kelvin), None),
+            (sulfur::UNIT, 1 | 2) => (Phases::Known(own.sulfur.kept[index - 1].kelvin), None),
             _ => {
                 let fire = FIRES.iter().find(|fire| fire.0 == from).unwrap();
                 (Phases::KnownGas(fire.2.kelvin), open)
@@ -275,11 +278,12 @@ fn sulfur_plant(rows: &mut Rows<'_>, plant: &Plant) {
         ("SULFUR/furnace", "temperature", train.furnace_k, "K"),
         ("SULFUR/furnace", "air", plant.air[0], "mol"),
         ("SULFUR/burner", "air_for_the_tail_gas", plant.air[1], "mol"),
-        ("SULFUR", "recovered", train.recovered(), "1"),
+        ("SULFUR", "recovered_by_the_beds", train.recovered(), "1"),
         ("SULFUR", "heat_into_steam", plant.gives_j, "J"),
     ] {
         rows.row(place, quantity, value, unit, CLAUS);
     }
+    rows.row("SULFUR", "recovered", plant.recovered(), "1", TAILED);
     rows.row(
         "SULFUR/furnace",
         "pressure",
@@ -306,6 +310,72 @@ fn sulfur_plant(rows: &mut Rows<'_>, plant: &Plant) {
     for (name, amount) in tail.filter(|(name, _)| !gone.contains(name)) {
         let quantity = format!("tail_gas.{name}");
         rows.row("SULFUR", &quantity, amount, "mol", CLAUS);
+    }
+    tail_gas_unit(rows, plant);
+}
+
+/// The bed, the quench and the small circuit that clean the tail gas.
+fn tail_gas_unit(rows: &mut Rows<'_>, plant: &Plant) {
+    let cleaned = &plant.cleaned;
+    let [in_bed, in_quench, in_absorber] = tail_gas::PASCAL;
+    for (place, pascal) in [
+        ("SULFUR/reactor", in_bed),
+        ("SULFUR/quench", in_quench),
+        ("SULFUR/absorber", in_absorber),
+    ] {
+        rows.row(place, "pressure", pascal, "Pa", SIZED);
+    }
+    let inlet_k = tail_gas::BED_K;
+    rows.row("SULFUR/reactor", "inlet_temperature", inlet_k, "K", SIZED);
+    let solvent = tail_gas::SOLVENT_KG_S;
+    rows.row("SULFUR/absorber", "solvent", solvent, "kg/s", SIZED);
+    rows.row(
+        "SULFUR/reactor",
+        "outlet_temperature",
+        cleaned.bed_k,
+        "K",
+        TAILED,
+    );
+    let cooled_k = plant.kept[1].kelvin;
+    rows.row("SULFUR/quench", "temperature", cooled_k, "K", SIZED);
+    rows.row(
+        "SULFUR/quench",
+        "condensed_water",
+        cleaned.water,
+        "mol",
+        TAILED,
+    );
+    let (absorbed, regenerated) = (&cleaned.absorbed, &cleaned.regenerated);
+    for (quantity, value, unit) in [
+        ("treated_gas.H2S", absorbed.h2s, "mol/mol"),
+        ("treated_gas.CO2", absorbed.co2, "mol/mol"),
+        ("loading.H2S", absorbed.rich.h2s, "mol/mol"),
+        ("loading.CO2", absorbed.rich.co2, "mol/mol"),
+        ("treated_gas_temperature", absorbed.gas_out_k, "K"),
+        ("rich_temperature", absorbed.rich_k, "K"),
+    ] {
+        rows.row("SULFUR/absorber", quantity, value, unit, TAILED);
+    }
+    for (quantity, value, unit) in [
+        ("loading.H2S", regenerated.lean.h2s, "mol/mol"),
+        ("loading.CO2", regenerated.lean.co2, "mol/mol"),
+        ("temperature", regenerated.reboiler_k, "K"),
+        ("top_temperature", regenerated.top_k, "K"),
+        ("heat", cleaned.reboiled_j, "J"),
+    ] {
+        rows.row("SULFUR/regenerator", quantity, value, unit, TAILED);
+    }
+    let cooled_j = cleaned.cooled_j;
+    rows.row("SULFUR", "heat_into_cooling_water", cooled_j, "J", TAILED);
+    let gone = ["SO", "SH", "S", "H", "OH"];
+    for (what, gas) in [
+        ("reduced_gas", &cleaned.reduced),
+        ("clean_gas", &cleaned.clean),
+    ] {
+        let gas = GASES_OF_SULFUR.iter().zip(gas);
+        for (name, amount) in gas.filter(|(name, _)| !gone.contains(name)) {
+            rows.row("SULFUR", &format!("{what}.{name}"), *amount, "mol", TAILED);
+        }
     }
 }
 

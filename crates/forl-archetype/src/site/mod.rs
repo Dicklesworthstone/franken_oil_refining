@@ -68,6 +68,7 @@ pub mod preheat;
 pub mod pumps;
 pub mod refinery;
 pub mod sulfur;
+pub mod tail_gas;
 pub mod vacuum;
 pub mod warmth;
 

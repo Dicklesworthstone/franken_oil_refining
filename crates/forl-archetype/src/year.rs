@@ -54,7 +54,7 @@ pub struct Usual {
     /// The boilers' water. How much steam is left for the last part of the turbine hangs on it and on the condenser's water (RC-33.89).
     pub water: Water,
     /// In the order of [`TAKEN`], W, with water of 16 °C. The last one here has no part from the pump of the cooling water.
-    pub heats_w: [f64; 19],
+    pub heats_w: [f64; TAKEN.len()],
     /// The first two parts of the turbine, less the machines for gas and all pumps that know nothing of the condenser, W.
     pub others_w: f64,
     /// What comes to the stabilizer's condenser, and the second drum's heat, W, and temperature, K.
@@ -269,7 +269,7 @@ impl Usual {
             Ok::<_, GasError>(Air { wet_bulb_k, gap })
         };
         if !frost {
-            let mut heats_w = [0.0; 19];
+            let mut heats_w = [0.0; TAKEN.len()];
             heats_w[0] = heat_w;
             match cooling::in_air(heats_w, air, cells) {
                 Ok(cooled) => {

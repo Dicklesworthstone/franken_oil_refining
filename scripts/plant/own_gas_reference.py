@@ -10,7 +10,7 @@
 take. Everything behind that is worked out here: the amine wash, the mixed gas, the fires and the boilers, the hydrotreater's exchanger, the heats of
 the three new fires, the steam, its three mains and the turbine between them (RC-33.73). Since RC-33.89 also: what the crude heater and the hydrogen plant's
 furnace give to coils, what steam adds where hot products cannot warm a feed enough, and the deaerator. Since RC-60 also the sulfur plant, from the acid
-gases of both regenerators (`sulfur_reference.py`). The turbine's last part and its condenser stand in
+gases of both regenerators (`sulfur_reference.py`), and since RC-68 the unit that cleans its tail gas (`tail_gas_reference.py`). The turbine's last part and its condenser stand in
 `condensing_reference.py`, the exchangers for the feeds in `site_balance_reference.py`.
 
 What differs from FORL's way:
@@ -43,6 +43,7 @@ import crude_tower_reference as tower
 import reformer_reference as reformer
 import sulfur_reference as claus
 import steam_turbine_reference as turbine
+import tail_gas_reference as behind_it
 from cracker_catalyst_reference import steam_kj_kg
 from cracker_chimney_reference import GRI as SMOKE, enthalpy as smoke_mol
 from crude_refinery_reference import GRI, WATER as DENSE, oil_heat
@@ -68,7 +69,7 @@ FIRES = (
     ("SULFUR", "SULFUR/burner"),
 )
 BOILERS = 9  # in this list. They get what all others leave
-SULFUR = 12  # the burner under the sulfur plant's tail gas. The unit of that name is the whole plant
+SULFUR = 12  # the burner under what is left of the sulfur plant's tail gas. The unit of that name is the whole plant
 FULL = (52.115226, 40.839945, 20.625008)  # kg/s, the size of the turbine's parts: what came to each in the usual hour until RC-33.89
 
 
@@ -490,22 +491,24 @@ def sulfur_plant(day, heat, second):
     condenser_k = day("SULFUR/condenser.1", "temperature")
     before = [("furnace", "condenser.1"), ("bed.1", "condenser.2"), ("bed.2", "condenser.3")]
     pascal = [day(f"SULFUR/{place}", "pressure") for pair in before for place in pair]
-    of, tail = claus.balanced(acid, acid_j, heat.gas(blown, AIR_K) / AIR_O2, beds_k, condenser_k, pascal)
+    unit = [day(f"SULFUR/{place}", quantity) for place, quantity in (("reactor", "inlet_temperature"), ("quench", "temperature"))] + [LEAN_K]
+    unit += [day(f"SULFUR/{place}", "pressure") for place in ("reactor", "quench", "absorber")] + [day("SULFUR/absorber", "solvent")]
+    of, cleaned, tail, clean = behind_it.closed(acid, acid_j, heat.gas(blown, AIR_K) / AIR_O2, beds_k, condenser_k, pascal, liquid_water(unit[1]), unit)
 
     # The burner turns all that is left into sulfur dioxide, water and carbon dioxide, and leaves the chimney's oxygen.
-    h, s, o, c, n = claus.count(tail)
+    h, s, o, c, n = claus.count(clean)
     oxygen, stack_k = STACKS[SULFUR]
     inert = (1 - AIR_O2) / AIR_O2
     needed = c + s + h / 4 - o / 2
     spare = oxygen * (c + s + n / 2 + needed * inert) / (1 - oxygen / AIR_O2)
     smoke = {"CO2": c, "SO2": s, "H2O": h / 2, "N2": n / 2 + (needed + spare) * inert, "O2": spare}
     air = [of["train", "oxygen"] / AIR_O2, (needed + spare) / AIR_O2]
-    asks = heat.gas(smoke, stack_k) - claus.heat(tail, condenser_k) - air[1] * heat.gas(blown, AIR_K)
+    asks = heat.gas(smoke, stack_k) - claus.heat(clean, cleaned["absorber", "treated_gas_temperature"]) - air[1] * heat.gas(blown, AIR_K)
     gives = math.fsum(of[f"condenser.{i}", "heat"] for i in (1, 2, 3))
     warmed = [of[f"heater.{i}", "heat"] for i in (1, 2)]
     rows = {
         ("SULFUR/furnace", "temperature"): of["furnace", "temperature"], ("SULFUR/furnace", "air"): air[0], ("SULFUR/burner", "air_for_the_tail_gas"): air[1],
-        ("SULFUR", "recovered"): of["train", "recovered"], ("SULFUR", "heat_into_steam"): gives,
+        ("SULFUR", "recovered_by_the_beds"): of["train", "recovered"], ("SULFUR", "heat_into_steam"): gives,
     }
     rows |= {(f"SULFUR/bed.{i}", "outlet_temperature"): of[f"bed.{i}", "outlet_temperature"] for i in (1, 2)}
     for i in (1, 2, 3):
@@ -517,12 +520,21 @@ def sulfur_plant(day, heat, second):
     liquid = math.fsum(of[f"condenser.{i}", "atoms"] for i in (1, 2, 3))
     rows |= {("SULFUR.1", "amount.S8"): liquid / 8, ("SULFUR.1", "mass_flow"): liquid * WEIGHTS["S"] / 1000 / 3600, ("SULFUR.1", "temperature"): condenser_k}
     rows["SULFUR.1", "enthalpy"] = liquid * claus.heat_of(claus.LIQUID, condenser_k)
-    return rows, smoke, sum(air), asks, gives, list(zip(warmed, beds_k))
+    rows["SULFUR", "recovered"] = liquid / (liquid + s)
+    # Of the two gases behind the beds the chimney tells as little apart. Next to no carbon dioxide stays in the lean solvent.
+    apart = lambda place, quantity, v: ("_gas." in quantity and not place and v <= least) or (place, quantity) == ("regenerator", "loading.CO2") or place == "heater.3"
+    rows |= {(f"SULFUR/{place}" if place else "SULFUR", quantity): v for (place, quantity), v in cleaned.items() if not apart(place, quantity, v)}
+    water = cleaned["quench", "condensed_water"]
+    rows |= {("SULFUR.2", "amount.H2O"): water, ("SULFUR.2", "mass_flow"): water * STEAM / 1000 / 3600, ("SULFUR.2", "temperature"): unit[1]}
+    rows["SULFUR.2", "enthalpy"] = water * liquid_water(unit[1])
+    takes = {f"SULFUR-heater.{i}": one for i, one in enumerate(zip(warmed, beds_k), 1)} | {"SULFUR-heater.3": (cleaned["heater.3", "heat"], unit[0])}
+    takes["SULFUR-regenerator-reboiler"] = cleaned["regenerator", "heat"], cleaned["regenerator", "temperature"]
+    return rows, smoke, sum(air), asks, gives, takes
 
 
 def steam(day, heat, boilers, reboiler, sulfur, heaters):
     """`boilers`: J that the boilers get when the crude heater gives so many to steam. `sulfur`: J that the sulfur plant gives, and `heaters` what it takes
-    back, with the K. Returns the rows, that heat of the crude heater's, and between which K the steam takes it."""
+    back, each with its name and the K. Returns the rows, that heat of the crude heater's, and between which K the steam takes it."""
     pascal, hot = said("cracker/trecate", "steam_pressure") * 1e5 + ATMOSPHERE, said("cracker/trecate", "steam_temperature") + ZERO
     fed_k = said("cogeneration/trecate-frost", "feed_water_temperature") + ZERO
     high = turbine.at(pascal, hot)
@@ -539,7 +551,7 @@ def steam(day, heat, boilers, reboiler, sulfur, heaters):
     places = {name: f"{name}/reboiler" for name in ("DEHEXANIZER", "STABILIZER", "SPLITTER")}
     places |= {"GASPLANT-desorber": "GASPLANT/desorber.20", "GASPLANT-stabilizer": "GASPLANT/stabilizer.20", "REGENERATOR": "REGENERATOR/reboiler"}
     takers = {f"{name}-reboiler": (day(place, "heat"), day(place, "temperature")) for name, place in places.items()} | {"GASREGENERATOR-reboiler": reboiler}
-    takers |= {f"SULFUR-heater.{i}": one for i, one in enumerate(heaters, 1)}
+    takers |= heaters
     for name, (wants, warm, givers) in WARMED.items():
         wanted = day(*wants)
         rest = wanted - math.fsum(day(f"WARMTH/{giver}-to-{name}", "heat_passed") for giver in givers)
@@ -664,7 +676,7 @@ def work_out(day, atoms, oils, wash, records=RECORDS):
         smoke, air = ({k: burns * v for k, v in of.items()} for of in (smoke, air))
         found |= {(place, f"flue_gas.{k}"): v for k, v in smoke.items()}
         if i == SULFUR:
-            given = gives - math.fsum(joules for joules, _ in heaters_of_beds)
+            given = gives + of_sulfur["SULFUR", "heat_into_cooling_water"] - math.fsum(joules for joules, _ in heaters_of_beds.values())
             smoke = {k: v + more_smoke[k] for k, v in smoke.items()}
             air = {k: v + more_air * share for (k, v), share in zip(air.items(), (AIR_O2, 1 - AIR_O2))}
         found[unit, "heat"] = -given - burns * WALLS - part * warmth

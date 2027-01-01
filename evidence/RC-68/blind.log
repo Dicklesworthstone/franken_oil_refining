@@ -1,0 +1,14 @@
+central: H2S 252.4 ppm (269.7 dry), COS and CS2 1.432 dry; stack SO2 212.9 ppm dry, 235.4 dry at 0% oxygen; recovered 99.947%
+solvent x0.7 steam x0.67 +6 K colder: H2S 1228.4 ppm (1287.9 dry), COS and CS2 1.409 dry; stack SO2 1014.4 ppm dry, 1121.5 dry at 0% oxygen; recovered 99.749%
+solvent x0.7 steam x0.67 -8 K colder: no solution, ('absorber without carbon dioxide', np.float64(0.677951624095797), 'Th
+solvent x0.7 steam x1.0 +6 K colder: H2S 959.4 ppm (1005.8 dry), COS and CS2 1.409 dry; stack SO2 792.5 ppm dry, 876.2 dry at 0% oxygen; recovered 99.804%
+solvent x0.7 steam x1.0 -8 K colder: no solution, ('absorber without carbon dioxide', np.float64(0.677951624095797), 'Th
+solvent x2.0 steam x0.67 +6 K colder: H2S 107.7 ppm (113.0 dry), COS and CS2 1.599 dry; stack SO2 90.1 ppm dry, 99.6 dry at 0% oxygen; recovered 99.978%
+solvent x2.0 steam x0.67 -8 K colder: H2S 226.1 ppm (250.8 dry), COS and CS2 1.505 dry; stack SO2 196.9 ppm dry, 217.7 dry at 0% oxygen; recovered 99.951%
+solvent x2.0 steam x1.0 +6 K colder: H2S 33.8 ppm (35.5 dry), COS and CS2 1.600 dry; stack SO2 29.2 ppm dry, 32.3 dry at 0% oxygen; recovered 99.993%
+solvent x2.0 steam x1.0 -8 K colder: H2S 76.6 ppm (84.9 dry), COS and CS2 1.505 dry; stack SO2 67.5 ppm dry, 74.6 dry at 0% oxygen; recovered 99.983%
+range wet: 33.8 to 1228.4, a factor of 36.3, middle by logarithms 203.9, central 252.4
+range dry: 35.5 to 1287.9, a factor of 36.3, middle by logarithms 213.8, central 269.7
+range so2_dry: 29.2 to 1014.4, a factor of 34.8, middle by logarithms 172.1, central 212.9
+range so2_0: 32.3 to 1121.5, a factor of 34.8, middle by logarithms 190.2, central 235.4
+247 s

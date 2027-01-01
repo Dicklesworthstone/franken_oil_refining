@@ -496,7 +496,7 @@ FrankenSim's water. The water is followed in ten steps along each pass, each wit
   Each kilogram of water takes the heat that warms it from 16 to 27 °C, so the flow follows the heat.
 - **`examples/weather_year.rs`** runs the usual hour through the reports of an airport for every hour of 2019 (`tests/fixtures/plant/refinery_year_weather.tsv`). Tower, condenser and turbine are found together. An hour is answered, answered without the fans' power (frost, or less air than the pilot tower had), refused by name, or has no complete report. `Usual::hour` gives one, and the program prints all in about two minutes.
 - **What it does not promise.** Nothing measured stands beside the refinery's condenser. Products do not get warmer with the water, no other load is asked for over the year, and air and dirt are missing.
-- **What it refuses.** What tower, condenser and turbine refuse. With 3,604 cells instead of 3,278 every hour has too little water for the fill's law (106).
+- **What it refuses.** What tower, condenser and turbine refuse. With about a tenth more cells than its 3,278 every hour has too little water for the fill's law (106); `tests/weather_year.rs` prints the most it answers for.
 
 `tests/condensing.rs` holds the books, the size and the refusals, `tests/weather_year.rs` every 97th hour of the year. `scripts/plant/condensing_reference.py` calculates the day without FORL and `scripts/plant/weather_year_reference.py` judges the year and calculates 119 of its hours. By the letter of the rule the fans' power fails there, by up to 1.4 in 1,000 where 1 was allowed, because the two take the heat of air from different published records.
 

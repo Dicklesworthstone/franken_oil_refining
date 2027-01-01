@@ -138,9 +138,20 @@ fn what_cannot_be_said_is_refused() {
     };
     assert_eq!(variable, "water_kg_s");
     // With the most cells that it answers for, the hour is told. What fans at full speed would do is not: colder water leaves the tower less of it.
+    // How many that are follows from the refinery's heat, so they are looked for.
     let mild = air(10.0, 5.0);
-    let most = usual().hour(mild, 3_603.0).unwrap();
-    assert!(most.answer().expect("an answer").fans_w.is_some());
-    assert_eq!(usual().never_slower(mild, 3_603.0).unwrap(), None);
-    assert!(usual().hour(mild, 3_604.0).is_err());
+    let (mut most, mut too_many) = (CELLS, 2.0 * CELLS);
+    while too_many - most > 1.0 {
+        let cells = f64::midpoint(most, too_many).floor();
+        if usual().hour(mild, cells).is_ok() {
+            most = cells;
+        } else {
+            too_many = cells;
+        }
+    }
+    println!("\nnumber the most cells that the tower answers for {most}, of {CELLS}");
+    assert!(most > CELLS);
+    let told = usual().hour(mild, most).unwrap();
+    assert!(told.answer().expect("an answer").fans_w.is_some());
+    assert_eq!(usual().never_slower(mild, most).unwrap(), None);
 }

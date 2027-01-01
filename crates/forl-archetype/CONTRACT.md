@@ -17,7 +17,9 @@ stood in example programs, which no command and no other crate could call.
 - `worth`: what a barrel of Merey may cost beside one of Leona, from the products of two hours and forty years of real prices (RC-61). It foretells no price: that was tried and failed.
   `Settings` says which setting of the crude tower earns the most at the same prices (RC-66).
 - `site::sulfur`: the plant that makes liquid sulfur of both acid gases (RC-60). `balanced` runs one with the caller's gases, beds and pressures, and finds the air.
-  A bed that sulfur would wet and an acid gas without hydrogen sulfide are refused.
+  A bed that sulfur would wet and an acid gas without hydrogen sulfide are refused. `closed` runs it with the unit behind it.
+- `site::tail_gas`: that unit (RC-68). It turns what the beds leave into hydrogen sulfide, washes it out with a small amine circuit and sends it back to the
+  furnace. A tail gas with too little hydrogen, one that would wet the bed with sulfur, and one that is too dry for a quench are refused.
 - `choice`: an hour as some fifty numbers, for Leona crude or a mixture with Merey. `Built::takes` sets the refinery for the mixture first.
 
 ## What it promises

@@ -59,8 +59,10 @@ gas plant:
              rows, and steam gives a feed what hot products could not
 - water:     what comes to the deaerator is what the reboilers and the turbine leave, make-up for all that the feeds take, and steam. As much goes to the boilers
              as they make and let out
-- sulfur:    all sulfur of both acid gases is in the liquid or in the tail gas, which holds two hydrogen sulfide for each sulfur dioxide and leaves the chimney
-             burnt. What the condensers take is what makes the plant's steam, and the ledger's heat of the unit is that less what steam gives the beds back
+- sulfur:    all sulfur of both acid gases is in the liquid or in the clean gas, which leaves the chimney burnt. The tail gas holds two hydrogen sulfide for each
+             sulfur dioxide, and its atoms are those of the gas behind the last bed. What that has more than the clean gas is what the solvent took up, or
+             water. What the condensers take is what makes the plant's steam, and the ledger's heat of the unit is that and what cooling water takes, less
+             what steam gives
 - warmth:    where a hot stream warms a cold one, or a fire's gas warms steam or crude, the cold one is colder at both ends, by 15 K at the least
 - turbine:   what no unit takes from a main goes on through the next part of the turbine or around it, and the last part gets what is left over. The steam
              behind a part holds what it held before, less the part's power. No part gives more than steam gives without friction, none gets more
@@ -162,8 +164,10 @@ WARMED = {
 NEAREST = 15.0  # K between two streams that exchange heat
 # Heat that no cooling water takes: hot products warm the gas of the pressure-swing unit, and the hydrogen plant's furnace heats its tubes and raises steam.
 UNCOOLED = {"PSA", "SMR", "FURNACE"}
-# How many atoms of sulfur, carbon and hydrogen the molecules of the sulfur plant's gases hold.
-HELD = {"S": {"H2S": 1, "SO2": 1, "COS": 1, "CS2": 2} | {f"S{n}": n for n in range(2, 9)}, "C": {"CO": 1, "CO2": 1, "COS": 1, "CS2": 1, "CH4": 1}}
+# How many atoms of each element the molecules of the sulfur plant's gases hold.
+HELD = {"S": {"H2S": 1, "SO2": 1, "COS": 1, "CS2": 2} | {f"S{n}": n for n in range(2, 9)}, "C": {"CO": 1, "CO2": 1, "COS": 1, "CS2": 1, "CH4": 1},
+        "H": {"H2S": 2, "H2O": 2, "H2": 2, "CH4": 4, "NH3": 3}, "O": {"SO2": 2, "H2O": 1, "CO": 1, "CO2": 2, "COS": 1, "O2": 2}}
+SOLVENT = 0.362 / 0.11916  # moles of amine in a kilogram of the solvent behind it: 36.2 wt% of MDEA, as in the Signalta plant
 # Pumps whose work does not come to the cooling water at once: the boilers' water keeps that of two, and the propane takes the third's.
 ELSEWHERE = {"PUMPS/feed-water", "PUMPS/condensate", "PUMPS/reformer-liquid"}
 BORDER = 1e-7  # of what the fires burn: what the rule allows
@@ -216,6 +220,9 @@ PUMPS = "Pumps and their motors"
 LIFTED = "model:forl_flowsheet::pumps"
 FANS = "Fans of cooling tower and air cooler"
 BLOWN_BY = "model:forl_flowsheet::fans"
+# And for what cleans the sulfur plant's tail gas.
+TAILGAS = "Tail gas unit"
+CLEANED_BY = "model:forl_archetype::site::tail_gas"
 # And for the loop of propane.
 REFRIGERATION = "Refrigeration of the refinery"
 CHILLED_BY = "model:forl_flowsheet::chiller"
@@ -361,7 +368,7 @@ def check(lines, levels=None, figures=None, tables=None):
     if levels is not None:
         twin = dict(re.findall(r"^\| ([^|]+) \| (\d) \|", levels, re.M))
         good = good and all(at[place] == {twin.get(TWIN[place]) if place in TWIN else "0"} for place in places)
-        good = good and all({row[3] for row in opening if row[4] == model} <= {twin.get(name)} for name, model in ((TURBINE, TURNED), (MACHINES, PUSHED), (PUMPS, LIFTED), (FANS, BLOWN_BY), (REFRIGERATION, CHILLED_BY)))
+        good = good and all({row[3] for row in opening if row[4] == model} <= {twin.get(name)} for name, model in ((TURBINE, TURNED), (MACHINES, PUSHED), (PUMPS, LIFTED), (FANS, BLOWN_BY), (TAILGAS, CLEANED_BY), (REFRIGERATION, CHILLED_BY)))
     yield "levels", good, {"compared": levels is not None, "at": {p: "".join(sorted(at[p])) for p in places}}
 
     if figures is not None:
@@ -824,8 +831,9 @@ def shed(gap, state, step):
         gap("cooling", (gave / step - state[f"COOLING/{name}", "cooled"]) / whole, name)
     for name, source in (("TURBINE", "from_condenser"), ("MACHINES", "from_coolers")):
         gap("cooling", (state["PUMPS/cooling-water", source] - state[f"COOLING/{name}", "cooled"]) / whole, name)
+    gap("cooling", (state["SULFUR", "heat_into_cooling_water"] / step - state["COOLING/SULFUR", "cooled"]) / whole, "SULFUR")
     givers = [name for name, quantity in state if name.startswith("COOLING/") and quantity == "cooled"]
-    gap("cooling", 0.0 if len(givers) == len(COOLED) + 5 else 1.0, "heat that nobody checks")
+    gap("cooling", 0.0 if len(givers) == len(COOLED) + 6 else 1.0, "heat that nobody checks")
     gap("cooling", math.fsum(state[name, "cooled"] for name in givers) / whole - 1, "all heat")
     known = UNCOOLED.union(BURNT, CHILLED, *(units.split() for units, _ in COOLED.values()))
     stray = [name for (name, quantity), joule in state.items() if quantity == "heat" and "/" not in name and joule and name not in known]
@@ -902,7 +910,7 @@ def condensed(gap, state, step):
 def watered(gap, state, step, steam, made):
     """The boilers' own water in one hour. `steam`: kg by the names of the rows, `made`: kg that all boilers make."""
     of = {quantity: value for (name, quantity), value in state.items() if name == "DEAERATOR"}
-    let_go = math.fsum(n for name, n in steam.items() if name.startswith("to.") and (name.endswith(("-reboiler", "-feed", "-gas", "-heater.1", "-heater.2"))))
+    let_go = math.fsum(n for name, n in steam.items() if name.startswith("to.") and (name.endswith(("-reboiler", "-feed", "-gas", "-heater.1", "-heater.2", "-heater.3"))))
     used = math.fsum(steam[f"to.{unit}"] for unit in BLOWN)
     whole = of["mass_flow"] * step
     gap("water", (of["condensate_of_the_reboilers"] * step - let_go) / whole, "what the reboilers leave")
@@ -918,8 +926,20 @@ def watered(gap, state, step, steam, made):
 def claus(gap, state):
     """The sulfur plant of one hour. Its burner stands among the fires."""
     of = lambda place, quantity: state[f"SULFUR/{place}", quantity]
-    tail = {name[1].removeprefix("tail_gas."): n for name, n in state.items() if name[0] == "SULFUR" and name[1].startswith("tail_gas.")}
-    atoms = lambda e: math.fsum(count * tail[name] for name, count in HELD[e].items())
+    gas = lambda what: {name[1].removeprefix(f"{what}_gas."): n for name, n in state.items() if name[0] == "SULFUR" and name[1].startswith(f"{what}_gas.")}
+    tail, reduced, clean = (gas(what) for what in ("tail", "reduced", "clean"))
+    count = lambda gas, e: math.fsum(n * gas[name] for name, n in HELD[e].items())
+    atoms = lambda e: count(clean, e)
+    whole = math.fsum(tail.values())
+    for e in HELD:
+        gap("tailgas", (count(tail, e) - count(reduced, e)) / whole, "the last bed", e)
+    amine = of("absorber", "solvent") * 3600 * SOLVENT
+    for kind in ("H2S", "CO2"):
+        taken = amine * (of("absorber", f"loading.{kind}") - of("regenerator", f"loading.{kind}"))
+        gap("tailgas", (reduced[kind] - clean[kind] - taken) / reduced["H2S"], "the solvent", kind)
+        gap("tailgas", clean[kind] / math.fsum(clean.values()) - of("absorber", f"treated_gas.{kind}"), "the clean gas", kind)
+    gap("tailgas", (reduced["H2O"] - clean["H2O"] - state["SULFUR.2", "amount.H2O"]) / whole, "the quench")
+    gap("tailgas", of("quench", "condensed_water") / state["SULFUR.2", "amount.H2O"] - 1, "its water")
     comes = state["REGENERATOR.1", "amount.H2S"] + state["GASREGENERATOR.1", "amount.H2S"]
     liquid = 8 * state["SULFUR.1", "amount.S8"]
     gap("sulfur", (liquid + atoms("S")) / comes - 1, "all sulfur")
@@ -933,8 +953,9 @@ def claus(gap, state):
     gap("sulfur", (of("furnace", "air") + of("burner", "air_for_the_tail_gas") + of("burner", "air")) / air - 1, "all air")
     gives = state["SULFUR", "heat_into_steam"]
     gap("sulfur", math.fsum(of(f"condenser.{i}", "heat") for i in (1, 2, 3)) / gives - 1, "the condensers' heat")
-    back = math.fsum(state[f"STEAM/to.SULFUR-heater.{i}", "heat"] for i in (1, 2))
-    gap("sulfur", (gives - back + of("burner", "wall_loss") + of("burner", "fuel_warmth") + state["SULFUR", "heat"]) / gives, "the unit's heat")
+    back = math.fsum(state[f"STEAM/to.SULFUR-{name}", "heat"] for name in ("heater.1", "heater.2", "heater.3", "regenerator-reboiler"))
+    gives_all = gives + state["SULFUR", "heat_into_cooling_water"]
+    gap("sulfur", (gives_all - back + of("burner", "wall_loss") + of("burner", "fuel_warmth") + state["SULFUR", "heat"]) / gives, "the unit's heat")
     takes = lambda name: state[f"STEAM/from.{name}", "steam"]
     gap("sulfur", (takes("sulfur-plant") / takes("boilers")) / (gives / (state["BOILERS/tubes", "heat"])) - 1, "the plant's steam")
     for i in (1, 2):
@@ -985,7 +1006,7 @@ def bordered(gap, state, step):
 
 def own_gas(header, table, step):
     """The refinery's own gas from the wash to the chimneys, the steam that it raises, what that steam's turbine drives, and who takes the heat."""
-    gaps, sulfide, warming = Gaps("burnt", "steam", "water", "sulfur", "warmth", "turbine", "condenser", "machines", "pumps", "cooling", "cold", border=BORDER), [], []
+    gaps, sulfide, warming = Gaps("burnt", "steam", "water", "sulfur", "tailgas", "warmth", "turbine", "condenser", "machines", "pumps", "cooling", "cold", border=BORDER), [], []
     pushes = collections.defaultdict(list)
     for machine, stream in header["pushes"]:
         pushes[machine].append(stream)
@@ -1043,7 +1064,8 @@ def own_gas(header, table, step):
             gap("steam", max(0.0, abs(kilograms / steam[f"to.{unit}"] - 1) - 1e-4), unit)
         for name in [name for name in steam if name.endswith("-reboiler")]:
             place = name.removeprefix("to.").removesuffix("-reboiler").replace("-", "/")
-            place = f"{place}.{last[place]}" if place in last else f"{place}/reboiler"
+            whole = (place, "heat") in state and "/" in place
+            place = place if whole else f"{place}.{last[place]}" if place in last else f"{place}/reboiler"
             gap("steam", state[f"STEAM/{name}", "heat"] / state[place, "heat"] - 1, place, "heat")
             if (place, "temperature") in state:
                 gap("steam", state[f"STEAM/{name}", "reboiler_temperature"] / state[place, "temperature"] - 1, place, "temperature")
@@ -1288,6 +1310,7 @@ FAULTS_OF_A_CRUDE_REFINERY = {
     "steam": ("STEAM/to.SPLITTER-reboiler", "steam", 3, lambda x: str(float(x) * 1.0001)),
     "water": ("DEAERATOR", "make_up", 3, lambda x: str(float(x) * 1.0001)),
     "sulfur": ("SULFUR/condenser.3", "sulfur", 3, lambda x: str(float(x) * 1.0001)),
+    "tailgas": ("SULFUR", "clean_gas.H2S", 3, lambda x: str(float(x) * 1.0001)),
     "warmth": ("WARMTH/diesel-to-DEHEXANIZER-feed", "taker_out_temperature", 3, lambda x: str(float(x) + 60.0)),
     "border": ("BORDER/out.cooling-tower", "heat", 3, lambda x: str(float(x) * 1.000001)),
     "turbine": ("TURBINE/part.2", "power", 3, lambda x: str(float(x) * 1.0001)),

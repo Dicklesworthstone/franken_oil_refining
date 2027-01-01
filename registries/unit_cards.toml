@@ -88,11 +88,11 @@ energy_ref = "elements-298k15"
 rests_on = ["iupac-sds32", "thermoml-co2-bubble", "thermoml-co2-mdea", "signalta-1987", "amine-circuit/signalta-a"]
 
 [[card]]
-id = "card:sru:l1:claus-at-equilibrium@1.0.0"
-model = "A furnace, a boiler and two beds in which the gases come to rest by their free energies, a condenser for liquid sulfur behind each, and a burner under what is left"
+id = "card:sru:l1:claus-at-equilibrium@1.1.0"
+model = "A furnace, a boiler and two beds in which the gases come to rest by their free energies, a condenser for liquid sulfur behind each, a third bed and an amine circuit that send what is left back to the furnace, and a burner"
 energy_ref = "elements-298k15"
-rests_on = ["burcat", "sulfur/burcat", "sulfur-plant/industrial"]
-assumed = "The pressures, the condensers' temperature and the second bed. No reaction runs out of time, and no sulfur leaves as a mist"
+rests_on = ["burcat", "sulfur/burcat", "sulfur-plant/industrial", "signalta-1987", "amine-circuit/signalta-a"]
+assumed = "The pressures, the condensers' temperature, the second and the third bed, and the size of the amine circuit. No reaction runs out of time, and no sulfur leaves as a mist"
 
 [[card]]
 id = "card:psa:l1:recovery-at-a-purity@1.0.0"

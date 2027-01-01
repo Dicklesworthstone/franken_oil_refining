@@ -1,26 +1,30 @@
 //! The refinery's sulfur plant (RC-60): it makes liquid sulfur of the hydrogen sulfide that both amine circuits wash out.
 //!
 //! ```text
-//! both acid gases ─► furnace ─► boiler and ─► steam ─► bed ─► condenser ─► steam ─► bed ─► condenser ─► burner ─► chimney
-//!             air ────┘         condenser     heater     │                heater                 │         ▲ ▲
-//!                                  └─────────────────────┴───── liquid sulfur ◄──────────────────┘      air own gas
+//! both acid gases ─► furnace ─► boiler and ─► steam ─► bed ─► condenser ─► steam ─► bed ─► condenser ─► tail gas ─► burner ─► chimney
+//!             air ──┘  ▲        condenser     heater     │                heater                 │       unit      ▲ ▲
+//!                      │           └─────────────────────┴───── liquid sulfur ◄──────────────────┘        │     air own gas
+//!                      └───────────────────────── hydrogen sulfide ◄──────────────────────────────────────┘
 //! ```
 //!
 //! - **What the gases become** follows from the free energies of 24 molecules alone (`forl_thermo_bridge::sulfur`). The furnace and both beds have time enough
 //!   for that, and none loses heat. No conversion is put in. In the condensers and heaters only sulfur's own molecules turn into each other.
 //! - **The air** is what leaves two hydrogen sulfide for each sulfur dioxide behind the last condenser, as a plant's own controller holds it.
+//! - **What the two beds leave** goes through a unit that sends nearly all of it back to the furnace: `tail_gas.rs` (RC-68).
 //! - **The burner** turns all sulfur that is left into sulfur dioxide. It is a heater like the others and burns the refinery's own gas: what it heats is
-//!   the tail gas.
+//!   the clean gas.
 //! - **The heat** of the boiler and of the condensers warms the boilers' water and makes steam of the high main. Steam of that main warms the gas before each bed.
 //!
 //! With the feeds of one refinery's plant the same train finds what leaves its first bed within 2.0 K, and a furnace that is 59 K too cold (docs/twin.md).
 //!
-//! Not in here: a tail gas unit, a degasser, ammonia (the refinery has no sour water stripper), the time that a reaction takes, and sulfur that leaves as a mist.
+//! Not in here: a degasser, ammonia (the refinery has no sour water stripper), the time that a reaction takes, and sulfur that leaves as a mist.
 //!
 //! numbers: invented (the pressures, the condensers and the second bed), published (the burner)
 
 use super::own_gas::{joules, smoke, warm};
+use super::refinery::joints::COOLED_K;
 use super::refinery::{CO, CO2, H2, H2S, N2, O2, SO2, WATER, kmol};
+use super::tail_gas::{self, Cleaned};
 use super::{Basis, sulfur_ix};
 use forl_flowsheet::heaters::Stack;
 use forl_flowsheet::network::caloric::CaloricPhase;
@@ -57,6 +61,10 @@ pub const PASCAL: [f64; 6] = [1.20e5, 1.17e5, 1.15e5, 1.12e5, 1.10e5, 1.07e5];
 /// numbers: solver
 const FLAME_K: [f64; 2] = [900.0, 2_600.0];
 const AIR: [f64; 2] = [0.6, 1.2];
+/// Two turns of the gas that goes back to the furnace may differ by this share of the sulfide that comes, and it may take so many.
+/// numbers: solver
+const STILL: f64 = 1e-10;
+const TURNS: usize = 60;
 /// So much warmer than its feed a bed is at most, K.
 /// numbers: solver
 const BED_K: f64 = 400.0;
@@ -219,18 +227,53 @@ fn burns(gas: &Moles) -> f64 {
     c + s + h / 4.0 - o / 2.0
 }
 
+/// The balanced train with the unit behind it, whose gas goes back to the furnace, and the oxygen of the furnace's air. `water_j` as in [`tail_gas::clean`].
+pub fn closed(
+    acid: &Moles,
+    acid_j: f64,
+    air_j: f64,
+    water_j: f64,
+) -> Result<(Train, f64, Cleaned), ModelError> {
+    let (circuit, heat_j_kg) = tail_gas::circuit();
+    let (mut back, mut back_j): (Moles, f64) = ([0.0; GASES.len()], 0.0);
+    for _ in 0..TURNS {
+        let fresh: Moles = std::array::from_fn(|i| acid[i] + back[i]);
+        let settled = balanced(&fresh, acid_j + back_j, air_j, BEDS_K, CONDENSER_K, PASCAL);
+        let (train, oxygen) = settled?;
+        let cleaned = tail_gas::clean(&train.tail, CONDENSER_K, water_j, &circuit, heat_j_kg)?;
+        let moved = cleaned.back.iter().zip(back);
+        let moved: f64 = moved.map(|(now, before)| (now - before).abs()).sum();
+        if moved <= STILL * acid[gases::H2S] {
+            return Ok((train, oxygen, cleaned));
+        }
+        (back, back_j) = (cleaned.back, cleaned.back_j);
+    }
+    Err(GasError::NoConvergence { iterations: TURNS }.into())
+}
+
 /// An hour of the plant with its burner.
 #[derive(Clone, Debug)]
 pub struct Plant {
     pub train: Train,
-    /// Moles of dry air for the furnace, and for the tail gas.
+    /// The unit behind it.
+    pub cleaned: Cleaned,
+    /// Moles of dry air for the furnace, and for what is left of the tail gas.
     pub air: [f64; 2],
-    /// What the fire under the tail gas has to give, J.
+    /// What the fire under the clean gas has to give, J.
     pub asks_j: f64,
     /// What boiler and condensers give to the boilers' water, J. The network's own records of heat say it, so that its books close. It is the sum
     /// of [`Train::cooled_j`], because both take the same records.
     pub gives_j: f64,
-    pub kept: Kept,
+    /// Liquid sulfur, and the water that the quench makes.
+    pub kept: [Kept; 2],
+}
+
+impl Plant {
+    /// The share of the sulfur in both acid gases that leaves as a liquid.
+    pub fn recovered(&self) -> f64 {
+        let liquid: f64 = self.train.liquid.iter().sum();
+        liquid / (liquid + atoms(&self.cleaned.clean)[SULFUR])
+    }
 }
 
 /// The plant with both acid gases.
@@ -252,19 +295,19 @@ pub fn run(basis: &Basis, acid: [&ProcessStream; 2]) -> Result<Plant, ModelError
     };
     let air_j = blown(1e6)? / 1e6; // numbers: solver
     let acid_j: f64 = acid.iter().map(|gas| joules(basis, gas)).sum();
-    let settled = balanced(
-        &fresh,
-        acid_j,
-        air_j / AIR_OXYGEN,
-        BEDS_K,
-        CONDENSER_K,
-        PASCAL,
-    );
-    let (train, oxygen) = settled?;
+    let quenched = |mol: f64| {
+        let water = basis.molecules([(WATER, mol / 1e3)]);
+        joules(
+            basis,
+            &basis.stream(water, COOLED_K, PASCAL[5], CaloricPhase::Liquid),
+        )
+    };
+    let water_j = quenched(1e6) / 1e6; // numbers: solver
+    let (train, oxygen, cleaned) = closed(&fresh, acid_j, air_j / AIR_OXYGEN, water_j)?;
 
-    // All of the tail gas burnt with no oxygen left, and then the air that leaves the chimney's oxygen in the dry gas.
-    let [h, s, _, c, n] = atoms(&train.tail);
-    let burnt = burns(&train.tail);
+    // All of the clean gas burnt with no oxygen left, and then the air that leaves the chimney's oxygen in the dry gas.
+    let [h, s, _, c, n] = atoms(&cleaned.clean);
+    let burnt = burns(&cleaned.clean);
     let nitrogen = n / 2.0 + burnt * (1.0 - AIR_OXYGEN) / AIR_OXYGEN;
     let spare = STACK.oxygen * (c + s + nitrogen) / (1.0 - STACK.oxygen / AIR_OXYGEN);
     let flue = [
@@ -277,23 +320,31 @@ pub fn run(basis: &Basis, acid: [&ProcessStream; 2]) -> Result<Plant, ModelError
     let flue = basis.molecules(flue.map(|(ix, mol)| (ix, mol / 1e3)));
     let flue_j = warm(basis, &flue, STACK.kelvin);
     let tail_air = (burnt + spare) / AIR_OXYGEN;
-    let brings_j = heat(&train.tail, CONDENSER_K)? + tail_air * air_j;
+    let brings_j = heat(&cleaned.clean, cleaned.absorbed.gas_out_k)? + tail_air * air_j;
     let asks_j = flue_j - brings_j;
 
     let liquid: f64 = train.liquid.iter().sum();
-    let kept = Kept {
-        ix: sulfur_ix(),
-        umol: (liquid / 8.0 * 1e6).round_ties_even() as i64, // numbers: exact
-        kelvin: CONDENSER_K,
-    };
-    let sulfur = basis.molecules([(kept.ix, kept.umol as f64 / 1e9)]);
+    let kept = [
+        (sulfur_ix(), liquid / 8.0, CONDENSER_K), // numbers: exact
+        (WATER, cleaned.water, COOLED_K),
+    ];
+    let kept = kept.map(|(ix, mol, kelvin)| Kept {
+        ix,
+        umol: (mol * 1e6).round_ties_even() as i64, // numbers: exact
+        kelvin,
+    });
+    let sulfur = basis.molecules([(kept[0].ix, kept[0].umol as f64 / 1e9)]);
     let sulfur = basis.stream(sulfur, CONDENSER_K, PASCAL[5], CaloricPhase::Liquid);
     let air = [oxygen / AIR_OXYGEN, tail_air];
-    let gives_j = acid_j + (air[0] + air[1]) * air_j + asks_j + train.warmed_j.iter().sum::<f64>()
+    let warmed_j = train.warmed_j.iter().sum::<f64>() + cleaned.warmed_j + cleaned.reboiled_j;
+    let gives_j = acid_j + (air[0] + air[1]) * air_j + asks_j + warmed_j
         - flue_j
-        - joules(basis, &sulfur);
+        - joules(basis, &sulfur)
+        - quenched(cleaned.water)
+        - cleaned.cooled_j;
     Ok(Plant {
         train,
+        cleaned,
         air,
         asks_j,
         gives_j,

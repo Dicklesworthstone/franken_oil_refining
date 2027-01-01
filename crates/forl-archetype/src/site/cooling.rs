@@ -33,8 +33,8 @@ pub const CELLS: f64 = 3278.0;
 pub const HARDEST_W: f64 = 385.53e6;
 
 /// Who gives heat to the water. `oils` are both towers with the first drum, the coker and the cracker. `MACHINES` is what those for gas leave behind them, and
-/// `PUMPS` the work of all that lift a liquid which a cooler takes in (RC-33.89).
-pub const TAKEN: [&str; 19] = [
+/// `PUMPS` the work of all that lift a liquid which a cooler takes in (RC-33.89). `SULFUR` is the unit for that plant's tail gas (RC-68).
+pub const TAKEN: [&str; 20] = [
     "oils",
     "DEHEXANIZER",
     "GASPLANT",
@@ -53,6 +53,7 @@ pub const TAKEN: [&str; 19] = [
     "COLD",
     "LIGHTCOOLER",
     "HEAVYCOOLER",
+    "SULFUR",
     "PUMPS",
 ];
 
@@ -90,7 +91,7 @@ pub struct Weather {
 #[derive(Clone, Debug)]
 pub struct Cooled {
     /// In the order of [`TAKEN`], W.
-    pub heats_w: [f64; 19],
+    pub heats_w: [f64; TAKEN.len()],
     pub water_kg_s: f64,
     pub weather: Weather,
     /// From 0 to 1.
@@ -133,7 +134,7 @@ pub fn weather(hour: usize) -> Weather {
 }
 
 /// All of [`TAKEN`] but the pumps, whose own work hangs on it, W.
-pub fn others_w(whole: &Whole<'_>, own: &OwnGas) -> Result<[f64; 18], GasError> {
+pub fn others_w(whole: &Whole<'_>, own: &OwnGas) -> Result<[f64; TAKEN.len() - 1], GasError> {
     // What the streams of a unit lose.
     let first = |unit: &str| -(whole.first.units[&id(unit)].heat_into_unit_j as f64);
     let rest = |unit: &str| -(whole.rest.unit(unit).heat_into_unit_j as f64);
@@ -181,12 +182,14 @@ pub fn others_w(whole: &Whole<'_>, own: &OwnGas) -> Result<[f64; 18], GasError> 
         rest("LIGHTCOOLER") / HOUR_S,
         rest("HEAVYCOOLER") / HOUR_S - warmth.given_w("heavy_reformate"),
     ];
-    let mut each = hourly.chain(machines_w).chain(colder).chain(reformates);
+    let sulfur = [own.sulfur.cleaned.cooled_j / HOUR_S];
+    let each = hourly.chain(machines_w).chain(colder).chain(reformates);
+    let mut each = each.chain(sulfur);
     Ok(std::array::from_fn(|_| each.next().unwrap()))
 }
 
 /// The same with what the pumps bring.
-pub fn heats_w(others_w: [f64; 18], pumped_w: f64) -> [f64; 19] {
+pub fn heats_w(others_w: [f64; TAKEN.len() - 1], pumped_w: f64) -> [f64; TAKEN.len()] {
     let mut each = others_w.into_iter().chain([pumped_w]);
     std::array::from_fn(|_| each.next().unwrap())
 }
@@ -283,7 +286,11 @@ pub fn at_full_speed(
 }
 
 /// So many cells for these heats in this air.
-pub fn in_air(heats_w: [f64; 19], weather: Weather, cells: f64) -> Result<Cooled, Uncooled> {
+pub fn in_air(
+    heats_w: [f64; TAKEN.len()],
+    weather: Weather,
+    cells: f64,
+) -> Result<Cooled, Uncooled> {
     let water_kg_s = pumps::water_kg_s(heats_w.iter().sum())?;
     let (tower, inlet) = cell(water_kg_s, weather, cells)?;
     let relative_humidity = inlet.relative_humidity;
