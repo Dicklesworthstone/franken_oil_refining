@@ -3897,6 +3897,18 @@ No comparison is run here: that is BD-325 at M0 and BD-206 at M1.
   equation. `cargo run -p xtask --example standard_volume` does the same for any tank of crude, with the operator's own table if one is named.
 - **A balance takes masses and moles, and no volume.** Adding up ideal volumes is allowed. Balancing them does not compile.
 
+## 117) The plan's beads can be imported in Rust (BD-036.1)
+
+- **`xtask beads import` turns the plan's tables into issues.** It reads the 52 work packages and 377 beads of §72.7, the triggers of §72.2 and the day-one list of §72.6, and gives each bead one issue in a
+  tracker, with its labels, its card and its edges. A line of another form is an error with its number, and nothing stands in for a missing field.
+- **Nothing is written while the plan has a fault:** a bead that is twice there, an edge to one that is not or that comes later, or a day-one list that differs from the beads that wait for nothing.
+- **A second import changes nothing, and one that broke off goes on.** Issues are found by their reference. Two with the same one stop it, and a lock keeps a second import out. At the end the tracker is read again and has
+  to have every issue and edge.
+- **Whoever waits for a split epic also waits for its last child,** in every issue and not only in the plan's.
+- **It leaves people's work alone.** A closed issue is never written to, a description that somebody wrote stays, and edges or labels beyond the plan are reported. The title and the priority are the plan's, so one that differs is replaced, and the import says what it was.
+
+The rules are `forl-vv`'s (`plan`, `import`), behind a trait, and `xtask` runs `br`. 18 unit tests of `xtask` moved out of `src` to `xtask/tests/small_units.rs` to make room under its limit.
+
 ## Representative commits
 
 - [`d9b2636`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/d9b2636f20dd5d55b7abd3f12fab70e5593848a0):

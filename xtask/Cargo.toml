@@ -15,7 +15,7 @@ name = "xtask"
 path = "src/main.rs"
 
 [features]
-# `check-forl-claims` and `select-closure`. forl-vv begins with milestone M0 and this crate with week 0, so the edge stands behind a feature (plan section 60.4).
+# `check-forl-claims`, `select-closure` and `beads import`. forl-vv begins with milestone M0 and this crate with week 0, so the edge stands behind a feature (plan section 60.4).
 vv = ["dep:forl-vv"]
 
 [dependencies]

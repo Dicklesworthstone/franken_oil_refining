@@ -1,6 +1,8 @@
 //! `xtask` subcommands. Exits follow plan §69.7: 0 clean; 2 refused, bad usage or unparseable input; 5 unreadable
 //! input; 8 a finding.
 
+#[cfg(feature = "vv")]
+mod beads_cmd;
 mod commits_cmd;
 mod fsleaf_cmd;
 mod gates_cmd;
@@ -132,6 +134,10 @@ xtask: FORL workspace lints and tools (plan §60.5; WK0 subcommands from BD-021)
   xtask select-closure [--root DIR] [--evidence DIR] [--lock FILE] [--dispositions FILE] [--gates FILE]
                                                       (feature `vv`) G-SUB-RESOLVE and KILL-FLG-01 from both hosts, with
                                                       their records; exit 6 while a host has not shown all (BD-281)
+  xtask beads import --tracker DIR [--root DIR] [--plan FILE] [--journal FILE] [--dry-run]
+                                                      (feature `vv`) §72.7's beads as issues of the tracker in DIR, each with
+                                                      its edges; a second import changes nothing. Without --tracker,
+                                                      --dry-run only reads and checks the plan (BD-036.1)
   xtask lint docs [--root DIR] [--docs DIR] [--goals FILE] [--gates FILE] [--issues FILE] [--plan FILE] [--runs DIR] [--write]
                                                       README's status block says what the tracker and the gate runs say,
                                                       and each path in a link or between backticks in the three documents exists;
@@ -275,8 +281,10 @@ pub fn run(args: &[String]) -> i32 {
         ["check-forl-claims", ..] => vv_cmd::check_forl_claims(&args[1..]),
         #[cfg(feature = "vv")]
         ["select-closure", ..] => vv_cmd::select_closure(&args[1..]),
+        #[cfg(feature = "vv")]
+        ["beads", "import", ..] => beads_cmd::beads_import(&args[2..]),
         #[cfg(not(feature = "vv"))]
-        ["check-forl-claims" | "select-closure", ..] => {
+        ["check-forl-claims" | "select-closure", ..] | ["beads", "import", ..] => {
             err("this xtask lacks the command: build it with `--features vv`")
         }
         ["check-budget-parity", ..] => check_budget_parity_cmd(&args[1..]),

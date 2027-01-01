@@ -1157,6 +1157,6 @@ kloc_m6 = "cap"
 deps = []
 any_deps = true
 features = [
-    { name = "vv", phase = "M0", note = "Not in §60.4. BD-086, BD-281: `check-forl-claims` and `select-closure`, whose rules are forl-vv's. xtask begins with WK0 and forl-vv with M0" },
+    { name = "vv", phase = "M0", note = "Not in §60.4. BD-086, BD-281, BD-036.1: `check-forl-claims`, `select-closure` and `beads import`, whose rules are forl-vv's. xtask begins with WK0 and forl-vv with M0" },
 ]
 note = "lints, `archive` (WK0), matdb-pack driver, `loc`; dev only"

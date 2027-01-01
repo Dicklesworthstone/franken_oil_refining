@@ -19,7 +19,7 @@ use std::collections::BTreeMap;
 use std::path::Path;
 
 /// A finding of the other registry lints as a line of JSON.
-fn fault_json(f: &Fault) -> Value {
+pub(super) fn fault_json(f: &Fault) -> Value {
     json!({"kind": "finding", "lint_id": f.lint_id, "row": f.row, "detail": f.detail})
 }
 
