@@ -55,7 +55,8 @@ def program(cores, crate, test, names):
     there = {word for line in lines if line.startswith("test ") for word in line.split(" ... ")[0].split()}
     good = [int(line.split()[3]) for line in lines if line.startswith("test result: ok.")]
     findings = [f"{name} is not there" for name in names if name not in there]
-    if done.returncode or len(good) != 1:
+    # Doc tests come in two groups, those that run and those that must not compile, and each group has a result of its own.
+    if done.returncode or not good or (len(good) != 1 and test != "--doc"):
         findings.append(f"exit {done.returncode}")
     cases = [json.loads(line[line.index("case {") + 5:]) for line in lines if "case {" in line]
     return f"# command: cargo test {' '.join(package + target)}\n{text}", findings, sum(good), cases

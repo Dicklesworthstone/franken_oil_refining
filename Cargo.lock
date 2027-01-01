@@ -942,7 +942,9 @@ dependencies = [
  "forl-gym-contract",
  "forl-registry",
  "forl-runtime",
+ "forl-store",
  "forl-types",
+ "forl-warrant",
  "forl-wire",
 ]
 

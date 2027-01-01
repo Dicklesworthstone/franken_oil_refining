@@ -761,6 +761,22 @@ pub struct StopWorkState {
     pub site_shutdown: bool,
     pub halted_targets: BTreeSet<String>,
     pub notice: Option<String>,
+    /// The scopes with more open obligations than they bear (INV-WAR-19): `ObligationQueue::overflowing`. Nothing new starts there.
+    #[cfg(feature = "full")]
+    pub overflowing: Vec<SeatScope>,
+}
+
+impl StopWorkState {
+    /// The subcase of 411 if one of these scopes has too many open obligations. A build without the feature `full` knows none.
+    #[cfg(feature = "full")]
+    pub(crate) fn overflow(&self, scopes: [&SeatScope; 2]) -> Option<&'static str> {
+        crate::obligation::overflow_at(&self.overflowing, scopes)
+    }
+
+    #[cfg(not(feature = "full"))]
+    pub(crate) fn overflow(&self, _: [&SeatScope; 2]) -> Option<&'static str> {
+        None
+    }
 }
 
 /// §23.10 / BD-080 approver review capacity descriptor (type exists at M0; enqueue enforcement at M1).

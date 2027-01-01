@@ -26,7 +26,8 @@ The rows are `forl-registry`'s: `Gates` (`registries/gates.toml`), `GateRuns` (`
 ## Invariants
 
 - `#![forbid(unsafe_code)]` at the crate root (L-11).
-- No file, network, process or clock. The tests read the repository's own registers as constants.
+- No file, network, process or clock in the library. The tests read the repository's own registers as constants; `bd_158_3_store` writes a log into a folder of its own and asks `cargo tree`.
+- Crates that may not know each other meet here, in tests behind the feature of their phase. Under `vv-m1`, `bd_141_draws` has `forl-gym-contract` and `forl-runtime`, and `bd_158_3_store` keeps the obligations of `forl-warrant` in the journal of `forl-store` (INV-WAR-19).
 - An `Indeterminate`, `Pending` or `NotApplicable` run is never a pass.
 - `forl-claims.json` holds no state. `GateState` is worked out from what is on record.
 

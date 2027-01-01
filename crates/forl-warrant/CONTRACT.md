@@ -1,6 +1,6 @@
 # `forl-warrant` contract
 
-Layer K (tier K1, pure kernel), codename Warrant (§44, §60.3, BD-080). Features `invariants` (M0) and `full` (M1: the probes, BD-158.2).
+Layer K (tier K1, pure kernel), codename Warrant (§44, §60.3, BD-080). Features `invariants` (M0) and `full` (M1: the probes, BD-158.2, and the obligations, BD-158.3).
 
 ## Charter
 
@@ -34,6 +34,12 @@ Pure authority verification kernel enforcing human-root doctrine (§44.2):
 - From M1 on `check()` releases nothing until `WarrantRegistry::with_probes` has given it the register, because nobody could say then that an effect is no probe. Whoever reads the register reads the registry epoch with it. A probe that is registered later moves that epoch, and a receipt of before is stale at the reservation (304).
 - The guard knows a body by its digest. A copy in which one byte differs is another effect and passes. A probe whose body was digested under another tag than a real payload of its kind would not be known either; nothing digests real payloads yet, so nobody can check that tag.
 - `check()` is the one exit that exists. Policy export and packaging (BD-225), the daemon's exits (BD-223.2), copied drafts, the clipboard, mail and the loading of a controller each have to call `probe_guard` before anything leaves. `PolicyArtifact` and `DeploymentRecord` do not exist yet; that a probe turns into neither is tested where they are made. Nobody holds a study's keys yet, and no study counts the records (BD-233).
+- Obligations (feature `full`, INV-WAR-19, §44.11). Whatever has to reach its owner is an `ObligationItem` in the `ObligationQueue`. Open items stand by deadline and then by name; there is no field for a value, so nothing outranks one. `page` gives the first ones and the place where it goes on, and never leaves one out silently.
+- The queue changes only by `ObligationRecord`s that are already durable, each with its place in the host's log. Admitting and answering are one record each. `answer` prepares the record of an answer, and the item stays open until the host has appended it, synced the log and called `apply`. This crate cannot see whether the host did; `bd_158_3_store` in `forl-vv` does it with `forl-store`'s journal.
+- Admitted, shown and acknowledged are three states. That an item was shown is not durable: after a crash `replay` has every open item shown again. An item without an answer goes to its on-call role at its deadline, once, and at once if its owner's role is vacant. The on-call role may answer only what has gone there.
+- A scope declares how many open items it bears and what each decision class falls back to. Above that bound `check()` refuses what is new there (step 3, 411 `obligation_queue_overflow`, if the host hands `overflowing` on in `StopWorkState`), `admits_move` refuses it for the exits that do not go through `check()`, and the classes that the open items name fall back. A scope without a declared bound bears none. Items are admitted all the same. The company overlaps with every site, and one site never with another.
+- A fallback is applied only if the host's `FallbackCheck` lets it pass; otherwise the class stands still, and the host has to admit an `OrderFallbackFired { infeasible: true }`. Nothing here runs that check yet: the season host (BD-159.2, BD-183.1) and the daemon (BD-223.2) bring theirs.
+- Every intent in an overflowing scope is refused, a draft as well. No deadlock follows, because an answer does not go through `check()`.
 
 ## Invariants
 
@@ -54,5 +60,6 @@ families = [
   { name = "model", paths = ["src/types.rs", "src/envelope.rs", "src/invariants.rs"], forbid_imports = ["checker"] },
   { name = "checker", paths = ["src/classify.rs", "src/boundary.rs", "src/check.rs", "src/reserve.rs"] },
   { name = "probes", paths = ["src/probe.rs"], forbid_imports = ["checker"] },
+  { name = "obligations", paths = ["src/obligation.rs"], forbid_imports = ["checker"] },
 ]
 ```

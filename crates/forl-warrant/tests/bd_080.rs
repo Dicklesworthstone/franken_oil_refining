@@ -2929,10 +2929,12 @@ fn no_source_file_names_a_subcase_of_a_later_phase() {
         };
         source.lines().filter_map(module).collect()
     };
-    // The module of M1 (BD-158.2) is not in that build.
-    assert!(root.contains("#[cfg(feature = \"full\")]\npub mod probe;\n"));
+    // The modules of M1 (BD-158.2, BD-158.3) are not in that build.
     let mut read = BTreeSet::from(modules.map(|(name, _)| name));
-    read.insert("probe");
+    for later in ["obligation", "probe"] {
+        assert!(root.contains(&format!("#[cfg(feature = \"full\")]\npub mod {later};\n")));
+        read.insert(later);
+    }
     assert_eq!(declared(root), read, "each module is read here");
     for (name, source) in modules {
         assert!(declared(source).is_empty(), "{name} has a file of its own");

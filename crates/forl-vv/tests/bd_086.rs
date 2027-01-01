@@ -1011,8 +1011,8 @@ fn closed_bead_is_not_a_run() {
     );
 }
 
-/// The crate that is built has the checks of M0 only. A later set is empty until its phase's bead fills it, as BD-141 did for M1, and what
-/// it then holds is no part of a plain build.
+/// The crate that is built has the checks of M0 only. A later set is empty until its phase's bead fills it, as BD-141 and BD-158.3 did for M1,
+/// and what it then holds is no part of a plain build.
 #[test]
 fn only_the_first_feature_set_is_built() {
     let manifest = include_str!("../Cargo.toml");
@@ -1022,12 +1022,29 @@ fn only_the_first_feature_set_is_built() {
     let sets: BTreeMap<&str, &str> = named.collect();
     let row = &Live::new().crates.crates["forl-vv"];
     assert_eq!(sets.len(), row.features.len(), "{sets:?}");
-    let filled = BTreeMap::from([("vv-m1", vec!["forl-gym-contract", "forl-runtime"])]);
+    let filled = BTreeMap::from([(
+        "vv-m1",
+        vec![
+            "forl-gym-contract",
+            "forl-runtime",
+            "forl-store",
+            "forl-warrant",
+        ],
+    )]);
+    // A set may also switch on what one of its crates builds from that phase on.
+    let switched = BTreeMap::from([("vv-m1", vec!["forl-warrant/full"])]);
     for f in &row.features {
         let crates = filled.get(f.name.as_str()).cloned().unwrap_or_default();
         let named = crates
             .iter()
             .map(|c| format!("\"dep:{c}\""))
+            .chain(
+                switched
+                    .get(f.name.as_str())
+                    .into_iter()
+                    .flatten()
+                    .map(|s| format!("{s:?}")),
+            )
             .collect::<Vec<_>>();
         let set = format!("[{}]", named.join(", "));
         assert_eq!(sets.get(f.name.as_str()), Some(&set.as_str()), "{}", f.name);

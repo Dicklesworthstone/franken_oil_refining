@@ -10,7 +10,7 @@ repository.workspace = true
 [features]
 default = ["invariants"]
 invariants = []
-# M1 (BD-158): the probes that reviewers are tested with.
+# M1 (BD-158): the probes that reviewers are tested with, and the queue of obligations.
 full = []
 
 [dependencies]
@@ -20,6 +20,10 @@ forl-claim.workspace = true
 
 [[test]]
 name = "bd_158_2"
+required-features = ["full"]
+
+[[test]]
+name = "bd_158_3"
 required-features = ["full"]
 
 [lints]

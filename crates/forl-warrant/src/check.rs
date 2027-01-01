@@ -170,13 +170,15 @@ pub fn check(
         },
     );
 
-    // Step 3: Active stop-work or shutdown on target (411 — INV-WAR-13).
+    // Step 3: Active stop-work or shutdown on target (411 — INV-WAR-13), and a scope whose obligations come first (INV-WAR-19).
     let halted = |t: &String| stop_work_reaches(t, &intent.target, effect);
-    let stop_ok = !stop.site_shutdown && !stop.halted_targets.iter().any(halted);
+    let stopped = stop.site_shutdown || stop.halted_targets.iter().any(halted);
+    let overflow = stop.overflow([&intent.scope, &effect.scope]);
+    let stop_ok = !stopped && overflow.is_none();
     record(
         "stop_work",
         411,
-        None,
+        overflow.filter(|_| !stopped),
         stop_ok,
         if stop_ok {
             format!(
@@ -185,10 +187,15 @@ pub fn check(
                 intent.target,
                 effect.reaches
             )
-        } else {
+        } else if stopped {
             format!(
                 "target `{}` has active stop-work or shutdown (INV-WAR-13)",
                 intent.target
+            )
+        } else {
+            format!(
+                "{:?} has more open obligations than it bears, and they come first (INV-WAR-19)",
+                effect.scope
             )
         },
     );
