@@ -88,6 +88,7 @@ use forl_thermo_bridge::water::Saturation;
 use forl_unitops::amine::contactor::{ContactStage, Contactor};
 use forl_unitops::amine::equilibrium::{Amine, SOLUTION_KG_M3};
 use forl_unitops::amine::stripper::Stripper;
+use forl_unitops::cards::UnitCards;
 use forl_unitops::hydrogen_header::{
     HydrogenConsumer, HydrogenHeaderCard, HydrogenHeaderSpecification, HydrogenPurity,
     HydrogenSource,
@@ -189,6 +190,17 @@ impl ExampleError {
             Self::Heater(error) => error.refusal_code(),
         }
     }
+
+    pub fn subcase(&self) -> Option<&'static str> {
+        match self {
+            Self::Network(error) => error.subcase(),
+            Self::Thermal(error) => error.subcase(),
+            Self::Psa(error) => error.subcase(),
+            Self::Header(error) => error.subcase(),
+            Self::Model(error) => error.subcase(),
+            Self::Furnace(_) | Self::Heater(_) => None,
+        }
+    }
 }
 
 // ---------------------------------------------------------------------------------------------------------------------------
@@ -197,6 +209,18 @@ impl ExampleError {
 
 /// What the two product columns last ran on, and what came of it.
 type LastColumns = (ProcessStream, [Duty; 2], Arc<FlowsheetResult>);
+
+/// The zero of the network's heats, as `registries/unit_cards.toml` calls it.
+const ZERO: &str = "elements-298k15";
+
+/// The models of the units.
+pub fn cards() -> &'static UnitCards {
+    static CARDS: std::sync::OnceLock<UnitCards> = std::sync::OnceLock::new();
+    CARDS.get_or_init(|| {
+        let table = include_bytes!("../../../../../registries/unit_cards.toml");
+        UnitCards::load(table).unwrap_or_else(|error| panic!("{error}"))
+    })
+}
 
 /// The components, their weights and their heat.
 pub struct Basis {
@@ -428,6 +452,14 @@ impl Basis {
         }
     }
 
+    /// The card of a unit whose model stands in `registries/unit_cards.toml`.
+    pub fn unit(&self, id: &str) -> EnergyCard {
+        let card = cards().get(id);
+        let card = card.and_then(|card| card.energy(ZERO, self.caloric.reference()));
+        card.unwrap_or_else(|error| panic!("{error}"))
+    }
+
+    /// The card of what is none of the plan's units, such as a mixer.
     pub fn card(&self, name: &str) -> EnergyCard {
         EnergyCard::new(
             UnitCardRef {
@@ -1001,8 +1033,12 @@ impl<'a> Units<'a> {
             DrumKernel::new(&basis.card(name), inlets, states[i], books.clone()).unwrap()
         };
         let [first, second] = reformer_columns();
-        let columns = [("stabilizer:l2", first), ("splitter:l2", second)].map(|(name, duty)| {
-            let kernel = ColumnKernel::new(&basis.card(name), duty, books.clone());
+        let columns = [
+            ("card:gasplant:l2:light-column@1.0.0", first),
+            ("card:gasplant:l2:light-column@1.0.0", second),
+        ]
+        .map(|(name, duty)| {
+            let kernel = ColumnKernel::new(&basis.unit(name), duty, books.clone());
             MapError::new(kernel.unwrap(), model)
         });
         let drums = [
@@ -1018,27 +1054,30 @@ impl<'a> Units<'a> {
         let coolers = coolers.map(|(name, pascal)| cooler(basis, name, books.clone(), pascal));
         let recycled = reformer_recycle(basis, &train, &drums[0], &site.naphtha)?;
         let lumps = (0..LUMPS.len() as u32).map(ComponentIx).collect();
+        let reactor = |id| {
+            let source = basis.unit(id);
+            (source, cards().get(id).unwrap().reactions())
+        };
+        let (source, reactions) = reactor("card:reformer:l2:krane-beds@1.0.0");
         let reformer = ReactorKernel::new(
-            layout,
-            basis.card("reformer:l2"),
-            train,
-            lumps,
-            weights,
-            caloric,
-            HOUR,
+            layout, source, reactions, train, lumps, weights, caloric, HOUR,
         );
+        let (source, reactions) = reactor("card:smr:l2:xu-froment-tubes@1.0.0");
         let steam_reformer = ReactorKernel::new(
             layout,
-            basis.card("smr:l2"),
+            source,
+            reactions,
             reforming_tubes(),
             REFORMING.into(),
             weights,
             caloric,
             HOUR,
         );
+        let (source, reactions) = reactor("card:smr:l1:shift-beds-at-equilibrium@1.0.0");
         let shift = ReactorKernel::new(
             layout,
-            basis.card("shift:l1"),
+            source,
+            reactions,
             shift_beds(),
             REFORMING.into(),
             weights,
@@ -1049,7 +1088,7 @@ impl<'a> Units<'a> {
         let hydrotreater = hydrotreater(basis, &site);
         let absorber = AbsorberKernel::new(
             layout,
-            basis.card("absorber:l1"),
+            basis.unit("card:amine:l1:mdea-contactor@1.0.0"),
             amine_system(),
             weights,
             caloric,
@@ -1060,7 +1099,7 @@ impl<'a> Units<'a> {
         );
         let regenerator = RegeneratorKernel::new(
             layout,
-            basis.card("regenerator:l1"),
+            basis.unit("card:amine:l1:mdea-stripper@1.0.0"),
             amine_system(),
             weights,
             caloric,
@@ -1081,8 +1120,14 @@ impl<'a> Units<'a> {
             ("REFSPLIT", split("refsplit:l0", recycled + site.beside)),
             ("REFOIL", mix("refoil:l0")),
             ("KNOCKOUT", separator(basis, "knockout:l1", 2.9e6)),
-            ("PURIFIER", pressure_swing(basis, "purifier:l1")),
-            ("PSA", pressure_swing(basis, "psa:l1")),
+            (
+                "PURIFIER",
+                pressure_swing(basis, "card:psa:l1:recovery-at-a-purity@1.0.0"),
+            ),
+            (
+                "PSA",
+                pressure_swing(basis, "card:psa:l1:recovery-at-a-purity@1.0.0"),
+            ),
             ("HEADER", header(basis, site.hydrotreater_gas)),
             ("HTGAS", mix("htgas:l0")),
             (
@@ -1131,7 +1176,7 @@ impl<'a> Units<'a> {
 
 pub fn hydrotreater<'a>(basis: &'a Basis, site: &Site) -> HydrotreaterBedKernel<'a> {
     use HydrotreaterComponent::{Oil, Unreacted};
-    let energy = basis.card("ht:l1");
+    let energy = basis.unit("card:ht:l1:diesel-bed-warmed-by-its-reactions@1.0.0");
     let oils = basis.oils.iter().map(|ix| (*ix, Oil));
     let gases = [1, 2, 3, 4].map(ComponentIx);
     let bystanders = gases.into_iter().chain([CO, CO2, N2]);
@@ -1266,7 +1311,7 @@ fn pressure_swing<'a>(basis: &'a Basis, name: &str) -> Kernel<'a> {
         .map(|ix| (ix, vec![if liquid_lump(ix) { 0 } else { 1_000 }; 4]));
     let kernel = PsaKernel::new(
         &basis.layout,
-        basis.card(name),
+        basis.unit(name),
         PsaCard::new(&basis.layout, H2, curve, slips, None).unwrap(),
         &basis.weights,
         &basis.caloric,
@@ -1320,7 +1365,7 @@ fn header(basis: &Basis, [gas, taken]: [f64; 2]) -> Kernel<'_> {
     let make_up = purge * gas + (1.0 - purge) * taken;
     let kernel = HydrogenHeaderKernel::new(
         &basis.layout,
-        basis.card("header:l1"),
+        basis.unit("card:header:l1:hydrogen-by-priority@1.0.0"),
         HydrogenHeaderCard::new(&basis.layout, specification).unwrap(),
         vec![(make_up * 1e12).round() as u128],
     );

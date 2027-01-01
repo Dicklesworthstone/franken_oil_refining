@@ -3,6 +3,7 @@
 
 pub mod amine;
 pub mod amine_regenerator;
+pub mod cards;
 pub mod cdu;
 pub mod coker;
 pub mod column;

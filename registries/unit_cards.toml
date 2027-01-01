@@ -1,0 +1,122 @@
+# The model behind each unit of FORL's refinery (plan §16.2.6, §14.13; BD-111). A receipt names a card by its id and by the
+# digest of its row, so it can be looked up here what the numbers of a run rest on.
+#
+# - id: card:<one of the 25 kinds of unit>:<rung>:<model>@<version>. A change of the model is a new version.
+# - energy_ref: the zero of its heats. elements-298k15 counts from the elements at 298.15 K.
+# - rests_on: cases of tests/fixtures/plant/figures.tsv ("smr/petrokemija") and sources of its sources.tsv ("maqbool-2021").
+# - assumed: what nobody measured.
+# - species, reactions, proof: for a model with fixed reactions. The proof is the digest of their balance, atom by atom. It is
+#   worked out again whenever the cards are loaded.
+#
+# How well each model does against a plant that it was not set on stands in docs/twin.md, section 3.
+schema_version = 1
+
+[[card]]
+id = "card:cdu:l1:trays-from-a-boiling-curve@1.0.0"
+model = "An atmospheric tower, tray by tray, with side strippers, pumparounds and stripping steam, over slices of the crude's boiling curve"
+energy_ref = "elements-298k15"
+rests_on = ["crude-column/radu", "radu-2022"]
+
+[[card]]
+id = "card:vdu:l1:trays-from-a-boiling-curve@1.0.0"
+model = "A vacuum tower, by the same trays, over what the crude tower leaves in each slice of its residue"
+energy_ref = "elements-298k15"
+rests_on = ["vacuum-column/lujan-after", "vacuum-column/glitsch-3", "ogj-2002-lujan"]
+assumed = "No oil cracks, and oil that would leave with the gas goes to the light gas oil"
+
+[[card]]
+id = "card:fcc:l1:coke-from-its-own-heat@1.0.0"
+model = "A catalytic cracker: its coke follows from its own heat balance, its gas is the one that was measured, and gasoline and cycle oils share what is left of every element"
+energy_ref = "elements-298k15"
+rests_on = ["stratiev-2023-runs", "cracker/pashikanti", "cracker/ali-rohani"]
+
+[[card]]
+id = "card:coker:l1:tulsa-yields@1.0.0"
+model = "A delayed coker in its average hour: yields, coke and gas as the University of Tulsa measured them, and the liquids get what is left of every element"
+energy_ref = "elements-298k15"
+rests_on = ["tulsa-2002", "coker/tulsa-refinery-1"]
+
+[[card]]
+id = "card:reformer:l2:krane-beds@1.0.0"
+model = "Four adiabatic beds between fired heaters, with Krane's first-order steps between lumps of one to ten carbon atoms"
+energy_ref = "elements-298k15"
+rests_on = ["krane-in-processes-2019", "ancheyta-aguilar-1994", "reformer/pashikanti"]
+
+[[card]]
+id = "card:smr:l2:xu-froment-tubes@1.0.0"
+model = "The tubes of a reforming furnace: Xu and Froment's rates on nickel, diffusion in the pellets, the film at the wall and the pressure drop, with walls of one temperature"
+energy_ref = "elements-298k15"
+rests_on = ["maqbool-2021", "ucrl-15521", "smr/petrokemija", "furnace/aguirre"]
+species = { CH4 = "CH4", CO = "CO", CO2 = "CO2", H2 = "H2", H2O = "H2O" }
+reactions = { reforming = "CH4 + H2O -> CO + 3 H2", reforming-to-dioxide = "CH4 + 2 H2O -> CO2 + 4 H2" }
+proof = "blake3:be5ed6c6d7df8ab1debe22a09df595c9805d4eb77ae53c2e0e1f2cc4f7611661"
+
+[[card]]
+id = "card:smr:l1:shift-beds-at-equilibrium@1.0.0"
+model = "Shift beds in a row with a cooler before each: carbon monoxide and steam come to rest with carbon dioxide and hydrogen, and no heat leaves a bed"
+energy_ref = "elements-298k15"
+rests_on = ["hydrogen-plant/netl"]
+species = { CO = "CO", CO2 = "CO2", H2 = "H2", H2O = "H2O" }
+reactions = { shift = "CO + H2O -> CO2 + H2" }
+proof = "blake3:6246ea9d55cb4a99f1d93af5a156e61c6b9ba19751c90195df60bd06d34b1f2f"
+
+[[card]]
+id = "card:ht:l1:diesel-bed-warmed-by-its-reactions@1.0.0"
+service = "diesel"
+model = "A fired heater and one adiabatic bed that takes the sulfur out of diesel, with a pilot study's order and activation energy and a rate that belongs to the catalyst"
+energy_ref = "elements-298k15"
+rests_on = ["hydrotreater/shokri", "hydrotreater/bandar-abbas"]
+
+[[card]]
+id = "card:ht:l2:naphtha-treater-and-stripper@1.0.0"
+service = "naphtha"
+model = "Exchanger, charge heater, bed, drum with its hydrogen going round, and a stripper of 20 trays with a fired reboiler"
+energy_ref = "elements-298k15"
+rests_on = ["naphtha-treater/kaduna", "naphtha-stripper/balikpapan", "naphtha-stripper/balikpapan-2016-11-02"]
+assumed = "The naphtha holds neither sulfur nor olefins, so the bed changes nothing"
+
+[[card]]
+id = "card:amine:l1:mdea-contactor@1.0.0"
+model = "An absorber of stages with MDEA: its equilibrium is fitted to laboratory points, and its rate for carbon dioxide and the acid that stays bound are set on one test of a plant"
+energy_ref = "elements-298k15"
+rests_on = ["iupac-sds32", "thermoml-co2-bubble", "thermoml-co2-mdea", "signalta-1987", "amine-circuit/signalta-a"]
+
+[[card]]
+id = "card:amine:l1:mdea-stripper@1.0.0"
+model = "A regenerator of stages with MDEA, by the absorber's equilibrium, with its reboiler, condenser, cooler and the exchanger between both solvents"
+energy_ref = "elements-298k15"
+rests_on = ["iupac-sds32", "thermoml-co2-bubble", "thermoml-co2-mdea", "signalta-1987", "amine-circuit/signalta-a"]
+
+[[card]]
+id = "card:sru:l1:claus-at-equilibrium@1.0.0"
+model = "A furnace, a boiler and two beds in which the gases come to rest by their free energies, a condenser for liquid sulfur behind each, and a burner under what is left"
+energy_ref = "elements-298k15"
+rests_on = ["burcat", "sulfur/burcat", "sulfur-plant/industrial"]
+assumed = "The pressures, the condensers' temperature and the second bed. No reaction runs out of time, and no sulfur leaves as a mist"
+
+[[card]]
+id = "card:psa:l1:recovery-at-a-purity@1.0.0"
+model = "Pressure-swing adsorption with one recovery of hydrogen, and for each other gas its slip at the purity that is asked for"
+energy_ref = "elements-298k15"
+rests_on = ["hydrogen-purifier/ieaghg"]
+assumed = "A reformer's gas gives up as much of its hydrogen as a steam reformer's. Pentanes and heavier stay in the beds until the tail gas takes them, and a thousandth of each other gas goes with the product. Neither pressure nor purity moves the recovery between 20 and 30 bar"
+
+[[card]]
+id = "card:header:l1:hydrogen-by-priority@1.0.0"
+service = "h2"
+model = "A common header that mixes what its sources bring and deals it out in the order of its consumers, each by its own purity and pressure"
+energy_ref = "elements-298k15"
+rests_on = []
+assumed = "Both sources deliver at 28 bar, and neither has a capacity that it could reach"
+
+[[card]]
+id = "card:gasplant:l2:light-column@1.0.0"
+model = "A column for light hydrocarbons, each substance's balance and the heat's closed on every tray, with FrankenSim's equation of state and O'Connell's efficiency where a plant does not give one"
+energy_ref = "elements-298k15"
+rests_on = ["reformer/pashikanti-da301", "reformer/pashikanti-da302", "dehexanizer/porvoo"]
+
+[[card]]
+id = "card:gasplant:l2:absorber-desorber-stabilizer@1.0.0"
+model = "A drum, an absorber, a desorber, a stabilizer and a second absorber with light oil, each of them a column of stages, run to what its products may still hold"
+energy_ref = "elements-298k15"
+rests_on = ["gas-plant/sun-2023", "sun-2023", "cracker/pashikanti"]

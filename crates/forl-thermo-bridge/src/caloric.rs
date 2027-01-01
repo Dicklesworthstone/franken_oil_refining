@@ -120,6 +120,7 @@ impl CaloricError {
             Self::ArithmeticOverflow | Self::Enthalpy(EnthalpyError::Overflow) => Some(102),
             Self::NoConvergence => Some(107),
             Self::Enthalpy(EnthalpyError::Reference(_)) => Some(EnergyReferenceMismatch::CODE),
+            Self::Inventory(error) => error.refusal_code(),
             _ => None,
         }
     }

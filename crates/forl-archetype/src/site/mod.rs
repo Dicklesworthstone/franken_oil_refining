@@ -495,7 +495,7 @@ pub fn cracker<'a>(
     run: Option<usize>,
 ) -> Result<(CrackerKernel<'a>, [ProcessStream; 2]), ModelError> {
     let kernel = CrackerKernel::new(
-        &basis.card("cracker:l1"),
+        &basis.unit("card:fcc:l1:coke-from-its-own-heat@1.0.0"),
         &basis.layout,
         cracked(),
         cracker_operation(gravity(basis, oil), run),
@@ -536,7 +536,7 @@ pub fn coker<'a>(basis: &'a Basis, feed: &ProcessStream) -> Result<CokerKernel<'
     };
     let (weights, caloric) = (&basis.weights, &basis.caloric);
     CokerKernel::new(
-        &basis.card("coker:l1"),
+        &basis.unit("card:coker:l1:tulsa-yields@1.0.0"),
         &basis.layout,
         makes(),
         operation,
@@ -558,7 +558,7 @@ const GAS_OIL_SIDE: usize = 3;
 pub fn towers_at(basis: &Basis, hour: Hour) -> Result<Towers<'_>, ModelError> {
     let (layout, weights, caloric) = (&basis.layout, &basis.weights, &basis.caloric);
     let kernel = |card, crude, tower| {
-        CrudeTowerKernel::new(&basis.card(card), crude, operation(tower), weights, caloric)
+        CrudeTowerKernel::new(&basis.unit(card), crude, operation(tower), weights, caloric)
     };
     let oil = assay(basis);
     crudes::known(oil).map_err(|error| match error {
@@ -578,7 +578,7 @@ pub fn towers_at(basis: &Basis, hour: Hour) -> Result<Towers<'_>, ModelError> {
     tower.sides[KEROSENE_SIDE].product_kg_h *= hour.kerosene;
     tower.sides[DIESEL_SIDE].product_kg_h *= hour.diesel;
     tower.sides[GAS_OIL_SIDE].product_kg_h *= hour.gas_oil;
-    let first = kernel("crude-tower:l1", heavy, tower)?;
+    let first = kernel("card:cdu:l1:trays-from-a-boiling-curve@1.0.0", heavy, tower)?;
     let inlets = [
         crude_oil(basis, first.operation().pascal),
         steam(basis, first.operation()),
@@ -586,7 +586,11 @@ pub fn towers_at(basis: &Basis, hour: Hour) -> Result<Towers<'_>, ModelError> {
     let run = first.evaluate_with_report(layout, &inlets, &[])?;
     let residue = first.residue(&run, Known::AsHeavy)?;
     let tower = crudes::vacuum_tower(oil, residue.slices());
-    let second = kernel("vacuum-tower:l1", residue, tower)?;
+    let second = kernel(
+        "card:vdu:l1:trays-from-a-boiling-curve@1.0.0",
+        residue,
+        tower,
+    )?;
     let below = [
         run.output.outlets[6].clone(),
         steam(basis, second.operation()),
@@ -698,7 +702,7 @@ impl<'a> Front<'a> {
             pascal: top_pa,
         };
         let drum = DrumKernel::new(&basis.card("overhead:l1"), 2, state, books.clone());
-        let card = basis.card("dehexanizer:l2");
+        let card = basis.unit("card:gasplant:l2:light-column@1.0.0");
         let column = ColumnKernel::new(&card, dehexanizer(), books);
         let mixer = |card, inlets| -> Mixes {
             let mixer = Mixer::new(basis.card(card), inlets).unwrap();

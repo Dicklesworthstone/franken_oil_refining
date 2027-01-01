@@ -24,6 +24,8 @@ stood in example programs, which no command and no other crate could call.
 
 - Every element of the whole site leaves to the last count, and the heat closes to the joule (`atoms_lost` and `heat_lost` are 0 in every hour that settles).
 - The same call gives the same bytes on x86-64 and on aarch64.
+- Every unit that is one of the plan's 25 kinds runs on a row of `registries/unit_cards.toml`, which says what its model rests on (BD-111), and a receipt
+  names that row. `site::refinery::cards` loads the table.
 - Beyond the range of a unit's law it refuses, with the code and the words of that unit.
 
 ## What it does not promise

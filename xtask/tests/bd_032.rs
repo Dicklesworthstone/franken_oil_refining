@@ -21,7 +21,7 @@ use forl_registry::schemas::{
     Aliases, ArchiveSnapshots, AtomicWeightTable, Calendars, ClosePolicy, Crates, DecisionClasses,
     DepsAllowlist, GateRuns, Gates, Goals, HumanActs, HumanBudget, LocBudget, Milestones,
     OpenData02Rows, Oracles, OwnerRulings, PremiseAttribution, Priority, Refusals, SnapshotStatus,
-    Sources, Tenants, Units,
+    Sources, Tenants, UnitCardTable, Units,
 };
 use forl_registry::toml::{self as ftoml, Table, Value};
 use forl_registry::{
@@ -249,6 +249,7 @@ fn canonical_rendering_round_trips_and_key_order_does_not_matter() {
             "priority" => same_rows::<Priority>(bytes, rev.as_bytes()),
             "refusals" => same_rows::<Refusals>(bytes, rev.as_bytes()),
             "sources" => same_rows::<Sources>(bytes, rev.as_bytes()),
+            "unit_cards" => same_rows::<UnitCardTable>(bytes, rev.as_bytes()),
             "units" => same_rows::<Units>(bytes, rev.as_bytes()),
             other => panic!("no typed comparison for {other}"),
         }

@@ -265,6 +265,22 @@ them unchanged. Its complete service model and operating parameters belong in
 the derived card identity. Net-only convenience calls remain available for
 consumers that only need physical products and first-law terms.
 
+## The model behind a unit (BD-111, partial)
+
+`cards::UnitCards::load` takes the bytes of `registries/unit_cards.toml` (§16.2.6), one row for each model of a unit that is one of the 25 kinds:
+what the model is, the zero from which its heats count, the published cases that it rests on, and what it assumes. A `UnitCard` gives a kernel
+its `EnergyCard` and, if the model has fixed reactions, the `StoichMatrix` that forl-balance admitted.
+
+- One bad row refuses the whole table. forl-registry raises 902 `registry_load_rejected` for what breaks a rule of the table, forl-balance 102
+  `reaction_matrix_not_conserving` for reactions that make or lose atoms. Both come out as they were raised.
+- A row with reactions holds the digest of their balance, `StoichMatrix::proof`. Loading works it out again and believes no row.
+- A network that counts its heats from another zero gets 924 `energy_reference_mismatch` (`UnitCard::energy`).
+- `ReactorKernel` takes the reactions of its card. So the shift beds book `CO + H2O -> CO2 + H2`, and a model that does something else than its
+  card says is refused 102. The reformer's card has none: its lumps are made from methane and hydrogen on the ledger.
+
+A digest of a card in a receipt is that of its row, bound to the unit's own parameters by the kernel. Mixers, drums, heaters and the site's
+boundary are none of the 25 kinds and have no row.
+
 ## What can stop a unit, and how near it came (BD-111, partial)
 
 `KernelOutput::limits` holds one `limits::LimitUse` for each limit that the evaluation met: its name, the value in words,
@@ -1902,7 +1918,7 @@ and `scripts/plant/cracker_runs_reference.py` and `cracker_follows_reference.py`
 ```charter
 families = [
   { name = "root", paths = ["src/lib.rs"] },
-  { name = "identity", paths = ["src/kind.rs", "src/passport.rs"] },
+  { name = "identity", paths = ["src/cards.rs", "src/kind.rs", "src/passport.rs"] },
   { name = "network", paths = ["src/network.rs", "src/network/**/*.rs"] },
   { name = "units", paths = ["src/amine.rs", "src/amine/**/*.rs", "src/amine_regenerator.rs", "src/cdu.rs", "src/cdu/**/*.rs", "src/coker.rs", "src/coker/**/*.rs", "src/column.rs", "src/column/**/*.rs", "src/combustion.rs", "src/cooling_water.rs", "src/crude.rs", "src/crude/**/*.rs", "src/desalter.rs", "src/draw.rs", "src/fcc.rs", "src/fcc/**/*.rs", "src/fouling.rs", "src/fouling/**/*.rs", "src/fuel_gas.rs", "src/fug.rs", "src/fug/**/*.rs", "src/gas_plant.rs", "src/gas_plant/**/*.rs", "src/heater.rs", "src/heater/**/*.rs", "src/hydrodenitrogenation.rs", "src/hydrogen_header.rs", "src/hydrotreater.rs", "src/hydrotreater/**/*.rs", "src/kremser.rs", "src/l0.rs", "src/l0/**/*.rs", "src/oxidation.rs", "src/psa.rs", "src/pumparound.rs", "src/recovery.rs", "src/reformer.rs", "src/reformer/**/*.rs", "src/response.rs", "src/separation.rs", "src/slate.rs", "src/smr.rs", "src/smr/**/*.rs", "src/sru.rs", "src/sws.rs", "src/sws/**/*.rs", "src/tgtu.rs", "src/thermal_flash.rs", "src/thermal_flash/**/*.rs", "src/vacuum.rs", "src/wash.rs", "src/wastewater.rs"] },
 ]

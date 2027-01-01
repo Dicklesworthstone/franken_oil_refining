@@ -43,6 +43,9 @@ digit, because examples and the test files they share took powers, logarithms an
 
 ## 3. Where each unit stands
 
+`registries/unit_cards.toml` says for every unit of FORL's refinery which model runs there, on which of these plants and papers it rests, and what it assumes. A receipt of the
+unit names that row (BD-111).
+
 | Unit | Level | Evidence | Next step |
 |---|---|---|---|
 | Delayed coker | 2 | The University of Tulsa correlation of 2002. It returns its authors' predictions within 0.1 wt% and misses their three refineries by 1.1 to 1.4 wt% on average. Those refineries set its industrial factors. For one of them the report prints a drum pressure of 35 to 50 psig, and 40 was picked because it returns the authors' result. A fourth refinery ran at a higher pressure than the correlation covers and is left out. Two residues in another pilot plant, foretold, come out within 2.5 wt% of the feed where 3 were allowed. A textbook's rule misses by 3.8, but a copy of the authors' nearest refinery by 1.8, so this is no level 3 | A term for recycle, and more cokers |

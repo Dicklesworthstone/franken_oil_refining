@@ -56,7 +56,9 @@ pub fn refusal(error: RunError<ExampleError>) -> Refusal {
     let code = error.refusal_code_with(ExampleError::refusal_code);
     let words = match error {
         RunError::Kernel { unit, source } => {
-            format!("{unit} has no answer for this hour: {source:?}")
+            let named = source.subcase().map(|name| format!("{name}, "));
+            let named = named.unwrap_or_default();
+            format!("{unit} has no answer for this hour: {named}{source:?}")
         }
         other => format!("{other:?}"),
     };

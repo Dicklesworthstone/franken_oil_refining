@@ -164,7 +164,7 @@ pub fn duty() -> Duty {
 /// Two gases come: the cracker's and the coker's.
 pub fn kernel(basis: &Basis) -> Result<GasPlantKernel<'_>, ModelError> {
     GasPlantKernel::new(
-        &basis.card("gas-plant:l2"),
+        &basis.unit("card:gasplant:l2:absorber-desorber-stabilizer@1.0.0"),
         &basis.layout,
         2,
         duty(),

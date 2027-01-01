@@ -2,8 +2,10 @@
 //! and a point outside a card's box must say so with 106 and not pass for a faulty card.
 
 use forl_balance::attributed_reaction::{AttributedReactionError, ReactionCoordinate};
+use forl_balance::closure::StreamReactionError;
 use forl_balance::energy::EnergyError;
 use forl_balance::{ApportionmentError, ReactionError};
+use forl_basis::LayoutError;
 use forl_stream::energy::EnergyReferenceMismatch;
 use forl_stream::{ComponentIx, InventoryError, SplitError};
 use forl_thermo_bridge::caloric::{CaloricError, CaloricPhase};
@@ -12,6 +14,8 @@ use forl_thermo_bridge::{EnthalpyError, EnthalpyReferenceId};
 use forl_types::Digest32;
 use forl_unitops::cdu::CutError;
 use forl_unitops::fcc::FccError;
+use forl_unitops::network::NetworkKernelError;
+use forl_unitops::network::published::ModelError;
 use forl_unitops::network::thermal::ThermalKernelError;
 use forl_unitops::separation::MaterialFlashError;
 use forl_unitops::thermal_flash::ThermalFlashError;
@@ -126,6 +130,72 @@ fn the_cracker_has_a_code_for_every_refusal_and_none_for_a_faulty_card() {
         if let Some(printed) = text.strip_prefix("FORL-REF-") {
             assert_eq!(printed[..3].parse().ok(), code, "{text}");
         }
+    }
+}
+
+/// The units that were tested against a plant all refuse with one type, and it adds nothing to what a lower crate said.
+#[test]
+fn a_plant_s_unit_passes_on_code_and_subcase() {
+    use ModelError::{Caloric, Enthalpy, Inventory, Network, Reaction, Reference};
+    let slot = ComponentIx(0);
+    let reaction = |error| Reaction(StreamReactionError::Reaction(error));
+    let bound = |error| reaction(ReactionError::LayoutBinding(error));
+    let zero = Some("energy_reference_mismatch");
+    let rows = [
+        // forl-balance's.
+        (
+            reaction(ReactionError::NegativeInventory(slot)),
+            Some(105),
+            Some("extent_drives_species_negative"),
+        ),
+        (
+            Network(NetworkKernelError::Apportionment(
+                ApportionmentError::ZeroDenominator,
+            )),
+            Some(102),
+            Some("apportionment_domain_exceeded"),
+        ),
+        // forl-basis's.
+        (
+            bound(LayoutError::LumpBoundAsMolecule(slot)),
+            Some(917),
+            Some("lump_bound_as_molecule"),
+        ),
+        (
+            bound(LayoutError::IsomerClassKindMismatch(slot)),
+            Some(917),
+            Some("isomer_class_kind_mismatch"),
+        ),
+        (bound(LayoutError::UnresolvedSpecies(slot)), Some(917), None),
+        // forl-stream's: an amount beyond its range.
+        (Inventory(InventoryError::Overflow), Some(102), None),
+        (
+            Reaction(StreamReactionError::Inventory(InventoryError::Overflow)),
+            Some(102),
+            None,
+        ),
+        (
+            Caloric(CaloricError::Inventory(InventoryError::Overflow)),
+            Some(102),
+            None,
+        ),
+        (Inventory(InventoryError::LayoutMismatch), None, None),
+        // Heats from two zeros.
+        (Reference(mismatch()), Some(924), zero),
+        (
+            Enthalpy(EnthalpyError::Reference(mismatch())),
+            Some(924),
+            zero,
+        ),
+        (
+            Caloric(CaloricError::Reference(mismatch())),
+            Some(924),
+            zero,
+        ),
+    ];
+    for (error, code, subcase) in rows {
+        let said = (error.refusal_code(), error.subcase());
+        assert_eq!(said, (code, subcase), "{error:?}");
     }
 }
 

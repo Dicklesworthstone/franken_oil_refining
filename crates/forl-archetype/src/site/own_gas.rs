@@ -441,10 +441,10 @@ pub fn circuit(
         pressure_pa: pascal,
         ..refinery::absorber_operation()
     };
-    let card = basis.card("gasabsorber:l1");
+    let card = basis.unit("card:amine:l1:mdea-contactor@1.0.0");
     let absorber = AbsorberKernel::new(layout, card, system(), weights, caloric, operation)?;
     let operation = refinery::regenerator_operation();
-    let card = basis.card("gasregenerator:l1");
+    let card = basis.unit("card:amine:l1:mdea-stripper@1.0.0");
     let regenerator = RegeneratorKernel::new(layout, card, system(), weights, caloric, operation)?;
     Ok((absorber, regenerator))
 }
@@ -540,10 +540,15 @@ fn burn(
     let mut feeds = BTreeMap::from([(port("BURNERS", 0), gas.clone())]);
     let mut fires = Vec::new();
     for ((name, _, stack), one) in FIRES.iter().zip(fired) {
-        let card = basis.card(&format!("{}:l1", name.to_lowercase()));
-        let (kept, more) = match *name {
-            sulfur::UNIT => (Some(plant.kept), plant.air.iter().sum()),
-            _ => (None, 0.0),
+        let (card, kept, more) = match *name {
+            sulfur::UNIT => {
+                let card = basis.unit("card:sru:l1:claus-at-equilibrium@1.0.0");
+                (card, Some(plant.kept), plant.air.iter().sum())
+            }
+            _ => {
+                let card = basis.card(&format!("{}:l1", name.to_lowercase()));
+                (card, None, 0.0)
+            }
         };
         let kelvin = stack.kelvin;
         let fire = FireKernel::keeping(layout, card, smoke(), weights, caloric, kelvin, kept);

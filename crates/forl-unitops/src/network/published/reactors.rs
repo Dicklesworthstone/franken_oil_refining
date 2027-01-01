@@ -4,8 +4,9 @@
 //! it one interval's feed in kmol/h. It takes the answer back in whole micromoles and lets the key species, methane and
 //! hydrogen and with oxygen also water, absorb the rounding. Every element then closes exactly.
 //!
-//! The reactions on the ledger are bookkeeping. Each other species has one, which makes it from the key species, and its
-//! extent is the change that the model found. They say what changed and not how.
+//! A model whose card has reactions uses those. Each makes one molecule that no other of them touches, and its extent is the change that the model found in
+//! that molecule. Without them the reactions on the ledger are bookkeeping: each species but the keys has one, which makes it from the key species. They
+//! say what changed and not how.
 //!
 //! The outlet carries the enthalpy that the caloric package gives it as a gas. The unit's heat is that minus what came in:
 //! for [`ReformerTrain`] the work of all its heaters, for [`ReformingTubes`] what the tubes and the preheater take up.
@@ -92,8 +93,8 @@ pub struct ReactorKernel<'a, M> {
     components: Vec<ComponentIx>,
     /// Which of the model's species each reaction makes, in the order of the matrix.
     makes: Vec<usize>,
-    /// Where methane and hydrogen stand among the model's species.
-    keys: Vec<usize>,
+    /// Which of the model's species follow from the others by the reactions.
+    follow: Vec<usize>,
     reactions: StoichMatrix,
     weights: &'a AtomicWeights,
     caloric: &'a CaloricPackage,
@@ -102,10 +103,15 @@ pub struct ReactorKernel<'a, M> {
 
 impl<'a, M: ReactorModel> ReactorKernel<'a, M> {
     /// `components` are the layout's names for the model's species, in the model's order. `interval` is the length of the
-    /// accounting interval, which turns its amounts into flows.
+    /// accounting interval, which turns its amounts into flows. `reactions` are those of the model's card, if it has any.
+    #[allow(
+        clippy::too_many_arguments,
+        reason = "a model, its card and the books that it writes into come from different places"
+    )]
     pub fn new(
         layout: &ComponentLayout,
         source: EnergyCard,
+        reactions: Option<&StoichMatrix>,
         model: M,
         components: Vec<ComponentIx>,
         weights: &'a AtomicWeights,
@@ -123,6 +129,7 @@ impl<'a, M: ReactorModel> ReactorKernel<'a, M> {
         if species.len() != components.len() || interval.0 <= 0 {
             return Err(InvalidOperation);
         }
+        let mut names = Vec::new();
         for (atoms, &ix) in species.iter().zip(&components) {
             let bound = layout
                 .bind_species(ix)
@@ -130,6 +137,7 @@ impl<'a, M: ReactorModel> ReactorKernel<'a, M> {
             if bound.atoms.as_ref() != atoms.as_slice() {
                 return Err(WrongFormula(ix));
             }
+            names.push(bound.species);
         }
         let keys: Vec<usize> = KEYS
             .iter()
@@ -143,9 +151,35 @@ impl<'a, M: ReactorModel> ReactorKernel<'a, M> {
         let mut sorted: Vec<usize> = (0..components.len()).collect();
         sorted.sort_by_key(|&i| components[i]);
         let selected: Vec<_> = sorted.iter().map(|&i| components[i]).collect();
-        let mut makes = Vec::new();
-        let mut columns = Vec::new();
+        let (mut makes, mut columns) = (Vec::new(), Vec::new());
+        let mut follow = keys.clone();
+        if let Some(card) = reactions {
+            let parts = card.species();
+            let foreign = card.card() != source.unit_card();
+            if foreign || parts.iter().any(|part| !names.contains(&part.species)) {
+                return Err(InvalidOperation);
+            }
+            let of = |i: usize, reaction: &ReactionColumn| {
+                let at = parts.iter().position(|part| part.species == names[i]);
+                at.map_or(0, |at| reaction.coefficients[at])
+            };
+            for reaction in card.reactions() {
+                let alone = |&i: &usize| {
+                    let others = card.reactions().iter().filter(|other| *other != reaction);
+                    of(i, reaction) == 1 && others.into_iter().all(|other| of(i, other) == 0)
+                };
+                makes.push((0..names.len()).find(alone).ok_or(InvalidOperation)?);
+                columns.push(ReactionColumn {
+                    index: reaction.index,
+                    coefficients: sorted.iter().map(|&i| of(i, reaction)).collect(),
+                });
+            }
+            follow = (0..names.len()).filter(|i| !makes.contains(i)).collect();
+        }
         for (i, atoms) in species.iter().enumerate() {
+            if reactions.is_some() {
+                break;
+            }
             let Some(needed) = from_keys(atoms).filter(|_| !keys.contains(&i)) else {
                 continue;
             };
@@ -193,7 +227,7 @@ impl<'a, M: ReactorModel> ReactorKernel<'a, M> {
             model,
             components,
             makes,
-            keys,
+            follow,
             reactions,
             weights,
             caloric,
@@ -244,7 +278,7 @@ impl<'a, M: ReactorModel> ReactorKernel<'a, M> {
         let outlet = self.model.run(&kmol_h)?;
 
         let mut extents = Vec::with_capacity(self.makes.len());
-        for (index, &i) in self.makes.iter().enumerate() {
+        for (reaction, &i) in self.reactions.reactions().iter().zip(&self.makes) {
             let change = ((outlet.kmol_h[i] - kmol_h[i]) * scale).round_ties_even();
             // Beyond 2^53 a float no longer counts micromoles. numbers: exact
             if !change.is_finite() || change.abs() > 9e15 {
@@ -252,15 +286,15 @@ impl<'a, M: ReactorModel> ReactorKernel<'a, M> {
             }
             // A species that runs out leaves its sub-micromole carry behind.
             extents.push((
-                index as u32,
+                reaction.index,
                 ReactionExtent((change as i64).max(-held[i].max(0))),
             ));
         }
         let effluent = self.reactions.apply_to_stream(layout, feed, &extents)?;
 
-        // The key species follow from the atoms. A model that conserves atoms gives them the same flows.
+        // The rest follows from the atoms. A model that conserves them, and does nothing that its card does not say, gives the same flows.
         let total: f64 = kmol_h.iter().sum();
-        for &key in &self.keys {
+        for &key in &self.follow {
             let settled = match effluent.rows().get(&self.components[key]) {
                 Some(MaterialAmount::Species { umol, .. }) => *umol as f64 / scale,
                 _ => 0.0,

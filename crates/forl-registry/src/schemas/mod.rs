@@ -13,6 +13,7 @@ mod oracles;
 mod owner_rulings;
 mod refusals;
 mod sources;
+mod unit_cards;
 mod units;
 mod workspace;
 
@@ -29,5 +30,6 @@ pub use oracles::*;
 pub use owner_rulings::*;
 pub use refusals::*;
 pub use sources::*;
+pub use unit_cards::*;
 pub use units::*;
 pub use workspace::*;

@@ -121,7 +121,12 @@ pub fn kernel(basis: &Basis, duty: Duty) -> Result<TreaterKernel<'_>, ModelError
         .collect();
     let oils = Oils::new(&basis.layout, &parts)?;
     let books = Books::new(oils, joints::COOLED_K, &basis.weights, &basis.caloric);
-    TreaterKernel::new(&basis.card("naphthatreater:l2"), duty, books, H2)
+    TreaterKernel::new(
+        &basis.unit("card:ht:l2:naphtha-treater-and-stripper@1.0.0"),
+        duty,
+        books,
+        H2,
+    )
 }
 
 /// The naphtha of this hour and the hydrogen that the header has left.

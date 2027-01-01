@@ -120,6 +120,7 @@ registries!(
     schemas::Refusals,
     schemas::Sources,
     schemas::Tenants,
+    schemas::UnitCardTable,
     schemas::Units,
 );
 

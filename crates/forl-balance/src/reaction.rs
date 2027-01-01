@@ -4,7 +4,7 @@
 
 pub use forl_basis::FormulaColumn;
 use forl_basis::{ComponentIx, ComponentLayout, LayoutError};
-use forl_types::{Digest32, UnitCardRef};
+use forl_types::{Digest32, Encoder, UnitCardRef};
 
 /// Signed integer coefficients in the same order as the formula columns.
 #[derive(Clone, Debug, Eq, PartialEq)]
@@ -173,6 +173,32 @@ impl StoichMatrix {
 
     pub fn reactions(&self) -> &[ReactionColumn] {
         &self.reactions
+    }
+
+    /// The digest of the balance, worked out anew: the card, each molecule with its atoms, what a turnover of each reaction takes and makes, and the
+    /// elements of which it leaves atoms over. Those are none, and whoever has the card and the formulas can find that again.
+    pub fn proof(&self) -> Digest32 {
+        let mut body = Encoder::new();
+        body.field(&self.card.encode());
+        body.field(&(self.species.len() as u64).to_le_bytes());
+        for formula in &self.species {
+            body.field(formula.species.as_str().as_bytes());
+            body.field(&(formula.atoms.len() as u64).to_le_bytes());
+            for (z, count) in &formula.atoms {
+                body.field(&[*z]);
+                body.field(&count.to_le_bytes());
+            }
+        }
+        for reaction in &self.reactions {
+            body.field(&reaction.index.to_le_bytes());
+            for coefficient in &reaction.coefficients {
+                body.field(&coefficient.to_le_bytes());
+            }
+            let atoms = self.species.iter().map(|formula| &formula.atoms[..]);
+            let left = residual(atoms.zip(reaction.coefficients.iter().copied()));
+            body.field(&(left.len() as u64).to_le_bytes());
+        }
+        Digest32::of("forl.conservation-proof.v1", &body.into_bytes())
     }
 
     /// Inventory and extent rows must match the admitted identifiers and order.

@@ -48,7 +48,7 @@ pub enum ModelError {
         value: f64,
         supported: [f64; 2],
     },
-    /// The model's own flows of the key species differ from what the atoms allow by this share of the feed.
+    /// The model's own flows differ from what the atoms and the card's reactions allow by this share of the feed.
     ModelLosesAtoms(f64),
     NoConvergence,
     Overflow,
@@ -81,13 +81,31 @@ impl ModelError {
             Self::Amine(error) => error.refusal_code(),
             Self::Solvent(error) => error.refusal_code(),
             Self::Reaction(StreamReactionError::Reaction(error)) => error.refusal_code(),
-            Self::Reaction(_) | Self::Inventory(_) => None,
+            Self::Reaction(StreamReactionError::Inventory(error)) | Self::Inventory(error) => {
+                error.refusal_code()
+            }
             Self::Caloric(error) => error.refusal_code(),
             Self::Enthalpy(EnthalpyError::Overflow) => Some(102),
             Self::Enthalpy(EnthalpyError::Reference(_)) | Self::Reference(_) => {
                 Some(EnergyReferenceMismatch::CODE)
             }
             Self::Network(error) => error.refusal_code(),
+        }
+    }
+
+    /// Of what a lower crate refused, in its own words. This type's own refusals have none.
+    pub fn subcase(&self) -> Option<&'static str> {
+        match self {
+            Self::Hydrotreater(error) => error.subcase(),
+            Self::Solvent(error) => error.subcase(),
+            Self::Reaction(StreamReactionError::Reaction(error)) => error.subcase(),
+            Self::Caloric(
+                CaloricError::Reference(_) | CaloricError::Enthalpy(EnthalpyError::Reference(_)),
+            )
+            | Self::Enthalpy(EnthalpyError::Reference(_))
+            | Self::Reference(_) => Some(EnergyReferenceMismatch::SUBCASE),
+            Self::Network(error) => error.subcase(),
+            _ => None,
         }
     }
 }

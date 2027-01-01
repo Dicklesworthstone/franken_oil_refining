@@ -28,6 +28,12 @@ const ELEMENTS: [(u8, &str, Option<i64>); 11] = [
     (28, "Ni", None),
 ];
 
+/// The number of an element that a stream can count.
+pub(super) fn atomic_number(symbol: &str) -> Option<u8> {
+    let known = ELEMENTS.iter().find(|(_, name, _)| *name == symbol);
+    known.map(|(z, _, _)| *z)
+}
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct AtomicWeightRow {
     pub z: u8,

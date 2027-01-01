@@ -5,31 +5,39 @@ use forl_archetype::limits::{Origin, PlantLimit, nearest};
 use forl_archetype::site::refinery::{self, Basis, Site};
 use forl_archetype::site::{self, own_gas};
 use forl_flowsheet::network::published::ModelError;
-use std::collections::BTreeSet;
+use forl_flowsheet::network::{UnitCardRef, UnitId};
+use forl_unitops::kind::UnitKind;
+use std::collections::{BTreeMap, BTreeSet};
 use std::sync::OnceLock;
 
 const USUAL: [u32; 3] = [1000; 3];
 
+struct Usual {
+    basis: Basis,
+    site: Site,
+    told: Vec<PlantLimit>,
+    /// Of every unit in the balance, by its receipt.
+    cards: BTreeMap<UnitId, UnitCardRef>,
+}
+
 /// All tests look at one hour.
-fn usual() -> &'static (Basis, Site, Vec<PlantLimit>) {
-    static USUAL_HOUR: OnceLock<(Basis, Site, Vec<PlantLimit>)> = OnceLock::new();
+fn usual() -> &'static Usual {
+    static USUAL_HOUR: OnceLock<Usual> = OnceLock::new();
     USUAL_HOUR.get_or_init(|| {
         let built = Built::for_leona().expect("the usual hour settles");
         let (basis, site) = built.takes(0).expect("Leona alone");
         let told = nearest(&basis, &site, USUAL).expect("the usual hour settles");
-        (basis, site, told)
+        let cards = cards_of(&basis, &site);
+        Usual {
+            basis,
+            site,
+            told,
+            cards,
+        }
     })
 }
 
-fn name(one: &PlantLimit) -> String {
-    let unit = one.unit.as_ref().map_or("shared", |unit| unit.as_str());
-    format!("{unit} {}", one.used.name)
-}
-
-/// A unit that only mixes, or that divides by a fixed rule, has nothing that can stop it. Every other unit tells of at least one limit.
-#[test]
-fn every_unit_but_mixers_and_splitters_tells_what_can_stop_it() {
-    let (basis, site, told) = usual();
+fn cards_of(basis: &Basis, site: &Site) -> BTreeMap<UnitId, UnitCardRef> {
     let whole = site::run_in(basis, forl_archetype::choice::hour(USUAL), site);
     let whole = whole.map_err(refusal).expect("the usual hour settles");
     let own = own_gas::run(basis, &whole, &site::parted(basis, &whole)).map_err(refusal);
@@ -43,7 +51,22 @@ fn every_unit_but_mixers_and_splitters_tells_what_can_stop_it() {
         &own.burnt,
         &own.naphtha.ledger,
     ];
-    let units: BTreeSet<_> = results.iter().flat_map(|r| r.units.keys()).collect();
+    let units = results.iter().flat_map(|result| &result.receipt.units);
+    units
+        .map(|(unit, receipt)| (unit.clone(), receipt.energy().card.clone()))
+        .collect()
+}
+
+fn name(one: &PlantLimit) -> String {
+    let unit = one.unit.as_ref().map_or("shared", |unit| unit.as_str());
+    format!("{unit} {}", one.used.name)
+}
+
+/// A unit that only mixes, or that divides by a fixed rule, has nothing that can stop it. Every other unit tells of at least one limit.
+#[test]
+fn every_unit_but_mixers_and_splitters_tells_what_can_stop_it() {
+    let Usual { told, cards, .. } = usual();
+    let units: BTreeSet<_> = cards.keys().collect();
     let tell: BTreeSet<_> = told.iter().filter_map(|one| one.unit.as_ref()).collect();
     for one in told {
         println!(
@@ -81,9 +104,30 @@ const SILENT: [&str; 12] = [
     "REFSPLIT-1",
 ];
 
+/// The receipts name `registries/unit_cards.toml`, for every unit that is one of the plan's 25 kinds, and no row there is without a unit.
+#[test]
+fn every_unit_of_a_kind_runs_on_a_card_of_the_table() {
+    let mut used = BTreeSet::new();
+    for (unit, card) in &usual().cards {
+        let Some(kind) = UnitKind::of_card(&card.id) else {
+            continue;
+        };
+        let row = refinery::cards().get(card.id.as_str());
+        let row = row.unwrap_or_else(|error| panic!("{}: {error}", unit.as_str()));
+        assert_eq!(row.kind(), kind);
+        // The kernel has bound the row to the unit's own sizes.
+        assert_ne!(row.card().digest, card.digest, "{}", unit.as_str());
+        println!("{} {}", unit.as_str(), card.id.as_str());
+        used.insert(card.id.as_str());
+    }
+    let all = refinery::cards().all().iter();
+    let all: BTreeSet<_> = all.map(|one| one.card().id.as_str()).collect();
+    assert_eq!(used, all);
+}
+
 #[test]
 fn nothing_that_runs_is_beyond_its_limit_and_the_nearest_stands_first() {
-    let (_, _, told) = usual();
+    let Usual { told, .. } = usual();
     for one in told {
         assert!(one.used.holds(), "{one:?}");
         assert!((0.0..=1.0).contains(&one.used.room()), "{one:?}");
@@ -105,7 +149,9 @@ fn nothing_that_runs_is_beyond_its_limit_and_the_nearest_stands_first() {
 /// The limit that the hydrotreater tells is the one that refuses it: a bed smaller by the room that is left still runs, and one a little smaller does not.
 #[test]
 fn a_limit_that_is_told_is_where_the_unit_refuses() {
-    let (basis, site, told) = usual();
+    let Usual {
+        basis, site, told, ..
+    } = usual();
     let one = told
         .iter()
         .find(|one| name(one) == "refinery/HYDROTREATER-1 space-velocity")
