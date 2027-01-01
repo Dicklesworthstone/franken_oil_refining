@@ -4,7 +4,7 @@
 //! be so whatever these are. The law of the falling pressure itself was judged in RC-33.86, and `scripts/plant/drum_reference.py --shed` calculates the runs
 //! again without FORL.
 
-use forl_archetype::trip::{Main, ORDER, Shed, User, Wait, seconds_until, sheds};
+use forl_archetype::trip::{Main, ORDER, Shed, User, Wait, falls, seconds_until, sheds};
 use forl_flowsheet::network::water::Saturation;
 use forl_flowsheet::own_gas::{FEED_WATER_K, STEAM_PA};
 use std::sync::LazyLock;
@@ -69,6 +69,32 @@ fn the_second_that_is_told_is_the_last_one() {
         }
     }
     assert!(judged >= 3, "only {judged} runs could be saved");
+}
+
+/// Without the condenser this main settles a little below what the hydrogen plant needs, and with large boilers the run ends before it gets there. Then
+/// there is less time than until the limit would be reached with everybody.
+#[test]
+fn a_main_that_settles_below_the_limit_leaves_less_time() {
+    let main = made_up(30.0, 30.0, 20.0);
+    let (limit, step_s) = (3e6, 4.0);
+    let small = &sheds(&main, 0.5, 0.0, step_s).unwrap()[1];
+    assert!((0.98..1.0).contains(&(small.last_pa / limit)), "{small:?}");
+    assert_eq!(small.wait, Wait::TooLittle);
+
+    let acts = |step: f64| sheds(&main, 8.0, step * step_s, step_s).unwrap()[1].clone();
+    let at_once = acts(0.0);
+    told("large boilers", &at_once);
+    let Wait::Until(second) = at_once.wait else {
+        panic!("half an hour is too short for them to settle");
+    };
+    assert_eq!(acts((second / step_s).floor()).stops, None);
+    assert_ne!(acts((second / step_s).ceil()).stops, None);
+    let nobody = falls(&main, 8.0, step_s).unwrap();
+    let reached = seconds_until(&nobody, limit, step_s).unwrap();
+    assert!(
+        second > step_s && second < reached - step_s,
+        "{second} {reached}"
+    );
 }
 
 #[test]

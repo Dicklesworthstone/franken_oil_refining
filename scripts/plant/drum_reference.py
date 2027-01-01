@@ -20,7 +20,9 @@ stand at the one boiling temperature that fits both. Steam leaves in proportion 
 stood still at the mean flows of each run. Saturated water: IAPWS SR1-86(1992), typed here a second time.
 """
 import argparse
+import bisect
 import csv
+import functools
 import hashlib
 import json
 import math
@@ -407,7 +409,16 @@ def shed(path):
         first = min(stops, default=None)
         needs = max(user["stops_bar"] for user in stays) * 1e5
         late = until(nobody, needs)
-        enough = late is None or until(falls(stay, 0), needs) is None
+
+        @functools.cache
+        def low(after):
+            return min(falls(stay, after))
+        enough = late is None or low(0) > needs
+        if enough and late is not None and low(math.floor(late)) <= needs:
+            # Below the limit in the end, but not within the run if they act soon.
+            too_late = bisect.bisect_left(range(math.floor(late)), True, key=lambda after: low(after) <= needs)
+            above, below = low(too_late - 1) - needs, needs - low(too_late)
+            late = too_late - 1 + above / (above + below)
         same &= run["groups"] == groups and (run["stops_first"] or {}).get("name") == (first or (None, None))[1] and run["enough"] == enough
         pairs = [(run["stay_kg_s"], stay), (run["lowest_bar"], min(pascal) / 1e5), (run["last_bar"], pascal[-1] / 1e5)]
         if first and run["stops_first"]:

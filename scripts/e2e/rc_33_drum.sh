@@ -16,7 +16,7 @@
 #   9  it must refuse its table with one level 0.1 mm off
 #  10  the example drum_runs on the same settings: every sample as the second calculation has it, and refused with one level 0.1 mm off
 #  11  the drum of the refinery's boiler in the output of boiler_trip a second time, and refused with one level 5 mm off
-#  12  `forl refinery trip`: who has to give up steam without that fire, a second time without FORL, and refused with one pressure 1 in 100,000 off
+#  12  `forl refinery trip`: who has to give up steam without that fire, a second time without FORL, and refused with one pressure 1 in 100,000 off; also with large boilers
 #  13  writes OUT/<host triple>/{tests,judged,trip,runs,level}.txt, shed.json and log.jsonl: a line for each check (ts, step, check, ok, seconds, counted) and one for
 #      each verdict (ts, verdict, words); those of the level are called L1, L2, L3 and L5
 #
@@ -156,6 +156,12 @@ with tempfile.TemporaryDirectory() as folder:
     bad.write_text(json.dumps(shed), encoding="utf-8")
     bad, seconds = run(script("--shed", bad))
     tell(12, "shed-fault", bad.returncode == 1 and "largest difference 1.0e-05" in bad.stdout, seconds, last(bad.stdout), bad.stdout + bad.stderr)
+    # Boilers so large that the main has not settled yet when the run ends.
+    done, seconds = run(["cargo", "run", "--quiet", "--locked", "--release", "-p", "forl-cli", "--features", "refinery", "--", "refinery", "trip", "--size", "4000", "--json"])
+    large = pathlib.Path(folder) / "shed_large.json"
+    large.write_text(done.stdout, encoding="utf-8")
+    again, _ = run(script("--shed", large))
+    tell(12, "shed-large", done.returncode == again.returncode == 0, seconds, last(again.stdout), done.stderr + again.stdout + again.stderr)
 
 lines = log + [{"ts": now(), "verdict": number, "words": words} for number, words in judged.items()]
 (out / "log.jsonl").write_text("".join(json.dumps(line, ensure_ascii=False) + "\n" for line in lines), encoding="utf-8")

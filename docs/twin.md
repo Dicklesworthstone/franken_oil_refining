@@ -3499,6 +3499,7 @@ against the pressure of its tubes, at 30.5 bar, and is the first to go. Steam th
 
 - **Only the last step is enough.** Without the boilers 14.3 kg/s of steam remain. They carry the hydrogen plant, the cracker, the sulfur plant, the columns of the amine and the deaerator of the feed water. So the crude towers have to stop too.
 - **There is half a minute for it.** With boilers of half the size it is 15 seconds, with double 59, and with 20 in 100 of Merey in the crude 29.
+- **It counts for half an hour,** the length of the run. Large boilers hold the pressure up so long that it can still be above the limit then, and go below it later.
 - **The order is FORL's own.** A refinery has one in writing, but none was found in print. First goes what only makes power, then what only parts products.
 - **What is missing.** What a unit does once its steam is gone, the power that the turbine then lacks, and a flare for the gas that nobody takes any more.
 

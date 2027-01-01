@@ -214,7 +214,7 @@ pub fn seconds_until(pascal: &[f64], limit: f64, step_s: f64) -> Option<f64> {
 /// How long one may wait before a group gives up its steam.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum Wait {
-    /// Those that stay go on to the end of the run if it happens before this second.
+    /// Those that stay go on to the end of the run if it happens before this second. What comes after the run is not said: see [`Shed::last_pa`].
     Until(f64),
     /// They go on to the end of the run without it.
     NotNeeded,
@@ -261,14 +261,36 @@ pub fn sheds(main: &Main, size: f64, after_s: f64, step_s: f64) -> Result<Vec<Sh
             Some((user.name, second))
         });
         let stops = stops.min_by(|a, b| a.1.total_cmp(&b.1));
-        // The pressure goes straight to where it ends, down or up. So whoever stops at `needs_pa` is saved by all that end above it and begin in time.
         let needs_pa = main.stay(groups).map(|user| user.stops_pa);
         let needs_pa = needs_pa.fold(0.0, f64::max);
-        let at_once = seconds_until(&when(0.0)?, needs_pa, step_s);
-        let wait = match (seconds_until(&nobody, needs_pa, step_s), at_once) {
-            (None, _) => Wait::NotNeeded,
-            (Some(_), Some(_)) => Wait::TooLittle,
-            (Some(second), None) => Wait::Until(second),
+        // The lowest pressure of a run in which they act at the start of this step.
+        let lowest = |step: usize| {
+            let pascal = when(step as f64 * step_s)?;
+            Ok::<_, GasError>(pascal.into_iter().fold(f64::INFINITY, f64::min))
+        };
+        let wait = match seconds_until(&nobody, needs_pa, step_s) {
+            None => Wait::NotNeeded,
+            Some(_) if lowest(0)? <= needs_pa => Wait::TooLittle,
+            Some(second) => {
+                let (mut saves, mut late) = (0, (second / step_s) as usize);
+                if lowest(late)? > needs_pa {
+                    // The main comes back up, or stays above the limit.
+                    Wait::Until(second)
+                } else {
+                    // It settles below the limit, and the run ends before it gets there. The later they act, the nearer it comes.
+                    while late - saves > 1 {
+                        let middle = saves.midpoint(late);
+                        if lowest(middle)? > needs_pa {
+                            saves = middle;
+                        } else {
+                            late = middle;
+                        }
+                    }
+                    let nearest = [lowest(saves)?, lowest(late)?];
+                    let past = seconds_until(&nearest, needs_pa, step_s).unwrap_or(0.0);
+                    Wait::Until(saves as f64 * step_s + past)
+                }
+            }
         };
         Ok(Shed {
             groups,
