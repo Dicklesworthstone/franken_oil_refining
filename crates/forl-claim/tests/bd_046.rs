@@ -14,10 +14,13 @@ use forl_claim::{
     RevalidationTrigger, Statement, SubjectWorld, TransferRequest, TransferValidation, Vouch,
     admit_optional_transfer,
 };
-use forl_qty::{Additivity, ExtBy};
+use forl_qty::{
+    Additivity, BasisVolumeAmount, ExtBy, Ideality, ObservedTemp, Rational, StdTemp, VolumeBasis,
+    VolumeStage,
+};
 use forl_types::{
-    AxisStamp, C1Float, Digest32, QuadTemporalStamp, Refusal, RightsLabel, SimTimeNs, TenantId,
-    TimeAxis, UtcInstant, WallId, WorldId,
+    AxisStamp, C1Float, DecodeErrorKind, Digest32, Encoder, QuadTemporalStamp, Refusal,
+    RightsLabel, SimTimeNs, TenantId, TimeAxis, UtcInstant, WallId, WorldId,
 };
 use std::collections::BTreeSet;
 
@@ -1251,4 +1254,76 @@ fn each_refusal_has_its_registered_code() {
     }
     // No row, no code.
     assert!(ClaimError::PilotTenantRequired.refusal().is_err());
+}
+
+/// BD-123.2: a custody transfer carries volumes and correction factors. Both come back as they were written, and bytes that are neither are nothing.
+#[test]
+fn volumes_and_fractions_are_read_back_as_they_were_written() {
+    fn back<T: ClaimPayload + std::fmt::Debug>(value: T) -> Claim<T> {
+        let claim = Claim::from_origin(imported(), stated(value), None, &Nobody).unwrap();
+        let read = Claim::from_wire(&sent(claim.body()), &Nobody).unwrap();
+        assert_eq!(read, claim);
+        claim
+    }
+    // The value's field is exchanged and the digest made anew, so only the value itself can be at fault.
+    fn nothing<T: ClaimPayload + std::fmt::Debug>(claim: &Claim<T>, bytes: Vec<u8>) {
+        let field = |bytes: &[u8]| {
+            let mut one = Encoder::new();
+            one.field(bytes);
+            one.into_bytes()
+        };
+        let (body, old) = (
+            claim.body().canonical_bytes(),
+            field(&claim.body().value.encode_payload()),
+        );
+        let at = body
+            .windows(old.len())
+            .position(|part| part == old)
+            .unwrap();
+        let body = [&body[..at], &field(&bytes), &body[at + old.len()..]].concat();
+        let wire = ClaimWire {
+            id: ClaimId(Digest32::of("forl.claim.v1", &body)),
+            asserted: None,
+            body,
+        };
+        let Err(ClaimError::Undecodable(error)) = Claim::<T>::from_wire(&wire, &Nobody) else {
+            panic!("a wrong value was read");
+        };
+        // The body's sixth field is the value.
+        assert_eq!(
+            (error.kind, error.field),
+            (DecodeErrorKind::InvalidValue, 5)
+        );
+    }
+    let over = |num, den| Rational::new(num, std::num::NonZeroU128::new(den).unwrap());
+    let fraction = |num: i128, den: u128| [num.to_le_bytes(), den.to_le_bytes()].concat();
+    let ctl = back(over(-985, 1_000));
+    assert_eq!(ctl.body().value.encode_payload(), fraction(-197, 200));
+    // Not in lowest terms, over nothing, and too short.
+    nothing(&ctl, fraction(-985, 1_000));
+    nothing(&ctl, fraction(1, 0));
+    nothing(&ctl, fraction(1, 1)[..31].to_vec());
+    assert!(over(1, 3).at_most(&over(1, 2)) && !over(1, 2).at_most(&over(1, 3)));
+    assert!(over(1, 2).at_most(&over(1, 2)));
+
+    let t_obs = ObservedTemp::from_fahrenheit(80.0).unwrap();
+    let std = StdTemp::Std60F;
+    let barrels =
+        |amount, stage| BasisVolumeAmount::new(amount, VolumeBasis::new(stage, Ideality::Measured));
+    for stage in [
+        VolumeStage::Tov { t_obs },
+        VolumeStage::Gov { t_obs },
+        VolumeStage::Gsv { std },
+        VolumeStage::Nsv { std },
+    ] {
+        let volume = back(barrels(98_855_060_000, stage));
+        let mut short = volume.body().value.encode_payload();
+        short.pop();
+        nothing(&volume, short);
+    }
+    let [seen, net] = [VolumeStage::Gov { t_obs }, VolumeStage::Nsv { std }];
+    assert!(barrels(1, seen).at_most(&barrels(2, seen)));
+    assert!(!barrels(2, seen).at_most(&barrels(1, seen)));
+    // A barrel as warm as its tank and a net one at 60 °F have no order.
+    assert!(!barrels(1, seen).at_most(&barrels(2, net)));
 }

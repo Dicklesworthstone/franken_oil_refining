@@ -15,7 +15,9 @@ mod coverage;
 mod error;
 mod farm;
 pub mod linefill;
+mod measurement;
 mod model;
+mod movements;
 mod quality_release;
 mod segregation;
 
@@ -31,9 +33,15 @@ pub use compatibility::{CrudeScreenError, GradeMasses, ScreenedCrudeMovement};
 pub use coverage::{CoverageError, CoverageVerdict, ReleaseCoverage};
 pub use error::{MovementError, TankError};
 pub use farm::TankFarm;
+pub use measurement::{Correction, CustodyMeasurement, Gauged, MeasurementError, Witness};
 pub use model::{
     DrawFraction, MassEnvelope, MovementKind, MovementReceipt, OriginPolicy, ReceiptInput, Tank,
     TankContents, TankSeed, TankService, TankSpec, Transfer, Withdrawal,
+};
+pub use movements::{
+    Account, CUSTODY_ACT, Custody, CustodyMovementEvent, Divider, Draw, Entry, Executor,
+    HumanActRef, InternalMoveKind, InternalMovementEvent, LedgerError, LedgerMovementEvent,
+    LedgerRefusal, Lineup, Movement, MovementLedger, NodeRef, Order, chain, matched,
 };
 pub use quality_release::{
     CompletedQualitySample, ModeledQualityReleaseReceipt, PendingQualitySample, QualityReleaseError,
@@ -53,6 +61,7 @@ pub use forl_stream::{
     TraceAccount,
 };
 pub use forl_types::{
-    Digest32, DigestEncoder, Fields, History, HistoryEntry, ReferenceKind, SegClassId, SimTimeNs,
-    TankId, UnitId,
+    CertificateId, Digest32, DigestEncoder, Fields, History, HistoryEntry, HumanActId, LineupId,
+    MovementId, PartyId, QuadTemporalStamp, ReferenceKind, SegClassId, SimTimeNs, TankId, TicketId,
+    TitlePointId, UnitId, ValuationPolicyRef,
 };

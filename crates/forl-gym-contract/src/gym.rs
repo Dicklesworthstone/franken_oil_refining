@@ -13,8 +13,8 @@ use forl_claim::ClaimId;
 pub use forl_claim::{ActionCondition, ForecastRegistrationId};
 use forl_qty::Rational;
 use forl_types::{
-    AccessClass, C1Float, ClockDecl, ClockName, Digest32, Encoder, PassportId, SeatId, SeatScope,
-    SimDurationNs, SimTimeNs, TagId, UnitId,
+    AccessClass, C1Float, ClockDecl, ClockName, Digest32, Encoder, PartyId, PassportId, SeatId,
+    SeatScope, SimDurationNs, SimTimeNs, TagId, UnitId,
 };
 
 token!(
@@ -35,7 +35,6 @@ token!(
     EffectId,
     ProductId,
     SeriesId,
-    PartyId,
     HandoffId,
     StandingOrderId,
     ObligationId,

@@ -12,7 +12,7 @@ Universal epistemic envelope (`Claim<T>`, `ClaimBody<T>`, `ClaimWire`, derived `
 - `state`: `ClaimState<T>` (10 variants), `KnowledgeState<T>` (5 channel variants), `EpistemicTag`, `conjoin_epistemic` (NL-5).
 - `transfer`: `TransferValidation`, `TransferRequest`, `TransferCitation`, `RevalidationTrigger`.
 - `claim`: `ClaimId`, `ValidationScope`, `ClaimBody<T>`, `Claim<T>`, `Claim::gate_eligible_for_site_claim`, `Claim::may_decide`.
-- `value`: `ClaimPayload`, `Representation<T>`, `IntervalKind`, `ExactInt` (sealed integer-only trait), `ExactValue`.
+- `value`: `ClaimPayload`, `Representation<T>`, `IntervalKind`, `ExactInt` (sealed integer-only trait), `ExactValue`. A value can also be one of `forl-qty`'s: a `BasisVolumeAmount` with its stage, or a `Rational` in lowest terms.
 - `wire`: `ClaimWire`.
 - `filtration`: `InfoKey`, `History`, `InfoFiltrationId`, `partition`. A history's decision key at an instant covers only what was released by then. A later correction, a scenario label or a private run id cannot change it.
 - `entry`: `Statement<T>`, `Vouch`, `Nobody`, `Claim::from_origin`, `Claim::to_wire`, `Claim::from_wire`, `Claim::parent`.

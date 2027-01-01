@@ -142,6 +142,10 @@ impl<'a> TankFarm<'a> {
         self.stock.tanks()
     }
 
+    pub(crate) fn segregation(&self) -> &SegregationRegistry {
+        &self.segregation
+    }
+
     pub fn origin_policy(&self) -> OriginPolicy {
         self.origin_policy
     }

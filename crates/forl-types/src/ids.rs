@@ -219,6 +219,19 @@ text_id!(TankId, |s: &str| s.split_once('/').is_some_and(
 // determines whether that key and the requested transfer pairing are known.
 text_id!(SegClassId, registry_token);
 
+// The movement ledger (section 20.5): a move of oil, its way through the valves, and the papers of a custody transfer.
+text_id!(MovementId, path_token);
+text_id!(LineupId, registry_token);
+text_id!(TicketId, registry_token);
+// Section 23.3's form: `PTY-000017`.
+text_id!(PartyId, |s: &str| s
+    .strip_prefix("PTY-")
+    .is_some_and(|number| number.len() == 6 && digits(number)));
+text_id!(TitlePointId, registry_token);
+text_id!(CertificateId, registry_token);
+// An act that only a person can do (`HA-CUSTODY-TICKET`, section 44.7). Its row is forl-registry's.
+text_id!(HumanActId, registry_token);
+
 // What a draw of a sealed world is keyed by (section 25.7): a series or a lot, a machine (`SITE-1/CDU-1/P-101A`), a way for
 // it to fail, and an instrument.
 text_id!(ItemId, path_token);

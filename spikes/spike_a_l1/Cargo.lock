@@ -590,6 +590,8 @@ dependencies = [
 name = "forl-tankage"
 version = "0.0.0"
 dependencies = [
+ "forl-claim",
+ "forl-qty",
  "forl-stream",
  "forl-types",
 ]

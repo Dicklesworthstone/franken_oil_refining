@@ -7,8 +7,8 @@
 use forl_qty::Rational;
 use forl_types::{
     AccessClass, C1Float, CanonicalRecord, ClockDecl, ClockName, DesignId, Digest32, Encoder,
-    PassportId, SeatId, SeatScope, SimDurationNs, SimTimeNs, TagId, UnitId, WorkUnits, WorldId,
-    WorldIndex,
+    PartyId, PassportId, SeatId, SeatScope, SimDurationNs, SimTimeNs, TagId, UnitId, WorkUnits,
+    WorldId, WorldIndex,
 };
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -164,7 +164,7 @@ macro_rules! canon_text_id {
     )*};
 }
 canon_text_id!(
-    SeatId, ClockName, UnitId, PassportId, DesignId, WorldId, TagId
+    SeatId, ClockName, UnitId, PassportId, DesignId, WorldId, TagId, PartyId
 );
 
 impl Canon for WorldIndex {

@@ -238,7 +238,7 @@ in tanks. It adds its own external-boundary conservation checks and allocation
 receipt identities; the native tank layer itself makes no energy claim.
 
 Layered withdrawal, geometry, ordered incompatible mixing and deposit kinetics,
-thermal storage, custody/title, durable external-message replay protection,
+thermal storage, legal title, durable external-message replay protection,
 carrier operations, CoA authority and durable qualification remain separate work.
 
 ## Finite FIFO linefill and material interfaces (BD-123.3, partial)
@@ -428,6 +428,28 @@ Left out on purpose:
 - A receipt's name that the farm keeps beside its lot: the history binds it.
 - The order in which a line's catalogue lists its grades and its cards. It is sorted first.
 
+## The movement ledger (BD-123.2)
+
+`MovementLedger` keeps every physical move of oil once (plan section 20.5). It moves the oil itself: `fill`, `draw`, `transfer` and `blend` work on a copy of the farm
+and publish it only when the move is written down, so the amount in the ledger is the one that left and arrived. A refusal changes neither the farm nor the ledger.
+
+- **One event for each movement.** `LedgerMovementEvent` has two arms. `Custody` is for oil that crosses the border of the site, over a line, a berth or a rack: a ticket, a
+  measurement, two parties, a title point and the reference to the act `HA-CUSTODY-TICKET`, without which it is refused. `Internal` is for charges, rundowns, transfers and the draws
+  of a blend. It has no field for a ticket, an act or an owner. `matched` pairs events with movements by their numbers, not by their count, and holds each event against the places,
+  the amount and the kind of its movement. Whoever keeps the accounts calls it too.
+- **Before anything moves** the lineup has to be known and to lead from and to the right places, and the segregation classes of the oil, the pipe and the tank have to agree (116). Out of a
+  product or blend tank oil crosses the border only with a certificate. Without one the ledger refuses and gives no code, because 403 is `forl-warrant`'s.
+- **Ten numbers.** `CustodyMeasurement::of` works out a cargo from five readings: total observed volume, free water, density, CTSh, and sediment and water as CSW. Gross observed volume, CTPL, gross
+  and net standard volume and the mass in air follow from them by `forl-qty`'s cards, and each is a claim that names its inputs. Whether the volumes have custody grade, and why not,
+  says the card and not the caller; with a ticket asked for and no table of the operator's, 209 comes beside the volumes. The mass of the movement is the farm's own and exact. Where the
+  measurement differs, somebody has to ask why, and nothing here does yet.
+- **A chain.** `Entry::record` binds every fact of an entry, and the head binds all records in their order. `chain` makes the head again from stored records.
+
+Nothing here is a durable format (ADR-017). The ledger lives in memory, and so does the approval: the reference names a record that somebody else has to keep.
+
+    cargo test --locked -p forl-tankage --test bd_123_2
+    scripts/e2e/bd_123_2_movements.sh
+
 ## Module Charter (L-9)
 
 ```charter
@@ -435,5 +457,6 @@ families = [
   { name = "root", paths = ["src/lib.rs"] },
   { name = "linefill", paths = ["src/linefill.rs", "src/linefill/**/*.rs"] },
   { name = "tankage", paths = ["src/availability.rs", "src/blend.rs", "src/characterized.rs", "src/compatibility.rs", "src/coverage.rs", "src/error.rs", "src/farm.rs", "src/model.rs", "src/quality_release.rs", "src/segregation.rs"] },
+  { name = "movements", paths = ["src/measurement.rs", "src/movements.rs"] },
 ]
 ```

@@ -353,6 +353,20 @@ impl Quantity<MassDim, MassMedium> {
         let unit: MeasureUnitId = self.unit().clone();
         Self::new(mass, unit, MassMedium::Vacuum)
     }
+
+    /// What this mass weighs in `air`, where the liquid floats a little: [`Self::in_vacuum`] the other way round. A mass that was weighed in air
+    /// already is refused (105), and so is a vacuum that is given for air.
+    pub fn in_air(
+        &self,
+        air: MassMedium,
+        liquid: &Quantity<DensityDim, NoBasis>,
+    ) -> Result<Self, QtyError> {
+        self.basis()
+            .require_same(&MassMedium::Vacuum, "a mass to be weighed in air")?;
+        let density = liquid.unit().row().to_base(liquid.value());
+        let vacuum_for_air = mass_in_air_to_vacuum(1.0, air, density)?;
+        Self::new(self.value() / vacuum_for_air, self.unit().clone(), air)
+    }
 }
 
 /// Convert apparent mass in air to mass in vacuum (INV-QTY-08, W-QTY-3).

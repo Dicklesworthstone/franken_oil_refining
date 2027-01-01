@@ -2,7 +2,11 @@
 
 use crate::claim::ClaimId;
 use crate::evidence::{ClaimError, ClaimKind};
-use forl_types::{C1Float, DecodeError, DecodeErrorKind, Decoder, Digest32, Encoder, Refusal};
+use forl_qty::{BasisVolumeAmount, Rational};
+use forl_types::{
+    C1Float, CanonicalRecord, DecodeError, DecodeErrorKind, Decoder, Digest32, Encoder, Refusal,
+};
+use std::num::NonZeroU128;
 
 mod sealed {
     pub trait Sealed {}
@@ -152,6 +156,43 @@ impl ClaimPayload for C1Float {
 
     fn at_most(&self, other: &Self) -> bool {
         self.value() <= other.value()
+    }
+}
+
+/// A volume with its stage, its temperature and its water. Bytes that contradict themselves are no volume.
+impl ClaimPayload for BasisVolumeAmount {
+    fn encode_payload(&self) -> Vec<u8> {
+        self.encode()
+    }
+
+    fn decode_payload(bytes: &[u8], _: &Reading) -> Option<Self> {
+        Self::decode(bytes).ok()
+    }
+
+    /// Two kinds of barrels have no order.
+    fn at_most(&self, other: &Self) -> bool {
+        self.basis == other.basis && self.amount <= other.amount
+    }
+}
+
+/// An exact fraction, such as a correction factor that a table prints with five digits.
+impl ClaimPayload for Rational {
+    fn encode_payload(&self) -> Vec<u8> {
+        [self.num().to_le_bytes(), self.den().get().to_le_bytes()].concat()
+    }
+
+    /// Only the lowest terms are read.
+    fn decode_payload(bytes: &[u8], _: &Reading) -> Option<Self> {
+        let (num, den) = bytes.split_at_checked(16)?;
+        let num = i128::from_le_bytes(num.try_into().ok()?);
+        let den = NonZeroU128::new(u128::from_le_bytes(den.try_into().ok()?))?;
+        let value = Self::new(num, den);
+        ((value.num(), value.den()) == (num, den)).then_some(value)
+    }
+
+    fn at_most(&self, other: &Self) -> bool {
+        // A difference that does not fit has no sign that could be told.
+        other.checked_sub(*self).is_ok_and(|more| more.num() >= 0)
     }
 }
 
