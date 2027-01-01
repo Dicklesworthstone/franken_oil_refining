@@ -664,7 +664,7 @@ pub fn check(
                         }
                     )
                 },
-                effect.register_rev
+                effect.moc_screen.register_rev()
             )
         } else {
             format!(

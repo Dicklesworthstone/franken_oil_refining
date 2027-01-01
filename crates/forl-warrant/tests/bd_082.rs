@@ -8,19 +8,19 @@
 use forl_registry::Milestone;
 use forl_types::{
     Digest32, Fix, FixKind, JsonValue, NoAuthorityFlags, RefusalPayload, SceFlags, SeatScope,
-    SiteUid, UtcInstant, refusal_catalogue,
+    SiteUid, UtcInstant, WoCriticality, refusal_catalogue,
 };
 use forl_warrant::{
-    AgentPrincipal, AuthorityRoot, AuthorityUniverse, AutonomyLevel, CoveredChangeKind,
-    CumulativeState, DeploymentOption, EffectIntent, EffectKind, EpochBindings,
-    HumanAuthorityToken, Jurisdiction, KillState, M0_401_FIX_WHY, MocApprovalRef, StopWorkState,
-    TargetKind, VerifiedEffect, build_401_payload, build_402_payload, classify_target_tag,
-    derive_moc_triggers,
+    AgentPrincipal, AuthorityRoot, AuthorityUniverse, AutonomyLevel, ClassificationError,
+    CoveredChangeKind, CumulativeState, DeploymentOption, EffectIntent, EffectKind, EpochBindings,
+    HumanAuthorityToken, Jurisdiction, KillState, M0_401_FIX_WHY, MocApprovalRef, MocScreen,
+    SiteChange, SiteRecord, StopWorkState, TargetKind, VerifiedEffect, build_401_payload,
+    build_402_payload, classify_effect, classify_target_tag, derive_moc_triggers,
 };
 use std::collections::{BTreeMap, BTreeSet};
 
 mod common;
-use common::{check, session_cert, shipped};
+use common::{check, register, session_cert, shipped, unchanged};
 
 fn d(label: &str) -> Digest32 {
     Digest32::of("forl.test.bd082", label.as_bytes())
@@ -107,7 +107,6 @@ fn ops_fixture(
         scope: scope(),
         jurisdiction: Jurisdiction::UsFederal,
         reaches: BTreeSet::new(),
-        register_rev: d("equip-reg"),
         kind: EffectKind::OperatingChange,
         criticality: None,
         sce_flags: SceFlags::default(),
@@ -116,8 +115,7 @@ fn ops_fixture(
         moc_triggers: Vec::new(),
         target_kind,
         classification_verified: true,
-        out_of_operating_window: false,
-        covered_changes: BTreeSet::new(),
+        moc_screen: unchanged(d("equip-reg")),
         moc_approval: None,
         requires_dry_run: false,
         dry_run_digest: None,
@@ -329,14 +327,29 @@ fn moc_402_all_covered_changes_refuse_and_ha_moc_approve_passes() {
         CoveredChangeKind::Procedure,
         CoveredChangeKind::ControlSoftware,
         CoveredChangeKind::Staffing,
+        CoveredChangeKind::Unregistered,
     ];
 
     for kind in all_covered {
         let (intent, mut effect) = ops_fixture("L3/OPS-ADVISOR", TargetKind::IsaL3L4, payload);
-        effect.covered_changes.insert(kind);
+        let change = match kind {
+            CoveredChangeKind::Promotion => SiteChange::Level {
+                class: "DC-OPS".into(),
+                level: AutonomyLevel::A3,
+            },
+            CoveredChangeKind::OutOfOperatingWindow => SiteChange::Variable {
+                tag: "REACTOR-INLET".into(),
+                value: 1_001,
+            },
+            _ => SiteChange::Record {
+                id: kind.trigger_id().into(),
+                content: payload,
+            },
+        };
+        effect.moc_screen = MocScreen::of(&[change], &register(d("equip-reg")));
         let tok = a2_tok(&intent, &effect, t);
         let triggers = derive_moc_triggers(&effect);
-        assert!(triggers.contains(&kind.trigger_id().to_string()));
+        assert_eq!(triggers, [kind.trigger_id()]);
 
         // Without HA-MOC-APPROVE -> refuses 402 moc_required (exit 7, HumanAct(HA-MOC-APPROVE)).
         let err = check(
@@ -435,6 +448,158 @@ fn moc_402_all_covered_changes_refuse_and_ha_moc_approve_passes() {
         .expect("recorded human HA-MOC-APPROVE must pass Step 14");
         assert_flags_false(receipt.no_authority());
     }
+}
+
+/// Criterion 4: the effect says what it leaves behind, and the register says whether that is a covered change, and which.
+#[test]
+fn the_register_says_what_a_change_is() {
+    use CoveredChangeKind as Kind;
+    let mut site = register(d("equip-reg"));
+    let in_force = site.records["MOC-TRG-SOL"].content;
+    for (id, change) in [
+        ("OFFICE-PROCEDURE", Kind::Procedure),
+        ("OFFICE-SOL", Kind::SolChange),
+    ] {
+        let row = SiteRecord {
+            change,
+            covered_process: false,
+            content: in_force,
+        };
+        site.records.insert(id.into(), row);
+    }
+    site.windows.insert("NOTHING-FITS".into(), (10, 9));
+    let record = |id: &str, content| SiteChange::Record {
+        id: id.into(),
+        content,
+    };
+    let variable = |tag: &str, value| SiteChange::Variable {
+        tag: tag.into(),
+        value,
+    };
+    let level = |class: &str, level| SiteChange::Level {
+        class: class.into(),
+        level,
+    };
+    let new = d("new content");
+    let cases = [
+        (
+            "a limit that reads so already",
+            record("MOC-TRG-SOL", in_force),
+            None,
+        ),
+        (
+            "another limit",
+            record("MOC-TRG-SOL", new),
+            Some(Kind::SolChange),
+        ),
+        (
+            "a procedure",
+            record("MOC-TRG-PROCEDURE", new),
+            Some(Kind::Procedure),
+        ),
+        (
+            "a procedure of no covered process",
+            record("OFFICE-PROCEDURE", new),
+            None,
+        ),
+        (
+            "a limit of no covered process",
+            record("OFFICE-SOL", new),
+            Some(Kind::SolChange),
+        ),
+        (
+            "a record that nobody knows",
+            record("MOC-TRG-SOL-2", new),
+            Some(Kind::Unregistered),
+        ),
+        (
+            "a name in other letters",
+            record("moc-trg-sol", in_force),
+            Some(Kind::Unregistered),
+        ),
+        ("the lowest value", variable("REACTOR-INLET", 900), None),
+        ("the highest value", variable("REACTOR-INLET", 1_000), None),
+        (
+            "too cold",
+            variable("REACTOR-INLET", 899),
+            Some(Kind::OutOfOperatingWindow),
+        ),
+        (
+            "too hot",
+            variable("REACTOR-INLET", 1_001),
+            Some(Kind::OutOfOperatingWindow),
+        ),
+        (
+            "a variable without a window",
+            variable("REACTOR-OUTLET", 950),
+            Some(Kind::OutOfOperatingWindow),
+        ),
+        (
+            "a window that nothing fits",
+            variable("NOTHING-FITS", 10),
+            Some(Kind::OutOfOperatingWindow),
+        ),
+        ("the same level", level("DC-OPS", AutonomyLevel::A2), None),
+        ("a lower level", level("DC-OPS", AutonomyLevel::A1), None),
+        (
+            "a higher level",
+            level("DC-OPS", AutonomyLevel::A3),
+            Some(Kind::Promotion),
+        ),
+        (
+            "a class that nobody knows",
+            level("DC-NEW", AutonomyLevel::A1),
+            Some(Kind::Promotion),
+        ),
+        (
+            "that class, left where it is",
+            level("DC-NEW", AutonomyLevel::A0),
+            None,
+        ),
+    ];
+    for (what, change, kind) in &cases {
+        let screen = MocScreen::of(std::slice::from_ref(change), &site);
+        let expected: BTreeSet<Kind> = kind.iter().copied().collect();
+        assert_eq!(screen.found(), &expected, "{what}");
+        assert_eq!(screen.register_rev(), d("equip-reg"));
+    }
+
+    // Together they are all found, and the refusal names each of them.
+    let payload = d("several changes");
+    let (intent, mut effect) = ops_fixture("L3/OPS-ADVISOR", TargetKind::IsaL3L4, payload);
+    let all = cases.clone().map(|(_, change, _)| change);
+    effect.moc_screen = MocScreen::of(&all, &site);
+    let token = a2_tok(&intent, &effect, now());
+    let refusal = check(
+        &intent,
+        &effect,
+        AuthorityRoot::HumanToken(&token),
+        &base_cum(),
+        now(),
+        &shipped(DeploymentOption::A, Milestone::M0),
+        &KillState::default(),
+        &StopWorkState::default(),
+    )
+    .unwrap_err();
+    assert_eq!(refusal.code(), 402);
+    for kind in cases.iter().filter_map(|(_, _, kind)| *kind) {
+        assert!(
+            refusal.primary.what().contains(kind.trigger_id()),
+            "{kind:?}"
+        );
+    }
+
+    // A work order that the register calls routine is none when it changes a procedure.
+    effect.kind = EffectKind::RoutineWorkOrder;
+    effect.criticality = Some(WoCriticality::Routine);
+    let class =
+        |effect: &VerifiedEffect<UtcInstant>| classify_effect(effect, "DC-WO", AutonomyLevel::A4);
+    assert!(matches!(
+        class(&effect),
+        Err(ClassificationError::Misdeclared { derived, .. }) if derived == "DC-MOC"
+    ));
+    effect.moc_screen = unchanged(d("equip-reg"));
+    assert_eq!(class(&effect).unwrap(), "DC-WO");
 }
 
 #[test]

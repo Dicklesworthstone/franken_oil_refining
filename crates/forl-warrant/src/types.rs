@@ -458,6 +458,8 @@ pub enum CoveredChangeKind {
     Procedure,
     ControlSoftware,
     Staffing,
+    /// A record that no register knows. Nobody can say what it is to change it.
+    Unregistered,
 }
 
 impl CoveredChangeKind {
@@ -473,8 +475,45 @@ impl CoveredChangeKind {
             Self::Procedure => "MOC-TRG-PROCEDURE",
             Self::ControlSoftware => "MOC-TRG-CONTROL-SOFTWARE",
             Self::Staffing => "MOC-TRG-STAFFING",
+            Self::Unregistered => "MOC-TRG-UNREGISTERED",
         }
     }
+}
+
+/// What a site runs by, as its registers have it at one revision (§22.3).
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct SiteRegister {
+    pub rev: Digest32,
+    pub records: BTreeMap<String, SiteRecord>,
+    /// The lowest and the highest value of each operating variable, both allowed, counted in the register's smallest step.
+    pub windows: BTreeMap<String, (i64, i64)>,
+    /// The level at which each decision class acts today.
+    pub levels: BTreeMap<String, AutonomyLevel>,
+}
+
+/// One record in force: a limit, a procedure, a program, a staffing plan.
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct SiteRecord {
+    /// What it is to change this record.
+    pub change: CoveredChangeKind,
+    /// Whether what runs by it is a covered process (29 CFR 1910.119).
+    pub covered_process: bool,
+    pub content: Digest32,
+}
+
+/// One thing that an effect changes, as its payload has it: what will be there afterwards. Which kind of change that is, the register says.
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub enum SiteChange {
+    Record { id: String, content: Digest32 },
+    Variable { tag: String, value: i64 },
+    Level { class: String, level: AutonomyLevel },
+}
+
+/// The covered changes that an effect makes. Only [`MocScreen::of`] can say so, by holding the changes against the register.
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct MocScreen {
+    pub(crate) register_rev: Digest32,
+    pub(crate) found: BTreeSet<CoveredChangeKind>,
 }
 
 /// Recorded `HA-MOC-APPROVE` human act reference (`BD-082`; software never attests).
@@ -506,7 +545,6 @@ pub struct VerifiedEffect<T: AxisInstant> {
     /// Whatever acts on a whole unit or site lists each part that it changes. A stop-work is held against these names; left empty, the
     /// effect is stopped by every one.
     pub reaches: BTreeSet<String>,
-    pub register_rev: Digest32,
     pub kind: EffectKind,
     pub criticality: Option<WoCriticality>,
     pub sce_flags: SceFlags,
@@ -515,8 +553,7 @@ pub struct VerifiedEffect<T: AxisInstant> {
     pub moc_triggers: Vec<String>,
     pub target_kind: TargetKind,
     pub classification_verified: bool,
-    pub out_of_operating_window: bool,
-    pub covered_changes: BTreeSet<CoveredChangeKind>,
+    pub moc_screen: MocScreen,
     pub moc_approval: Option<MocApprovalRef>,
     pub requires_dry_run: bool,
     pub dry_run_digest: Option<Digest32>,

@@ -104,6 +104,12 @@
 //!     receipt.loss_cents = 0;
 //! }
 //! ```
+//!
+//! ```compile_fail,E0451
+//! fn nothing_to_approve(rev: forl_types::Digest32) -> forl_warrant::MocScreen {
+//!     forl_warrant::MocScreen { register_rev: rev, found: Default::default() }
+//! }
+//! ```
 #![forbid(unsafe_code)]
 
 pub mod boundary;
@@ -136,7 +142,8 @@ pub use types::{
     AutonomyLevel, CoveredChangeKind, CumulativeState, DecisionClass, DecisiveClaimRef,
     DelegationGrant, DemotionAction, DeploymentOption, EffectIntent, EffectKind, EpochBindings,
     EpochSet, GymApproval, HumanAuthorityToken, Jurisdiction, JurisdictionRow, KillState, Lane,
-    LegalBand, MocApprovalRef, PublicKeyVerifier, Ratification, ReleasedBy, Rev, RevRange,
-    ReviewCapacity, SevLevel, SevRule, StepFailure, StepRecord, StopWorkState, TargetKind,
-    VerifiedEffect, WarrantCheckReceipt, WarrantRefusal, WitnessRule,
+    LegalBand, MocApprovalRef, MocScreen, PublicKeyVerifier, Ratification, ReleasedBy, Rev,
+    RevRange, ReviewCapacity, SevLevel, SevRule, SiteChange, SiteRecord, SiteRegister, StepFailure,
+    StepRecord, StopWorkState, TargetKind, VerifiedEffect, WarrantCheckReceipt, WarrantRefusal,
+    WitnessRule,
 };

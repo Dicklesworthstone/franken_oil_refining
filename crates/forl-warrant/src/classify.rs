@@ -4,6 +4,7 @@
 //! a declared class disagreeing with the derived class fails `302 class_misdeclared`
 //! naming the derived class and required draft or human act.
 
+use crate::boundary::derive_moc_triggers;
 use crate::types::{AutonomyLevel, EffectKind, VerifiedEffect};
 use forl_types::{AxisInstant, WoCriticality};
 
@@ -20,7 +21,7 @@ pub enum ClassificationError {
     },
 }
 
-/// Derive the required decision class from verified register facts (`criticality`, `sce_flags` and `moc_triggers`) and the kind of
+/// Derive the required decision class from verified register facts (`criticality`, `sce_flags` and the MOC triggers) and the kind of
 /// effect, and compare it with `declared_class`, whose ceiling is `ceiling`.
 pub fn classify_effect<T: AxisInstant>(
     effect: &VerifiedEffect<T>,
@@ -36,7 +37,7 @@ pub fn classify_effect<T: AxisInstant>(
     let derived: Option<(&'static str, &'static str)> = match &effect.kind {
         EffectKind::RoutineWorkOrder | EffectKind::MaintenanceDeferral => {
             if effect.criticality == Some(WoCriticality::IndependentLayer)
-                || effect.moc_triggers.iter().any(|s| !s.trim().is_empty())
+                || !derive_moc_triggers(effect).is_empty()
             {
                 Some(("DC-MOC", "card_draft (DC-MOC risk-review draft, A1)"))
             } else {

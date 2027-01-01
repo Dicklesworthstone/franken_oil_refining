@@ -3621,6 +3621,11 @@ An independent reader found ways around it, seven times over. Nothing outside it
 - A stop-work is held against what the registers say that an effect touches. An effect for which nobody looked that up is stopped by every one.
 - Only `check()` can make a receipt. A reservation takes its amount from the receipt and counts against every limit, the grant's own included,
   and money counts from the reservation until a whole window after it was spent.
+- A receipt names all 16 checks and what each one read, and its digest covers that and the time of the check. Information walls are counted, not named.
+- A ceiling table that breaks INV-WAR-12 is refused (902) where it is loaded, in `forl-registry`, and every class that breaks it is named.
+- The register, not the caller, says which changes need a management of change (402). A record, a variable or a class that it does not know counts as one.
+- The five authority flags are named in one place. Two crates and three examples had written `product_release_authorized` themselves. A test now reads
+  every source file for the names, and programs print the definition's own text.
 - The end-to-end scripts of BD-080, BD-081 and BD-082 said success when a test failed. They now pass the failure on.
 
 Still open: no verifier with real signatures exists, because the custody of the signing keys is not ruled (OPEN-OWN-19); nothing fills in from the

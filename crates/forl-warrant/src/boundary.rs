@@ -4,11 +4,14 @@
 //! - Any target resolving to ISA L0, L1, L2, or SIS refuses `401 isa_l0_l2_or_sis_write`.
 //! - Any unresolvable write target fails closed as `TargetKind::Unresolvable` (`401`).
 //! - Covered-process changes (promotion, IOW/SOL, out-of-window, policy logic, envelope,
-//!   process chemistry, procedure, control software, staffing) derive MOC triggers independently
-//!   of agent declaration (`X2 finding 108`); without a verified human `HA-MOC-APPROVE` act
-//!   reference, Step 14 refuses `402 moc_required`.
+//!   process chemistry, procedure, control software, staffing) are found by holding what the
+//!   effect changes against the register, whatever the agent says (`X2 finding 108`); without a
+//!   verified human `HA-MOC-APPROVE` act reference, Step 14 refuses `402 moc_required`.
 
-use crate::types::{AgentPrincipal, CoveredChangeKind, MocApprovalRef, TargetKind, VerifiedEffect};
+use crate::types::{
+    AgentPrincipal, AutonomyLevel, CoveredChangeKind, MocApprovalRef, MocScreen, SiteChange,
+    SiteRegister, TargetKind, VerifiedEffect,
+};
 use forl_registry::Milestone;
 use forl_types::{
     ActionCall, AxisInstant, Digest32, Fix, JsonValue, NextAction, PayloadError, PayloadParts,
@@ -184,7 +187,54 @@ pub(crate) fn stop_work_reaches<T: AxisInstant>(
         || (!acted_on.is_empty() && acted_on.is_subset(&stopped))
 }
 
-/// Derive all required MOC triggers independently from verified effect facts & register (`§22.3`, `X2 finding 108`).
+impl CoveredChangeKind {
+    /// §22.3 asks for an approval of these four on a covered process only. §45.8 and BD-082 ask for one of all others everywhere.
+    fn counts_on_a_covered_process_only(self) -> bool {
+        matches!(
+            self,
+            Self::ProcessChemistry | Self::Procedure | Self::ControlSoftware | Self::Staffing
+        )
+    }
+}
+
+impl MocScreen {
+    /// Holds each change against the register. What the register does not know counts as a covered change: a record without a row, a
+    /// variable without a window, a class without a level. A record that already reads so, a value within its window and a lower level
+    /// change nothing that needs an approval.
+    pub fn of(changes: &[SiteChange], register: &SiteRegister) -> Self {
+        let kind = |change: &SiteChange| match change {
+            SiteChange::Record { id, content } => match register.records.get(id) {
+                None => Some(CoveredChangeKind::Unregistered),
+                Some(record) if record.content == *content => None,
+                Some(record) => (record.covered_process
+                    || !record.change.counts_on_a_covered_process_only())
+                .then_some(record.change),
+            },
+            SiteChange::Variable { tag, value } => match register.windows.get(tag) {
+                Some((low, high)) if (low..=high).contains(&value) => None,
+                _ => Some(CoveredChangeKind::OutOfOperatingWindow),
+            },
+            SiteChange::Level { class, level } => {
+                let today = register.levels.get(class).unwrap_or(&AutonomyLevel::A0);
+                (level > today).then_some(CoveredChangeKind::Promotion)
+            }
+        };
+        Self {
+            register_rev: register.rev,
+            found: changes.iter().filter_map(kind).collect(),
+        }
+    }
+
+    pub fn found(&self) -> &BTreeSet<CoveredChangeKind> {
+        &self.found
+    }
+
+    pub fn register_rev(&self) -> Digest32 {
+        self.register_rev
+    }
+}
+
+/// The names of all that needs a management of change: what the register itself marks and what its comparison with the effect finds.
 pub fn derive_moc_triggers<T: AxisInstant>(effect: &VerifiedEffect<T>) -> Vec<String> {
     let mut set = BTreeSet::new();
     for raw in &effect.moc_triggers {
@@ -193,10 +243,7 @@ pub fn derive_moc_triggers<T: AxisInstant>(effect: &VerifiedEffect<T>) -> Vec<St
             set.insert(trimmed.to_string());
         }
     }
-    if effect.out_of_operating_window {
-        set.insert(CoveredChangeKind::OutOfOperatingWindow.trigger_id().into());
-    }
-    for change in &effect.covered_changes {
+    for change in effect.moc_screen.found() {
         set.insert(change.trigger_id().into());
     }
     set.into_iter().collect()

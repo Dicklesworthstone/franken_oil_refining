@@ -23,7 +23,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::sync::LazyLock;
 
 mod common;
-use common::{check, session_cert, shipped};
+use common::{check, session_cert, shipped, unchanged};
 
 fn d(label: &str) -> Digest32 {
     Digest32::of("forl.test.bd081", label.as_bytes())
@@ -175,7 +175,6 @@ fn ops_intent_effect(payload: Digest32) -> (EffectIntent, VerifiedEffect<UtcInst
         scope: scope(),
         jurisdiction: Jurisdiction::UsFederal,
         reaches: BTreeSet::new(),
-        register_rev: d("reg-1"),
         kind: EffectKind::OperatingChange,
         criticality: None,
         sce_flags: SceFlags::default(),
@@ -184,8 +183,7 @@ fn ops_intent_effect(payload: Digest32) -> (EffectIntent, VerifiedEffect<UtcInst
         moc_triggers: Vec::new(),
         target_kind: TargetKind::NullAdapter,
         classification_verified: true,
-        out_of_operating_window: false,
-        covered_changes: BTreeSet::new(),
+        moc_screen: unchanged(d("reg-1")),
         moc_approval: None,
         requires_dry_run: false,
         dry_run_digest: None,

@@ -21,14 +21,14 @@ use forl_warrant::{
     AgentPrincipal, ApproverSessionCert, AuthorityRoot, AuthorityUniverse, AutonomyLevel,
     CumulativeState, DecisiveClaimRef, DelegationGrant, DeploymentOption, EffectIntent, EffectKind,
     Envelope, EpochBindings, EpochCheckOutcome, HumanAuthorityToken, Jurisdiction, KillState,
-    MAX_A2_TOKEN_TTL_NS, SevLevel, StopWorkState, TargetKind, VerifiedEffect, WarrantCheckReceipt,
-    WarrantRefusal, WarrantRegistry, check_sod_at_commit, refuse_reservation_conflict,
-    verify_commit_epochs,
+    MAX_A2_TOKEN_TTL_NS, MocScreen, SevLevel, SiteChange, StopWorkState, TargetKind,
+    VerifiedEffect, WarrantCheckReceipt, WarrantRefusal, WarrantRegistry, check_sod_at_commit,
+    refuse_reservation_conflict, verify_commit_epochs,
 };
 use std::collections::{BTreeMap, BTreeSet};
 
 mod common;
-use common::{check, session_cert, shipped};
+use common::{check, register, session_cert, shipped, unchanged};
 
 /// What the loader says to the shipped registries once `edit` has changed them.
 fn load_with(edit: impl FnOnce(&mut Authority)) -> Result<WarrantRegistry, RegistryError> {
@@ -214,7 +214,6 @@ fn base_effect(payload: Digest32) -> VerifiedEffect<UtcInstant> {
         scope: scope(),
         jurisdiction: Jurisdiction::UsFederal,
         reaches: BTreeSet::new(),
-        register_rev: d("equip-reg-1"),
         kind: EffectKind::OperatingChange,
         criticality: None,
         sce_flags: SceFlags::default(),
@@ -223,8 +222,7 @@ fn base_effect(payload: Digest32) -> VerifiedEffect<UtcInstant> {
         moc_triggers: Vec::new(),
         target_kind: TargetKind::NullAdapter,
         classification_verified: true,
-        out_of_operating_window: false,
-        covered_changes: BTreeSet::new(),
+        moc_screen: unchanged(d("equip-reg-1")),
         moc_approval: None,
         requires_dry_run: false,
         dry_run_digest: None,
@@ -239,6 +237,14 @@ fn base_effect(payload: Digest32) -> VerifiedEffect<UtcInstant> {
         }],
         has_verified_witness: true,
     }
+}
+
+fn out_of_window() -> MocScreen {
+    let hot = SiteChange::Variable {
+        tag: "REACTOR-INLET".into(),
+        value: 1_001,
+    };
+    MocScreen::of(&[hot], &register(d("equip-reg-1")))
 }
 
 fn base_intent(class: &str, verb: &str, level: AutonomyLevel, payload: Digest32) -> EffectIntent {
@@ -1241,7 +1247,7 @@ fn check_all_16_steps_fundamental_order_and_honest_receipts() {
 
     // Step 14: 402 MOC window; while legitimate DC-MOC A1 card_draft passes without Catch-22 deadlock.
     let mut e_win = effect_a2.clone();
-    e_win.out_of_operating_window = true;
+    e_win.moc_screen = out_of_window();
     e_win.moc_approval = None;
     assert_refusal(
         check(
@@ -1338,7 +1344,7 @@ fn check_all_16_steps_fundamental_order_and_honest_receipts() {
     // and must NOT leak downstream A2/grant alternatives.
     let mut e_multi = effect_a3.clone();
     e_multi.target_kind = TargetKind::Sis;
-    e_multi.out_of_operating_window = true;
+    e_multi.moc_screen = out_of_window();
     e_multi.moc_approval = None;
     let r_multi = assert_refusal(
         check(
@@ -2520,7 +2526,7 @@ fn a_receipt_names_what_each_check_read() {
         ),
         (
             "the register has moved on",
-            |f| f.effect.register_rev = d("equip-reg-2"),
+            |f| f.effect.moc_screen = unchanged(d("equip-reg-2")),
             &[402],
         ),
         (
