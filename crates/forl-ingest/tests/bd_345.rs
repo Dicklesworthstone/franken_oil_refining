@@ -6,11 +6,11 @@
 use forl_ingest::{
     AuthoringView, Column, ColumnKind, DEFAULT_WITHHELD_PER_MILLE, HOLDOUT_SPLITTER,
     HoldoutPayload, HoldoutStores, IdCharset, IdShape, IdWidth, IngestError, Manifest, ParserId,
-    PartitionRule, SealOutcome, SealRecord, SealSalt, SealSpec, Sealed, TableSchema,
-    TimestampPolicy, TimestampReceipt, Withholding, seal, universe, verify_unseal,
+    PartitionRule, SealOutcome, SealRecord, SealSalt, SealSpec, Sealed, TIME_STAMP_VERIFIER,
+    TableSchema, TimestampPolicy, TimestampReceipt, Withholding, seal, universe, verify_unseal,
 };
 use forl_src::{
-    Digest32, Refusal, RightsLabel, SourceCatalog, SourceId, UtcInstant, VintageId,
+    Digest32, Refusal, RightsLabel, SimDurationNs, SourceCatalog, SourceId, UtcInstant, VintageId,
     parse_utc_instant,
 };
 use forl_store::{Journal, installed_phase};
@@ -798,9 +798,11 @@ fn the_same_corpus_seals_to_the_same_commitment() {
 fn receipt(tsa: &str, commitment: Digest32, at: &str, verified_by: &[&str]) -> TimestampReceipt {
     TimestampReceipt {
         tsa: tsa.into(),
+        root: Digest32::of_content(format!("the root of {tsa}").as_bytes()),
         commitment,
         token: Digest32::of_content(format!("{tsa} token over {commitment}").as_bytes()),
         gen_time: utc(at),
+        accuracy: SimDurationNs(0),
         verified_by: verified_by.iter().map(|v| (*v).to_owned()).collect(),
     }
 }
@@ -841,12 +843,25 @@ fn a_seal_counts_only_with_two_independent_verified_receipts_dated_before_author
         .timestamps
         .push(receipt("digicert", c, "2026-12-04T05:01:00Z", &[BD014]));
     invalid(counts(&record, &[BD014]));
-    // A second TSA over another commitment, unverified, or dated at authoring start does not count.
+    // A second TSA over another commitment, unverified, or dated at authoring start does not count. Nor does one whose clock
+    // may be off by the minute that is left, or one under the first one's root.
     let other = Digest32::of_content(b"another seal");
     for bad in [
         receipt("freetsa", other, "2026-12-04T05:02:00Z", &[BD014]),
         receipt("freetsa", c, "2026-12-04T05:02:00Z", &[]),
         receipt("freetsa", c, "2026-12-10T00:00:00Z", &[BD014]),
+        TimestampReceipt {
+            accuracy: SimDurationNs(60_000_000_000),
+            ..receipt("freetsa", c, "2026-12-09T23:59:00Z", &[BD014])
+        },
+        TimestampReceipt {
+            accuracy: SimDurationNs(-1),
+            ..receipt("freetsa", c, "2026-12-04T05:02:00Z", &[BD014])
+        },
+        TimestampReceipt {
+            root: record.timestamps[0].root,
+            ..receipt("freetsa", c, "2026-12-04T05:02:00Z", &[BD014])
+        },
     ] {
         let mut r = record.clone();
         r.timestamps.push(bad);
@@ -882,4 +897,60 @@ fn a_seal_counts_only_with_two_independent_verified_receipts_dated_before_author
     let mut altered = record.clone();
     altered.custody = "custody://elsewhere".into();
     invalid(counts(&altered, &[BD014]));
+}
+
+/// Two real tokens, over the first forecast of week 0, stand here for those over a seal.
+#[test]
+fn a_receipt_says_what_its_token_says() {
+    const ID: &str = "c39bd72bbb7566d98bbd0e82a842124e9892738553e03a726c0306ddba50588f";
+    const AUTHORITIES: [(&str, &str); 2] = [
+        (
+            "digicert",
+            "59df317bfa9f4f0ab7ca514d7772296aa2c765b87664d08b96e57399e364729c",
+        ),
+        (
+            "freetsa",
+            "52c54ba340885605314daa1857c8763b94087d05c636092938d4e2d1818e99b5",
+        ),
+    ];
+    let week0 = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../forecasts/wk0");
+    let load = |path: String| {
+        fs::read(week0.join(&path)).unwrap_or_else(|error| panic!("{path}: {error}"))
+    };
+    let stamped = load(format!("registrations/{ID}.json"));
+    let minute = SimDurationNs(60_000_000_000);
+
+    let mut record = ghgrp_record();
+    let c = record.commitment();
+    for (tsa, root) in AUTHORITIES {
+        let token = load(format!("receipts/{ID}/{tsa}.tsr"));
+        let check = |stamped: &[u8], root: &str| {
+            TimestampReceipt::check(tsa, &token, stamped, c, root.parse().unwrap(), minute)
+        };
+        let receipt = check(&stamped, root).unwrap();
+        assert_eq!(receipt.token, Digest32::of_content(&token));
+        assert_eq!(
+            receipt.accuracy, minute,
+            "neither authority names an accuracy"
+        );
+        record.timestamps.push(receipt);
+        assert!(check(b"other bytes", root).is_err());
+        let other = AUTHORITIES.iter().find(|(name, _)| *name != tsa).unwrap().1;
+        assert!(check(&stamped, other).is_err());
+    }
+
+    let last = record.timestamps.iter().map(|r| r.gen_time).max().unwrap();
+    let proven = last.checked_add(minute).unwrap();
+    let counts = |starts| {
+        record.counts(
+            TimestampPolicy::TwoIndependentTsa,
+            &[TIME_STAMP_VERIFIER],
+            starts,
+        )
+    };
+    assert!(matches!(
+        counts(proven),
+        Err(IngestError::SealInvalid { .. })
+    ));
+    counts(proven.checked_add(SimDurationNs(1)).unwrap()).unwrap();
 }

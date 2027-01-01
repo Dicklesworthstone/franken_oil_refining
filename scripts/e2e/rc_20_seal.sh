@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # RC-20.1 end to end: withhold a fifth of a table by hash, let an author read the rest, and find every planted fault.
 #
-#   rc_20_seal.sh FOLDER               the whole path over a made-up table, in a new folder; nothing is stamped
+#   rc_20_seal.sh FOLDER               the whole path over a made-up table, in a new folder; two made-up authorities stamp it
 #   rc_20_seal.sh --verify-only STORE  the seals in holdouts/: the chain, both stamps, and the authoring store of the last one
 #
 # It never seals the real family: that happens once, by hand (crates/forl-ingest/CONTRACT.md, "Real seals").
@@ -22,6 +22,8 @@ if [ "$1" = --verify-only ]; then
   last=$(find holdouts -mindepth 1 -maxdepth 1 -type d | sort | tail -1)
   python3 -c 'import json, sys; print(json.load(open(sys.argv[1]))["record"], end="")' "$last/seal.json" > "$work/record.txt"
   "$run" view "$work/record.txt" "$2" || fail "an author cannot read the released records"
+  "$run" stamped "$last/seal.json" forecasts/wk0/format.json "$last/receipts" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" ||
+    fail "forl-ingest's own verifier does not accept the stamps"
   echo "PASS $last"
   exit 0
 fi
@@ -71,4 +73,14 @@ cp -R "$work/authoring" "$work/leaked"
 cp "$work"/private/custody/cas/* "$work/leaked/cas/"
 refused "withheld records copied to the authoring side" "$run" audit "$work/record.txt" "$work/leaked" \
   "$work/private/table.csv" "${shape[@]}" "$work/private/salt" "$work/private/custody"
+
+# The stamps. Both authorities say 12:00:00 on 15 June 2026, and their clocks may be a minute off.
+mkdir "$work/stamps" "$work/stamps/one_twice" "$work/stamps/same_root"
+python3 -B scripts/holdout/made_up_stamps.py "$work/record.txt" "$work/stamps" || fail "no stamps could be made"
+stamped() { "$run" stamped "$work/stamps/${1:-seal}.json" "$work/stamps/${2:-format}.json" "$work/stamps${3:-}" "${4:-2026-06-15T12:01:01Z}"; }
+stamped || fail "two good stamps were refused"
+refused "a parser that was begun within the clocks' error" stamped seal format "" 2026-06-15T12:01:00Z
+refused "another entry than the stamped one" stamped other
+refused "one authority under two names" stamped seal format /one_twice
+refused "two authorities under one root" stamped seal same_root /same_root
 echo "PASS"

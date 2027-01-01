@@ -13,15 +13,16 @@
 //! - **Gaps.** A partition that leaves either side empty, or lists a key the corpus lacks, is a stratum-3b gap
 //!   ([`StratumGap`]). It is never waived.
 //! - **Timestamps.** A seal counts only under `TimestampPolicy::TwoIndependentTsa`: two RFC 3161 receipts over its
-//!   commitment, from different TSAs, each verified and each dated before the parser's first authoring commit
-//!   (P2R ruling R2-04).
+//!   commitment, from different TSAs under different roots, each verified and each dated before the parser's first
+//!   authoring commit (P2R ruling R2-04). [`TimestampReceipt::check`] reads one from the token itself.
 //! - **Rights.** Custody changes who may read the bytes. It never changes their `RightsLabel` or `UseGrant`s (FE-09).
 //!   Each manifest entry carries the payload's label unchanged.
 
 use crate::IngestError;
 use crate::id::{Cell, IdShape};
+use crate::rfc3161::{NoTimeStamp, TIME_STAMP_VERIFIER, check_time_stamp};
 use crate::table::{ParserId, scan_csv};
-use forl_src::{Digest32, RightsLabel, SourceId, UtcInstant, VintageId};
+use forl_src::{Digest32, RightsLabel, SimDurationNs, SourceId, UtcInstant, VintageId};
 use forl_store::{CasRef, Journal, StoreError};
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt;
@@ -406,15 +407,53 @@ pub enum TimestampPolicy {
 pub struct TimestampReceipt {
     /// The issuing TSA, such as `digicert` or `freetsa`. Compared after trimming, case-insensitively.
     pub tsa: String,
+    /// SHA-256 of the public key of the root that the token's certificates lead to. Two TSAs under one root count as one.
+    pub root: Digest32,
     /// The seal commitment that the stamped request encodes.
     pub commitment: Digest32,
     /// BLAKE3 of the archived DER token.
     pub token: Digest32,
     /// The token's `genTime`.
     pub gen_time: UtcInstant,
+    /// How far the TSA's clock may be off. The token may be that much younger than its `genTime`.
+    pub accuracy: SimDurationNs,
     /// The verifiers that returned `Verified` for this token: BD-014's `openssl ts` procedure at seal time, and also
-    /// forl-ingest's RFC 3161 port before the unseal.
+    /// forl-ingest's own ([`TIME_STAMP_VERIFIER`]) before the unseal.
     pub verified_by: BTreeSet<String>,
+}
+
+impl TimestampReceipt {
+    /// The receipt that forl-ingest reads from the token itself. `stamped` are the bytes that the TSA saw. The caller has to know that
+    /// they hold `commitment`. `fallback` is the accuracy for a token that names none.
+    ///
+    /// # Errors
+    ///
+    /// The token does not verify over these bytes under this root.
+    pub fn check(
+        tsa: &str,
+        token: &[u8],
+        stamped: &[u8],
+        commitment: Digest32,
+        root: Digest32,
+        fallback: SimDurationNs,
+    ) -> Result<Self, NoTimeStamp> {
+        let stamp = check_time_stamp(token, stamped, root)?;
+        Ok(Self {
+            tsa: tsa.to_owned(),
+            root,
+            commitment,
+            token: Digest32::of_content(token),
+            gen_time: stamp.issued,
+            accuracy: stamp.accuracy.unwrap_or(fallback),
+            verified_by: BTreeSet::from([TIME_STAMP_VERIFIER.to_owned()]),
+        })
+    }
+
+    /// Whether the token was there before `moment`, however wrong the TSA's clock may be.
+    fn before(&self, moment: UtcInstant) -> bool {
+        let latest = self.gen_time.checked_add(self.accuracy);
+        self.accuracy.0 >= 0 && latest.is_ok_and(|latest| latest < moment)
+    }
 }
 
 /// The seal's durable record. Everything except its timestamps goes into the commitment the timestamps cover.
@@ -460,8 +499,9 @@ impl SealRecord {
     }
 
     /// Whether this seal counts toward a 3b score. Under `TwoIndependentTsa` it needs receipts from two different
-    /// TSAs. Each must cover this record's commitment, be verified by every verifier in `verifiers`, and be dated
-    /// strictly before `authoring_starts`. A receipt failing any of these does not count. One token claimed under
+    /// TSAs under two different roots. Each must cover this record's commitment, be verified by every verifier in
+    /// `verifiers`, and be dated strictly before `authoring_starts`, with the error of the TSA's clock added. A receipt
+    /// failing any of these does not count. One token claimed under
     /// two TSA names makes the seal invalid outright. A seal that falls short is invalid, which makes its family a
     /// 3b gap. The TSA name is a label: that the token really comes from that TSA is the verifiers' to establish.
     pub fn counts(
@@ -484,11 +524,11 @@ impl SealRecord {
         }
         let commitment = self.commitment();
         let mut tokens: BTreeMap<Digest32, String> = BTreeMap::new();
-        let mut tsas: BTreeSet<String> = BTreeSet::new();
+        let (mut tsas, mut roots) = (BTreeSet::new(), BTreeSet::new());
         for receipt in self.timestamps.iter().filter(|r| {
             r.commitment == commitment
                 && verifiers.iter().all(|v| r.verified_by.contains(*v))
-                && r.gen_time < authoring_starts
+                && r.before(authoring_starts)
         }) {
             let tsa = receipt.tsa.trim().to_ascii_lowercase();
             if let Some(seen) = tokens.insert(receipt.token, tsa.clone())
@@ -500,13 +540,14 @@ impl SealRecord {
                 )));
             }
             tsas.insert(tsa);
+            roots.insert(receipt.root);
         }
-        if tsas.len() < 2 {
+        let independent = tsas.len().min(roots.len());
+        if independent < 2 {
             return Err(invalid(format!(
-                "{}: {} independent TSA receipt(s) over commitment {commitment} count, verified by {verifiers:?} \
-                 before authoring starts; two are required",
-                self.family,
-                tsas.len()
+                "{}: {independent} independent TSA receipt(s) over commitment {commitment} count, verified by \
+                 {verifiers:?} before authoring starts; two are required",
+                self.family
             )));
         }
         Ok(())

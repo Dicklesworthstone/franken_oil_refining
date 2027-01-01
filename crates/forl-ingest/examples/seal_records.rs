@@ -8,12 +8,16 @@
 //! An author runs `view` with the public record and the authoring store. It recomputes the commitment, opens the
 //! authoring view, reads it, and shows that a read outside it is refused.
 //!
+//! Anybody runs `stamped` with an entry of `holdouts/`. It checks both tokens with forl-ingest's own verifier and says whether the
+//! seal counts for a parser whose first commit is at BEFORE.
+//!
 //! The custodian runs `audit` with the salt and the table. It recomputes the partition, re-hashes custody, tries to
 //! read the withheld records from the authoring side, and looks for withheld ids in the authoring table.
 //!
 //! ```text
 //! seal_records seal  TABLE COLUMN digits|alnum MIN MAX VINTAGE SALT CUSTODY AUTHORING
 //! seal_records view  RECORD AUTHORING
+//! seal_records stamped SEAL_JSON FORMAT_JSON RECEIPTS BEFORE
 //! seal_records audit RECORD AUTHORING TABLE COLUMN digits|alnum MIN MAX SALT CUSTODY
 //! ```
 //!
@@ -22,9 +26,13 @@
 use forl_ingest::{
     AuthoringView, DEFAULT_WITHHELD_PER_MILLE, HoldoutPayload, HoldoutStores, IdCharset, IdShape,
     IdWidth, Manifest, ManifestEntry, PartitionRule, SealOutcome, SealRecord, SealSalt, SealSpec,
-    Withholding, seal, universe, verify_unseal,
+    TIME_STAMP_VERIFIER, TimestampPolicy, TimestampReceipt, Withholding, seal, universe,
+    verify_unseal,
 };
-use forl_src::{Digest32, RightsLabel, SourceCatalog, SourceId, VintageId};
+use forl_src::{
+    Digest32, JsonValue, RightsLabel, SimDurationNs, SourceCatalog, SourceId, VintageId,
+    parse_utc_instant,
+};
 use forl_store::{CasRef, Journal, installed_phase};
 use std::{collections::BTreeMap, collections::BTreeSet, error::Error, fs, path::Path};
 
@@ -73,6 +81,35 @@ fn main() -> Outcome<()> {
                 public.record.commitment()
             );
         }
+        ["stamped", entry, format, receipts, before] => {
+            let stamped = fs::read(entry)?;
+            let entry = json(&stamped)?;
+            let mut public = Public::of(text(&entry, "record")?)?;
+            let starts = parse_utc_instant(before).ok_or("BEFORE is no time in UTC")?;
+            let format = json(&fs::read(format)?)?;
+            let Some(JsonValue::Array(authorities)) = format.get("tsas") else {
+                return Err("the format names no authorities".into());
+            };
+            let commitment = public.record.commitment();
+            for authority in authorities.iter().take(2) {
+                let id = text(authority, "id")?;
+                public.record.timestamps.push(TimestampReceipt::check(
+                    id,
+                    &fs::read(Path::new(receipts).join(format!("{id}.tsr")))?,
+                    &stamped,
+                    commitment,
+                    text(authority, "anchor_spki_sha256")?.parse()?,
+                    seconds(text(authority, "accuracy_fallback_s")?)?,
+                )?);
+            }
+            let policy = TimestampPolicy::TwoIndependentTsa;
+            public
+                .record
+                .counts(policy, &[TIME_STAMP_VERIFIER], starts)?;
+            println!(
+                "commitment {commitment}: two authorities stamped it before {before}, by {TIME_STAMP_VERIFIER}"
+            );
+        }
         [
             "audit",
             record,
@@ -97,6 +134,20 @@ fn main() -> Outcome<()> {
         _ => return Err("usage: see the head of seal_records.rs".into()),
     }
     Ok(())
+}
+
+fn json(bytes: &[u8]) -> Outcome<JsonValue> {
+    JsonValue::parse(std::str::from_utf8(bytes)?).map_err(|error| format!("{error:?}").into())
+}
+
+fn text<'a>(object: &'a JsonValue, name: &str) -> Outcome<&'a str> {
+    let text = object.get(name).and_then(JsonValue::as_str);
+    text.ok_or_else(|| format!("there is no text `{name}`").into())
+}
+
+fn seconds(whole: &str) -> Outcome<SimDurationNs> {
+    let ns = i64::from(whole.parse::<u32>()?).checked_mul(1_000_000_000);
+    Ok(SimDurationNs(ns.ok_or("too many seconds")?))
 }
 
 /// The custodian's table and the column that names each record's sample.
@@ -224,7 +275,10 @@ struct Public {
 
 impl Public {
     fn read(path: &str) -> Outcome<Self> {
-        let text = fs::read_to_string(path)?;
+        Self::of(&fs::read_to_string(path)?)
+    }
+
+    fn of(text: &str) -> Outcome<Self> {
         let mut fields = BTreeMap::new();
         for line in text.lines() {
             let (name, value) = line.split_once(' ').ok_or("a line has no value")?;

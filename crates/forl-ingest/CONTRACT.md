@@ -73,8 +73,10 @@ input, unsupported schema, corrupted identifier and lookahead each refuse with t
     `Manifest::of` rebuilds the manifest from published entries, so an author needs the public record and the authoring
     store, and nothing from the custodian.
   - **Counting and unseal.** `SealRecord::commitment` is what the two TSAs stamp. `SealRecord::counts` is
-    `TimestampPolicy::TwoIndependentTsa`: receipts from two different TSAs over the commitment, each verified by
-    every named verifier, each dated strictly before authoring starts. TSA names compare trimmed and
+    `TimestampPolicy::TwoIndependentTsa`: receipts from two different TSAs under two different roots over the
+    commitment, each verified by every named verifier, each dated strictly before authoring starts even if the TSA's
+    clock is as wrong as it may be. `TimestampReceipt::check` reads a receipt from the token itself
+    (`check_time_stamp`), and `seal_records stamped` does so for an entry of `holdouts/`. TSA names compare trimmed and
     case-insensitively, and one token claimed under two names invalidates the seal. `SingleTsaPlusGit` never
     counts. `verify_unseal` checks the offered id set against the committed universe digest, reopens the salt,
     recomputes the partition against the committed digest, and re-hashes custody (forl-store's 505 or 506). It
@@ -306,8 +308,6 @@ are older than a parser.
   withheld whole until the custodian derives a year-split authoring copy.
 - **Custody that excludes authors.** Today separation is by store and API only. The custodian role, an OS-level
   read capability, and moving the WK0 intake's holdout bytes out of authors' reach are operator acts.
-- **The check of the seal's receipts before the unseal** with `check_time_stamp`, which exists (BD-049) and which nothing calls
-  for a seal yet.
 - **Durable `SealRecord` appends, `evidence/BD-345/`,** and the withheld prior vintages of the families that publish
   during M0.
 - **A dedicated refusal code** for a read outside the authoring view. It needs a `refusals.toml` row; 506 is used
