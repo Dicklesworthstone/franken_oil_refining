@@ -18,6 +18,8 @@
 - `acid_number` is the acid by the mass, in mg KOH/g (§14.4). Whether real oils mix like that is not known (OPEN-SP-10).
 - A stream of which no structure is known has the digest that it had before these accounts existed.
 - No row can be written from outside. A species changes by a new inventory, which forl-balance admits only with its extents.
+- `as_molecules` writes the material of a lump or a cut as defined species, and only with a composition that forl-balance's oracle has checked atom
+  by atom. If the witness proves that there is none, it refuses 105 `molecular_realizability_failed` and the stream stays as it is (FE-35).
 - An amount that leaves `i64` is `InventoryError::Overflow`, code 102, and never wraps.
 
 Rows are stored sparse. The dense width of the plan (26,720 B for 209 components) is not what a stream takes.
@@ -128,6 +130,6 @@ observations, certificates or lifting authority.
 ```charter
 families = [
   { name = "root", paths = ["src/lib.rs"] },
-  { name = "stream_state", paths = ["src/blend.rs", "src/blend/**/*.rs", "src/energy.rs", "src/inventory.rs", "src/origin.rs", "src/origin/**/*.rs", "src/quality.rs", "src/structure.rs", "src/tbp.rs", "src/transfer.rs"] },
+  { name = "stream_state", paths = ["src/blend.rs", "src/blend/**/*.rs", "src/energy.rs", "src/inventory.rs", "src/molecules.rs", "src/origin.rs", "src/origin/**/*.rs", "src/quality.rs", "src/structure.rs", "src/tbp.rs", "src/transfer.rs"] },
 ]
 ```

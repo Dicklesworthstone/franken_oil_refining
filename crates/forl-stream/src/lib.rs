@@ -3,8 +3,10 @@
 
 pub mod blend;
 mod inventory;
+mod molecules;
 pub mod origin;
 pub use inventory::StreamInventory;
+pub use molecules::MoleculeError;
 mod quality;
 pub use quality::{
     ElementMassFractionCheck, ElementMassFractionLimit, ElementQualityReport, ElementQualitySpec,
