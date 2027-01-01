@@ -8,7 +8,7 @@ The one `Cx`; typed §58.4 region rows, and jobs that run in their region with i
 
 ## Inputs and outputs
 
-- **Inputs:** a `JobBudgetDecl` from whoever submits a job; the folders of the two scratch roots, which the caller takes from `$BUILD_SSD` and `$BIG_SCRATCH`; a `RootSeed` and a `SeedKeyPath`; for the lab a scenario, its seeds and the commit's digest. The crate reads no environment and knows no path.
+- **Inputs:** a `JobBudgetDecl` from whoever submits a job; the folders of the two scratch roots, which the caller takes from `$BUILD_SSD` and `$BIG_SCRATCH`; a `RootSeed` and the canonical bytes of a key; for the lab a scenario, its seeds and the commit's digest. The crate reads no environment and knows no path.
 - **Outputs:** a job's result or its refusal; `RuntimeOutcome` of a cancellation; keyed streams and their digests; `EntropyReceipt`; `ForlLabReport` and `LabCoverageReceipt`; the scratch files that a job finishes.
 
 ## Refusals
@@ -31,7 +31,7 @@ A wall limit that is over is a cancellation and no refusal. `BudgetError` keeps 
 - **Regions (`regions`):** `RegionRow`, `RegionSpec`, `RegionCaps`, `SupervisionPolicy`, `REGION_ROWS`, `validate_region_rows`, typed `CapSet` aliases (`StoreCaps`, `ScenarioVaultCaps`, `PlantStepCaps`, `AgentSessionCaps`, `ScoringCaps`, `SolverCaps`, `WorkerBridgeCaps`, `FinanceBridgeCaps`, `OperationsCaps`), `JobRegion` with one type for each region that a job can run in (`StoreRegion`, `ScenarioVaultRegion`, `PlantStepRegion`, `AgentSessionRegion`, `ScoringRegion`, `SolverRegion`, `WorkerBridgeRegion`, `FinanceBridgeRegion`, `OperationsRegion`), and `enter`, which narrows a context to a region in its type and in what it carries. The compiler checks that each type grants what its row says, and no other crate can declare one.
 - **Runtime & Cx (`cx`):** `ForlRuntime` (`production`, `production_with_entropy`, `lab_profile`, `block_on_job`, `is_quiescent`, `drain_root_region`, `shutdown_drained`), `stopped_by`, `under_obligation` (commits on `Ok`, aborts in every other case), `CxMeter<'a, Caps>` implementing `forl_types::WorkMeter`, `JobBudget::to_asupersync_budget`, `EntropyReceipt`, `attest_production_entropy` (719 `runtime_entropy_mismatch`), `enter_world_step_strict_entropy`, `RuntimeOutcome`, `map_cancel_kind` (all 11 `CancelKind` variants), `TwoPhaseCommitBuffer`.
 - **Clauses (`clauses`):** `ask`, a question to a `GenServer` that ends with the job and gives the outcome of §58.6 if no answer comes; `RestForOne`, the children of a region in the order in which they start, as asupersync's own `ManagedSupervisor`; `GenerationFence` and `GenerationToken`; `lock_digests`, `ExpectedLockClosure`, `LockClosureMode`, `verify_lock_closure_preflight`, `LockPreflightReceipt`.
-- **Seed tree (`seed_tree`):** `RootSeed`, `SeedKeyPath`, `SeedTree`, `PhiloxStream`, `philox4x32_10` (C0 cross-ISA Salmon et al. SC11 Philox4x32-10).
+- **Seed tree (`seed_tree`):** `RootSeed`, `SeedTree` (`stream` takes the canonical bytes of a key, such as forl-gym-contract's `StreamKey`), `PhiloxStream`, `philox4x32_10` (C0 cross-ISA Salmon et al. SC11 Philox4x32-10).
 - **Lab harness (`lab`):** `ForlLabConfig`, `ForlLabReport`, `run_lab_scenario`, `cancel_region`, `DporCampaignConfig`, `LabCoverageReceipt`, `check_coverage_ratchet`, `run_dpor_campaign`.
 
 ## Invariants

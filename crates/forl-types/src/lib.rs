@@ -45,6 +45,11 @@ mod civil;
 pub use civil::*;
 
 #[cfg(feature = "domain-types")]
+mod world_index;
+#[cfg(feature = "domain-types")]
+pub use world_index::*;
+
+#[cfg(feature = "domain-types")]
 mod event;
 #[cfg(feature = "domain-types")]
 pub use event::*;

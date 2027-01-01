@@ -16,7 +16,7 @@ use crate::gym::{
     CoordinationProtocol, DecisionServiceModel, FixedSlot, LatencyLaw, MAX_DELTA_BYTES, SeatSpec,
 };
 use forl_qty::Rational;
-use forl_types::{DesignId, Digest32, Encoder, SimDurationNs};
+use forl_types::{DesignId, Digest32, Encoder, SimDurationNs, WorldIndex};
 
 /// The manifest grammar version. Reserved slots are part of it from M1, so filling them later never changes it.
 pub const MANIFEST_GRAMMAR: u32 = 1;
@@ -26,6 +26,16 @@ token!(
     SeedBlockId,
     /// An IW-06 attribution column a battery declares it reports (the assembled columns are forl-arena's).
     AttributionColumnId,
+);
+
+record!(
+    /// §34.5: which stream of draws. forl-runtime's `SeedTree::stream` takes its canonical bytes. It has the design and
+    /// never the battery, whose commitments hash the seeds (DR-I-K2), so fresh seed blocks keep the keys of the old ones.
+    pub struct StreamKey {
+        pub index: WorldIndex,
+        pub block: SeedBlockId,
+        pub season: u32,
+    }
 );
 
 digest_ref!(

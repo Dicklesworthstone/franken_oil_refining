@@ -369,7 +369,9 @@ fn registered_role_rank_controls_conflicts_not_batch_arrival_or_seat_spelling() 
             at: SimTimeNs(0),
         })
     );
-    assert_eq!(loser.outcome.refusal().unwrap().exit_code(), 6);
+    let refusal = loser.outcome.refusal().unwrap();
+    let told = (refusal.code(), refusal.subcase(), refusal.exit_code());
+    assert_eq!(told, (702, Some("same_tick_conflict"), 6));
 }
 
 #[test]

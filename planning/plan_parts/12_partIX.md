@@ -174,7 +174,7 @@ pub enum ClockPeriod { FixedNs(NonZeroI64), Civil(CalendarRuleId) }    // months
 // A `FixedNs` period is strictly positive (> 0 ns) on construction and decode; the phase offset stays signed.
 // A period <= 0 refuses 109 subcase `non_positive_period` (§60.9), so no wake precedes the current one (§25.4).
 pub struct CivilDate { y: i16, m: u8, d: u8 }
-pub struct PeriodCode(AsciiToken);  // "M:2027-03", "Q:2027Q1", "RFS-CY:2027", "GHGRP-RY:2027", "FA:<entity>/<period>"
+pub struct PeriodCode(AsciiToken);  // "D:2027-03-14", "M:2027-03", "Q:2027Q1", "RFS-CY:2027", "GHGRP-RY:2027", "FA:<entity>/<period>"
 pub struct EventKey { t: SimTimeNs, class: PriorityClass, id: StableId }   // total order (§25.4)
 ```
 

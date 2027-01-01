@@ -75,6 +75,11 @@ fn registry_token(s: &str) -> bool {
             .all(|b| b.is_ascii_alphanumeric() || b"-_.:".contains(&b))
 }
 
+// A registry token whose parts may stand below one another, as a machine does in its unit.
+fn path_token(s: &str) -> bool {
+    s.split('/').all(registry_token)
+}
+
 fn digits(s: &str) -> bool {
     !s.is_empty() && s.bytes().all(|b| b.is_ascii_digit())
 }
@@ -213,6 +218,13 @@ text_id!(TankId, |s: &str| s.split_once('/').is_some_and(
 // The grammar admits a registry key; a tankage segregation registry separately
 // determines whether that key and the requested transfer pairing are known.
 text_id!(SegClassId, registry_token);
+
+// What a draw of a sealed world is keyed by (section 25.7): a series or a lot, a machine (`SITE-1/CDU-1/P-101A`), a way for
+// it to fail, and an instrument.
+text_id!(ItemId, path_token);
+text_id!(EquipId, path_token);
+text_id!(ModeId, registry_token);
+text_id!(TagId, path_token);
 
 // The external-system grammars in plan §50.2. Variable-width numeric IDs
 // retain leading zeros exactly as supplied by the source.

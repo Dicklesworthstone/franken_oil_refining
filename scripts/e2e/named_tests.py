@@ -3,7 +3,7 @@
 Usage: python3 -I scripts/e2e/named_tests.py BEAD SCRIPT OUT < TABLE, from the root of the repository, with b3sum.
 
 Each line of TABLE is "CRATE TEST NAME...": the test program TEST of CRATE has these tests, among others, and all of the program pass. TEST may be
-"--doc". A name that is not there any more is a failure too.
+"--doc", and CRATE may be "CRATE/FEATURE". A name that is not there any more is a failure too.
 
 Exit 2 and refusal 919 without the job budget (FORL_JOB_CORES, FORL_JOB_MEM_GB, FORL_JOB_WALL_MIN). Exit 1 if a git checkout is not the commit that
 FORL_SOURCE_COMMIT names, or differs from it. Else 0, or 3 if a test program failed.
@@ -46,7 +46,9 @@ def commit(out):
 def program(cores, crate, test, names):
     """What cargo said, what is wrong with it, how many tests passed, and what they printed for us."""
     target = [test] if test == "--doc" else ["--test", test]
-    done = run("cargo", "test", "--locked", "-j", cores, "-p", crate, *target, "--", "--nocapture", "--test-threads", 1)
+    crate, _, feature = crate.partition("/")
+    package = ["-p", crate, *(["--features", feature] if feature else [])]
+    done = run("cargo", "test", "--locked", "-j", cores, *package, *target, "--", "--nocapture", "--test-threads", 1)
     text = done.stdout.decode()
     lines = text.splitlines()
     # With --nocapture the line of a test may go on with what the test prints.
@@ -56,7 +58,7 @@ def program(cores, crate, test, names):
     if done.returncode or len(good) != 1:
         findings.append(f"exit {done.returncode}")
     cases = [json.loads(line[line.index("case {") + 5:]) for line in lines if "case {" in line]
-    return f"# command: cargo test -p {crate} {' '.join(target)}\n{text}", findings, sum(good), cases
+    return f"# command: cargo test {' '.join(package + target)}\n{text}", findings, sum(good), cases
 
 
 def main():

@@ -166,7 +166,7 @@ import json, pathlib, re, sys
 TYPES = """SeatSpec Role SeatRole Occupant AgentMove DecisionCardLite AuthorityClass AutonomyRank WakeTrigger WakePolicy
 ObsDelta StandingOrder StandingOrderOp PolicyIr Guard GuardAction Comparison Band BoundedAction BoundedCounter IrCost
 TypedHandoff HandoffKind HandoffTarget HandoffResponse HandoffState HandoffReplyKind FixedSlot SlotFill
-ForecastTrack DecisionServiceModel LatencyLaw ServiceClass CoordinationProtocol ChannelValue BatteryManifest BatteryId
+StreamKey ForecastTrack DecisionServiceModel LatencyLaw ServiceClass CoordinationProtocol ChannelValue BatteryManifest BatteryId
 BlockKey HorizonLaw HorizonEstimator AttributionDecl MoveBatch PeriodClose SeasonId WorldRunner ActorPort SeatAgent
 HazardLawDecl LawKind IdentCert IdentVerdict IdentDesign EquivMethod EquivalenceClass EquivalenceClassReport ParamBox
 DeterminedContrast QualifyingDesign""".split()
@@ -175,7 +175,7 @@ EXEMPT = {("Role", "crates/forl-registry/src/schemas/data.rs"): "the workforce r
 # Types this crate must never declare (they are forl-types' and forl-claim's).
 FOREIGN = {"KnowledgeState": "forl-claim", "SeatId": "forl-types", "SeatScope": "forl-types", "AccessClass": "forl-types",
            "ClockDecl": "forl-types", "DesignId": "forl-types", "AttributionColumns": "forl-arena",
-           "ActionCondition": "forl-claim", "ForecastRegistrationId": "forl-claim"}
+           "ActionCondition": "forl-claim", "TagId": "forl-types", "WorldIndex": "forl-types", "ForecastRegistrationId": "forl-claim"}
 defn = re.compile(r"^\s*(?:pub(?:\([a-z:]+\))?\s+)?(?:struct|enum|type|trait)\s+([A-Z][A-Za-z0-9]*)\b", re.M)
 homes = {}
 for path in sorted(pathlib.Path("crates").glob("*/src/**/*.rs")):

@@ -9,7 +9,7 @@ use forl_gym_contract::*;
 use forl_qty::Rational;
 use forl_registry::toml::{self, Value};
 use forl_types::{
-    AccessClass, ClockName, Digest32, Refusal, SeatId, SeatScope, SimDurationNs, SimTimeNs,
+    AccessClass, ClockName, Digest32, Refusal, SeatId, SeatScope, SimDurationNs, SimTimeNs, TagId,
 };
 use std::collections::BTreeMap;
 use std::num::NonZeroU128;
@@ -568,7 +568,7 @@ fn impossible_author_trigger() {
     );
     // SOL approach: within the margin of a declared limit.
     let sol = |tag: &str, m| WakeTrigger::AlarmOrSolApproach {
-        tag: token(TagId::parse, tag),
+        tag: TagId::parse(tag).expect("tag"),
         margin: m,
     };
     assert_eq!(absence(sol("x", r(5))), None);

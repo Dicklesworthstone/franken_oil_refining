@@ -14,7 +14,7 @@ pub use forl_claim::{ActionCondition, ForecastRegistrationId};
 use forl_qty::Rational;
 use forl_types::{
     AccessClass, ClockDecl, ClockName, Digest32, Encoder, PassportId, SeatId, SeatScope,
-    SimDurationNs, SimTimeNs, UnitId,
+    SimDurationNs, SimTimeNs, TagId, UnitId,
 };
 
 token!(
@@ -33,7 +33,6 @@ token!(
     AgentPrincipal,
     SimPrincipalId,
     EffectId,
-    TagId,
     ProductId,
     SeriesId,
     PartyId,

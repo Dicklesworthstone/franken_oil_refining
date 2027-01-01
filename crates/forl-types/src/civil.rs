@@ -149,6 +149,8 @@ pub fn civil_year(at: UtcInstant, offset_s: i32) -> Option<i16> {
 /// (M3); until a calendar brings one its codes do not parse.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub enum PeriodRule {
+    /// What the shocks of a market are drawn by (§25.7).
+    Day,
     Month,
     Quarter,
     /// The compliance year of the Renewable Fuel Standard.
@@ -156,11 +158,12 @@ pub enum PeriodRule {
 }
 
 impl PeriodRule {
-    pub const ALL: [Self; 3] = [Self::Month, Self::Quarter, Self::ComplianceYear];
+    pub const ALL: [Self; 4] = [Self::Day, Self::Month, Self::Quarter, Self::ComplianceYear];
 
     /// What a code begins with, and what a calendar's row and a clock's rule call the division.
     pub const fn token(self) -> &'static str {
         match self {
+            Self::Day => "D",
             Self::Month => "M",
             Self::Quarter => "Q",
             Self::ComplianceYear => "RFS-CY",
@@ -174,28 +177,29 @@ impl PeriodRule {
     /// The days of its shortest and of its longest period.
     pub const fn days(self) -> (i64, i64) {
         match self {
+            Self::Day => (1, 1),
             Self::Month => (28, 31),
             Self::Quarter => (90, 92),
             Self::ComplianceYear => (365, 366),
         }
     }
 
-    const fn months(self) -> i32 {
+    /// None for a day, which is no number of months.
+    const fn months(self) -> Option<u8> {
         match self {
-            Self::Month => 1,
-            Self::Quarter => 3,
-            Self::ComplianceYear => 12,
+            Self::Day => None,
+            Self::Month => Some(1),
+            Self::Quarter => Some(3),
+            Self::ComplianceYear => Some(12),
         }
     }
 }
 
-/// One named period: `M:2027-03`, `Q:2027Q1` or `RFS-CY:2027`. Its text is its identity.
+/// One named period: `D:2027-03-14`, `M:2027-03`, `Q:2027Q1` or `RFS-CY:2027`. Its text is its identity.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub struct PeriodCode {
     rule: PeriodRule,
-    y: i16,
-    /// Counts from one within the year.
-    n: u8,
+    first: CivilDate,
 }
 
 impl PeriodCode {
@@ -203,7 +207,11 @@ impl PeriodCode {
         let parts = || {
             let (token, rest) = text.split_once(':')?;
             let rule = PeriodRule::from_token(token)?;
-            let (y, n) = match rule {
+            let (y, m) = match rule {
+                PeriodRule::Day => {
+                    let first = rest.parse().ok()?;
+                    return Some(Self { rule, first });
+                }
                 PeriodRule::Month => {
                     let (y, m) = rest.split_once('-')?;
                     (year(y)?, month(m)?)
@@ -211,22 +219,24 @@ impl PeriodCode {
                 PeriodRule::Quarter => {
                     let (y, n) = rest.split_once('Q')?;
                     let n = ["1", "2", "3", "4"].iter().position(|q| *q == n)?;
-                    (year(y)?, n as u8 + 1)
+                    (year(y)?, 3 * n as u8 + 1)
                 }
                 PeriodRule::ComplianceYear => (year(rest)?, 1),
             };
-            Some(Self { rule, y, n })
+            let first = CivilDate { y, m, d: 1 };
+            Some(Self { rule, first })
         };
         parts().ok_or_else(|| IdError::strict("PeriodCode", IdCell::Text(text)))
     }
 
     /// The period of this division that a day lies in.
     pub fn containing(rule: PeriodRule, day: CivilDate) -> Self {
-        Self {
-            rule,
-            y: day.y,
-            n: (i32::from(day.m - 1) / rule.months()) as u8 + 1,
-        }
+        let first = rule.months().map_or(day, |months| CivilDate {
+            m: (day.m - 1) / months * months + 1,
+            d: 1,
+            ..day
+        });
+        Self { rule, first }
     }
 
     pub fn rule(self) -> PeriodRule {
@@ -234,37 +244,25 @@ impl PeriodCode {
     }
 
     pub fn first_day(self) -> CivilDate {
-        CivilDate {
-            y: self.y,
-            m: (i32::from(self.n - 1) * self.rule.months()) as u8 + 1,
-            d: 1,
-        }
+        self.first
     }
 
     /// The period after this one; none follows the year 9999.
     pub fn next(self) -> Option<Self> {
-        if i32::from(self.n) * self.rule.months() < 12 {
-            return Some(Self {
-                n: self.n + 1,
-                ..self
-            });
-        }
-        (self.y < LAST_YEAR).then(|| Self {
-            y: self.y + 1,
-            n: 1,
-            ..self
-        })
+        let day = CivilDate::from_day_number(self.days().1)?;
+        Some(Self::containing(self.rule, day))
     }
 
     /// The numbers of its first day and of the day after its last.
     pub fn days(self) -> (i64, i64) {
-        let last_month = i32::from(self.n) * self.rule.months();
-        let last = CivilDate {
-            y: self.y,
-            m: last_month as u8,
-            d: days_in_month(self.y, last_month as u8),
+        let first = self.first.day_number();
+        let Some(months) = self.rule.months() else {
+            return (first, first + 1);
         };
-        (self.first_day().day_number(), last.day_number() + 1)
+        let m = self.first.m + months - 1;
+        let d = days_in_month(self.first.y, m);
+        let last = CivilDate { m, d, ..self.first };
+        (first, last.day_number() + 1)
     }
 
     pub fn encode(self) -> Vec<u8> {
@@ -284,10 +282,11 @@ impl PeriodCode {
 
 impl fmt::Display for PeriodCode {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        let Self { rule, y, n } = self;
-        match rule {
-            PeriodRule::Month => write!(f, "M:{y:04}-{n:02}"),
-            PeriodRule::Quarter => write!(f, "Q:{y:04}Q{n}"),
+        let CivilDate { y, m, .. } = self.first;
+        match self.rule {
+            PeriodRule::Day => write!(f, "D:{}", self.first),
+            PeriodRule::Month => write!(f, "M:{y:04}-{m:02}"),
+            PeriodRule::Quarter => write!(f, "Q:{y:04}Q{}", m.div_ceil(3)),
             PeriodRule::ComplianceYear => write!(f, "RFS-CY:{y:04}"),
         }
     }

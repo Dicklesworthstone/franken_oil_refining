@@ -1,14 +1,14 @@
 //! C0 cross-ISA keyed Philox4x32-10 seed tree (§61.5; BD-033).
 //!
-//! Every simulation RNG stream derives deterministically from a root seed and a
-//! canonical key path (`DesignId`, `SeedBlockId`, `WorldIndex` axes, purpose),
-//! encoded with `forl_types::Encoder` and hashed via `Digest32::of`.
+//! Every simulation RNG stream derives deterministically from a root seed and the
+//! canonical bytes of a key, hashed via `Digest32::of`. The keys of a sealed world
+//! are forl-gym-contract's `StreamKey`s (§34.5): design, axis, seed block, season.
 //!
 //! Arithmetic is pure fixed-width integer (`u32`/`u64`), with zero floats, zero
 //! `HashMap` iteration, and zero dependence on `Cx::random_u64` or wall time:
 //! bit-identical on aarch64 and x86-64, debug and release (`C0ExactCrossIsa`).
 
-use forl_types::{DesignId, Digest32, Encoder};
+use forl_types::{Digest32, Encoder};
 
 /// Domain tag for canonical seed-tree key derivation.
 pub const SEED_TREE_DOMAIN: &str = "forl.seed-tree.v1";
@@ -40,50 +40,6 @@ impl RootSeed {
     }
 }
 
-/// Canonical key path for deriving a keyed Philox counter stream (§61.5).
-#[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
-pub struct SeedKeyPath {
-    pub design_id: DesignId,
-    pub seed_block_id: String,
-    pub world_axes: Vec<(String, i64)>,
-    pub purpose: String,
-}
-
-impl SeedKeyPath {
-    pub fn new(
-        design_id: DesignId,
-        seed_block_id: impl Into<String>,
-        world_axes: Vec<(String, i64)>,
-        purpose: impl Into<String>,
-    ) -> Self {
-        Self {
-            design_id,
-            seed_block_id: seed_block_id.into(),
-            world_axes,
-            purpose: purpose.into(),
-        }
-    }
-
-    /// Encode this path canonically using `forl_types::Encoder`.
-    /// World axes are sorted by `(axis_name, value)` so equivalent sets hash identically.
-    pub fn canonical_bytes(&self) -> Vec<u8> {
-        let mut axes = self.world_axes.clone();
-        axes.sort();
-        let mut enc = Encoder::new();
-        enc.field(SEED_TREE_DOMAIN.as_bytes());
-        enc.field(self.design_id.as_str().as_bytes());
-        enc.field(self.seed_block_id.as_bytes());
-        enc.field(self.purpose.as_bytes());
-        let mut axes_enc = Encoder::new();
-        for (axis, value) in &axes {
-            axes_enc.field(axis.as_bytes());
-            axes_enc.field(&value.to_le_bytes());
-        }
-        enc.field(&axes_enc.into_bytes());
-        enc.into_bytes()
-    }
-}
-
 /// Evaluate one standard Philox4x32-10 block (`ctr`, `key`) -> 4×`u32`.
 #[must_use]
 pub const fn philox4x32_10(mut ctr: [u32; 4], mut key: [u32; 2]) -> [u32; 4] {
@@ -103,7 +59,7 @@ pub const fn philox4x32_10(mut ctr: [u32; 4], mut key: [u32; 2]) -> [u32; 4] {
     ctr
 }
 
-/// Keyed Philox4x32-10 stream derived from a [`RootSeed`] and [`SeedKeyPath`].
+/// Keyed Philox4x32-10 stream derived from a [`RootSeed`] and the bytes of a key.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct PhiloxStream {
     stream_id: Digest32,
@@ -115,12 +71,12 @@ pub struct PhiloxStream {
 }
 
 impl PhiloxStream {
-    /// Derive a stream purely from `(root, path.canonical_bytes())`.
+    /// Derive a stream purely from `(root, key)`.
     #[must_use]
-    pub fn derive(root: RootSeed, path: &SeedKeyPath) -> Self {
+    pub fn derive(root: RootSeed, key: &[u8]) -> Self {
         let mut material = Encoder::new();
         material.field(root.digest().as_bytes());
-        material.field(&path.canonical_bytes());
+        material.field(key);
         let derived = Digest32::of(SEED_TREE_DOMAIN, &material.into_bytes());
         let bytes = derived.as_bytes();
         let key = [
@@ -128,7 +84,7 @@ impl PhiloxStream {
             u32::from_le_bytes([bytes[4], bytes[5], bytes[6], bytes[7]]),
         ];
         // Upper 64 bits of the 128-bit Philox counter come from the stream digest
-        // for full 128-bit separation across derived key paths.
+        // for full 128-bit separation across derived keys.
         let counter_hi = [
             u32::from_le_bytes([bytes[8], bytes[9], bytes[10], bytes[11]]),
             u32::from_le_bytes([bytes[12], bytes[13], bytes[14], bytes[15]]),
@@ -207,8 +163,9 @@ impl SeedTree {
         self.root
     }
 
+    /// The stream of the key with these canonical bytes.
     #[must_use]
-    pub fn stream(self, path: &SeedKeyPath) -> PhiloxStream {
-        PhiloxStream::derive(self.root, path)
+    pub fn stream(self, key: &[u8]) -> PhiloxStream {
+        PhiloxStream::derive(self.root, key)
     }
 }

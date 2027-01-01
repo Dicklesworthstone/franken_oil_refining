@@ -14,9 +14,9 @@ use forl_runtime::{
     ASUPERSYNC_VERSION, BudgetError, BudgetLedger, CxMeter, DetEntropy, DporCampaignConfig,
     ForlRuntime, JobBudget, JobBudgetDecl, LabCoverageReceipt, LabRuntime, OperationsRegion,
     RetryPolicy, RootSeed, ScratchError, ScratchFile, ScratchFolders, ScratchQuota, ScratchRoot,
-    SeedKeyPath, SeedTree, check_coverage_ratchet, run_dpor_campaign,
+    SeedTree, check_coverage_ratchet, run_dpor_campaign,
 };
-use forl_types::{DesignId, Digest32, Refusal, WorkMeter, WorkUnits};
+use forl_types::{Digest32, Refusal, WorkMeter, WorkUnits};
 use std::cell::RefCell;
 use std::path::PathBuf;
 use std::process::ExitCode;
@@ -157,17 +157,12 @@ fn entropy(planted: bool) -> Option<Refusal> {
 
 /// The stream of `tests/fixtures/bd_033/seed_tree_golden.json`.
 fn seed_tree() -> ExitCode {
-    let path = SeedKeyPath::new(
-        DesignId::parse("DESIGN-WK0-01").expect("a design"),
-        "block-0",
-        vec![
-            ("weather".into(), -2),
-            ("market".into(), 17),
-            ("outage".into(), 3),
-        ],
-        "market_shock",
-    );
-    let stream = SeedTree::new(RootSeed::from_label("forl-bd-033-golden-root")).stream(&path);
+    let golden = include_str!("../../../../tests/fixtures/bd_033/seed_tree_golden.json");
+    let hex = golden.split("\"key_hex\": \"").nth(1).expect("a key");
+    let hex = hex.split('"').next().expect("its end");
+    let byte = |at| u8::from_str_radix(&hex[at..at + 2], 16).expect("hex");
+    let key: Vec<u8> = (0..hex.len()).step_by(2).map(byte).collect();
+    let stream = SeedTree::new(RootSeed::from_label("forl-bd-033-golden-root")).stream(&key);
     println!("{} {}", stream.stream_id(), stream.stream_digest(64));
     ExitCode::SUCCESS
 }

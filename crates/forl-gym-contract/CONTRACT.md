@@ -47,7 +47,9 @@ This crate raises none; the registered raisers map its typed errors:
 - `DesignId` never depends on a commitment; `BatteryId` changes with each commitment; a change to prices, mark
   policy, casts, emulator pin, scenario or the study declaration changes both (INV-GYM-07). An empty coordination slot
   is not written, so it never moves `DesignId`.
-- Block keys derive from a `DesignId` only (DR-I-K2); the identity order is fixed by the constructors' signatures.
+- `StreamKey` is a `WorldIndex` of forl-types, a seed block and a season; its canonical bytes are what forl-runtime's seed tree
+  makes a stream of (§34.5, BD-141).
+- Block keys and stream keys derive from a `DesignId` only (DR-I-K2); the identity order is fixed by the constructors' signatures.
 - Admission: ≤ 64 rules, ≤ 8 comparisons per guard, cost within `cost_bound`, guards read only declared inputs,
   mandatory expiry and author escalation trigger; the registry's critical triggers are attached whatever the author
   wrote and never stand in for the author's trigger. Satisfiability is decided exactly (rational Fourier–Motzkin over

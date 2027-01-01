@@ -11,13 +11,13 @@ use forl_runtime::{
     OperationsCaps, OperationsRegion, OsEntropy, PlantStepRegion, REGION_ROWS, RatchetVerdict,
     RegionCaps, RegionRow, RegionSpec, RegionState, RetryPolicy, RootSeed, RuntimeOutcome,
     RuntimeProfile, ScenarioVaultRegion, ScoringRegion, ScratchError, ScratchFile, ScratchFolders,
-    ScratchQuota, ScratchRoot, SeedKeyPath, SeedTree, SolverRegion, StoreRegion, SupervisionPolicy,
+    ScratchQuota, ScratchRoot, SeedTree, SolverRegion, StoreRegion, SupervisionPolicy,
     TwoPhaseCommitBuffer, WorkerBridgeRegion, attest_production_entropy, cancel_region,
     check_coverage_ratchet, enter, enter_world_step_strict_entropy, map_cancel_kind, philox4x32_10,
     run_dpor_campaign, run_lab_scenario, strict_entropy_enabled, under_obligation,
     validate_region_rows,
 };
-use forl_types::{DesignId, Digest32, FixKind, Stop, WorkMeter, WorkUnits};
+use forl_types::{Digest32, FixKind, Stop, WorkMeter, WorkUnits};
 use std::collections::BTreeSet;
 use std::fs;
 use std::future::{Future, pending, poll_fn};
@@ -1088,19 +1088,12 @@ fn seed_tree_reproducible() {
     let root = RootSeed::from_label("forl-bd-033-golden-root");
     assert!(golden_text.contains(&root.digest().to_string()));
 
-    // Supply axes in unsorted order to verify canonical sorting.
-    let path = SeedKeyPath::new(
-        DesignId::parse("DESIGN-WK0-01").unwrap(),
-        "block-0",
-        vec![
-            ("weather".into(), -2),
-            ("market".into(), 17),
-            ("outage".into(), 3),
-        ],
-        "market_shock",
-    );
+    let hex = golden_text.split("\"key_hex\": \"").nth(1).unwrap();
+    let hex = hex.split('"').next().unwrap();
+    let byte = |at| u8::from_str_radix(&hex[at..at + 2], 16).unwrap();
+    let key: Vec<u8> = (0..hex.len()).step_by(2).map(byte).collect();
     let tree = SeedTree::new(root);
-    let mut stream = tree.stream(&path);
+    let mut stream = tree.stream(&key);
     assert!(
         golden_text.contains(&stream.stream_id().to_string()),
         "stream_id {} did not match golden fixture",
@@ -1127,41 +1120,14 @@ fn seed_tree_reproducible() {
         ]
     );
 
-    // 3. Property test over 10^4 distinct key paths: pure function of canonical bytes,
-    //    zero collisions across all 10,000 derived stream IDs and first draws.
-    let design = DesignId::parse("DESIGN-PROP-01").unwrap();
+    // 3. 10^4 keys, one of them empty: a stream is a function of its key alone, and no two keys share one.
     let mut ids = BTreeSet::new();
-    for i in 0..10_000i64 {
-        let p = SeedKeyPath::new(
-            design.clone(),
-            format!("blk-{}", i / 100),
-            vec![("axis_a".into(), i), ("axis_b".into(), -i)],
-            "prop",
-        );
-        let s1 = tree.stream(&p);
-        let s2 = tree.stream(&p);
+    for i in 0..10_000u32 {
+        let key = &i.to_le_bytes()[..if i == 0 { 0 } else { 4 }];
+        let [s1, s2] = [tree.stream(key), tree.stream(key)];
         assert_eq!(s1.stream_id(), s2.stream_id());
-        assert!(ids.insert(s1.stream_id()), "collision at path {i}");
+        assert!(ids.insert(s1.stream_id()), "collision at key {i}");
     }
-    assert_eq!(ids.len(), 10_000);
-
-    // 4. A path without axes is a key of its own, and no part of a path can pass for a part of its neighbour.
-    let id = |block: &str, axes: &[(&str, i64)], purpose: &str| {
-        let axes = axes.iter().map(|&(axis, at)| (axis.into(), at)).collect();
-        tree.stream(&SeedKeyPath::new(design.clone(), block, axes, purpose))
-            .stream_id()
-    };
-    let near: BTreeSet<Digest32> = [
-        id("ab", &[], "c"),
-        id("a", &[], "bc"),
-        id("ab", &[("", 0)], "c"),
-        id("ab", &[("axis", 0)], "c"),
-        id("ab", &[("axis", 1)], "c"),
-        id("ab", &[("axis", 0), ("axis", 0)], "c"),
-    ]
-    .into();
-    assert_eq!(near.len(), 6);
-    assert_eq!(id("ab", &[], "c"), id("ab", &[], "c"));
 }
 
 #[test]

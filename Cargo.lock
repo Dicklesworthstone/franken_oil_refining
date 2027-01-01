@@ -927,7 +927,9 @@ dependencies = [
 name = "forl-vv"
 version = "0.0.0"
 dependencies = [
+ "forl-gym-contract",
  "forl-registry",
+ "forl-runtime",
  "forl-types",
  "forl-wire",
 ]

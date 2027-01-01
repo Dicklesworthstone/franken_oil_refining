@@ -192,7 +192,7 @@ name are provisional.
 ## Civil dates and the rows of two registries (BD-060)
 
 `CivilDate` is a checked day of the proleptic Gregorian calendar in the years 1 to 9999, written `YYYY-MM-DD` and
-nothing else. `PeriodCode` is one named period, `M:2027-03`, `Q:2027Q1` or `RFS-CY:2027`; its text is its
+nothing else. `PeriodCode` is one named period, `D:2027-03-14`, `M:2027-03`, `Q:2027Q1` or `RFS-CY:2027`; its text is its
 identity and its canonical bytes. The two other forms that the plan names (`GHGRP-RY:`, `FA:`) refuse until the
 bead that brings their calendar. A text that is neither refuses 511 `strict_string_parse`.
 
@@ -203,6 +203,19 @@ All arithmetic is in integers; the lengths of `ClockPeriod::lengths` are bounds,
 `CalendarRow::season_years` gives the civil years that a row's daylight seasons cover, `civil_year` the year of an
 instant at a fixed offset, and `is_role_name` the one spelling rule for a decision role, which the registry's schema
 and forl-clock both ask.
+
+## What a draw is keyed by (BD-141)
+
+`WorldIndex` names one random draw of the worlds of a design: the design, one of the ten axes of §25.7, and a key of the
+kind that the axis has. Calendar axes are keyed by a period and an item, `equipment` by the life of a machine, `instruments`
+by the sample. `new` refuses a key of another kind, a market shock that is not of a day and a crude lot without a name.
+
+- The key says neither which arm asks nor when, so two arms that ask for one draw get the same one. `next_life` is the key
+  after a repair that makes a machine new; when the count is full there is none, and it never begins again.
+- `encode` has a length before every part, so no two keys have the same bytes. forl-gym-contract's `StreamKey` adds the seed
+  block and the season, and forl-runtime's seed tree makes a stream of its bytes.
+- `carrier` is read as `logistics`. No other axis has a second name, and a price that an arm's volumes move is no axis.
+- `AxisId::drawn_by` names the one crate that draws on an axis. The test `bd_141` holds the workspace's sources to it.
 
 ## Invariants and qualification
 
@@ -223,6 +236,7 @@ families = [
   { name = "history", paths = ["src/history.rs"], forbid_imports = ["refusals", "time"] },
   { name = "ids_descriptors", paths = ["src/ids.rs", "src/descriptors.rs", "src/rights.rs", "src/event.rs"] },
   { name = "time", paths = ["src/civil.rs", "src/time.rs"], forbid_imports = ["refusals"] },
+  { name = "world_index", paths = ["src/world_index.rs"], forbid_imports = ["refusals"] },
   { name = "ingest_capture", paths = ["src/ingest_capture.rs"], forbid_imports = ["refusals"] },
   { name = "forecast_entry", paths = ["src/forecast_entry.rs"], forbid_imports = ["refusals", "time"] },
   { name = "refusals", paths = ["src/refusal.rs", "src/refusal_adapters.rs", "src/refusal_catalogue_generated.rs", "src/refusal_payload.rs"] },

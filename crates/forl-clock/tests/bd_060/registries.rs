@@ -135,6 +135,7 @@ fn every_period_begins_where_the_one_before_it_ends() {
             .periods
             .iter()
             .map(|rule| match rule {
+                PeriodRule::Day => unreachable!("no calendar lists its days"),
                 PeriodRule::Month => 300 * 12 - 1,
                 PeriodRule::Quarter => 300 * 4 - 1,
                 PeriodRule::ComplianceYear => 300 - 1,

@@ -10,7 +10,7 @@ repository.workspace = true
 [features]
 # One set per phase. Each is empty until that phase's bead gives it the crates that its checks need.
 vv-m0 = []
-vv-m1 = []
+vv-m1 = ["dep:forl-gym-contract", "dep:forl-runtime"]
 vv-m2 = []
 vv-m3 = []
 vv-m4 = []
@@ -19,9 +19,15 @@ vv-m6 = []
 challenge = []
 
 [dependencies]
+forl-gym-contract = { workspace = true, optional = true }
 forl-registry = { workspace = true }
+forl-runtime = { workspace = true, optional = true }
 forl-types = { workspace = true }
 forl-wire = { workspace = true }
+
+[[test]]
+name = "bd_141_draws"
+required-features = ["vv-m1"]
 
 [lints]
 workspace = true

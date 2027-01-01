@@ -110,6 +110,20 @@ fn a_period_code_has_one_spelling_and_two_ends() {
     let day = |text: &str| text.parse::<CivilDate>().unwrap();
     for (text, rule, first, next, length) in [
         (
+            "D:2028-02-28",
+            PeriodRule::Day,
+            "2028-02-28",
+            "D:2028-02-29",
+            1,
+        ),
+        (
+            "D:2027-12-31",
+            PeriodRule::Day,
+            "2027-12-31",
+            "D:2028-01-01",
+            1,
+        ),
+        (
             "M:2027-03",
             PeriodRule::Month,
             "2027-03-01",
@@ -169,11 +183,14 @@ fn a_period_code_has_one_spelling_and_two_ends() {
         assert_eq!(PeriodCode::containing(rule, outside), following);
         assert_eq!(PeriodCode::decode(&code.encode()), Ok(code));
     }
-    for last in ["M:9999-12", "Q:9999Q4", "RFS-CY:9999"] {
+    for last in ["D:9999-12-31", "M:9999-12", "Q:9999Q4", "RFS-CY:9999"] {
         assert_eq!(PeriodCode::parse(last).unwrap().next(), None);
     }
     for text in [
         "",
+        "D:2027-03",
+        "D:2027-02-29",
+        "D:2027-3-01",
         "M:2027-3",
         "m:2027-03",
         "M:2027-13",
