@@ -93,7 +93,7 @@ measured residue. It checks rights, visibility and validity, links the retained
 source method and correlation digest, then uses the measured revision constructor
 and exact cutting path above. Volume percent alone supplies no elemental yield.
 This path covers the project's §15.4 atmospheric D86 convention. Simulated
-distillation and vacuum observations have their own input types and methods. BD-093's formal ORC-05 registry-backed gate remains open.
+distillation and vacuum observations have their own input types and methods. Its known answer is ORC-05.
 
     cargo test --locked -p forl-assay --test d86
 
@@ -136,9 +136,7 @@ unrounded atmospheric values, grid coordinates and exact cumulative accounts.
 
 Cutting the resulting revision retains the measured residue, custody, rights,
 source and upstream method. The conversion of a D1160 distillation to TBP is a
-separate step, `d1160` below, and this normalization never applies it by itself. The ORC-06
-reference point from §15.4 is reproducible from the physical correlation;
-formal oracle admission requires the BD-093 registry row.
+separate step, `d1160` below, and this normalization never applies it by itself. Its known answer is ORC-06.
 
     cargo test --locked -p forl-assay --test vacuum
 
@@ -188,6 +186,43 @@ itself.
 
     cargo test --locked -p forl-assay --test residue
 
+## A cut's molar mass and critical point
+
+`characterize` holds three property-method cards (§54.7): Riazi and Daubert's laws of 1987 for the molar mass (g/mol), the critical temperature (K) and the
+critical pressure (bar) of a narrow cut, from its boiling point (K) and its specific gravity at 60 °F. `PropertyMethodCard::of` works one out.
+
+- They are for cuts that boil between 80 and 650 °F, with gravities of 0.62 to 1.04. Anything else is refused with code 106.
+- Each card says by how much it misses 51 measured hydrocarbons, root mean square: 4.25%, 0.76% and 4.35%.
+- Nothing here chooses between two laws. The refinery's towers take Lee and Kesler's critical data (0.90% and 4.2% on the same substances), and weigh their cuts
+  by the same law as this card, bit for bit.
+- The known answers are ORC-11's, which stays `Estimated` until two people have read two texts. The constants for the critical point were read twice, in
+  the project's note and in the program pychemqt, which has them in °R and psi. The paper itself was not read.
+
+## What goes in, what comes out, and what is refused
+
+| In | Out | Kept | Class |
+|---|---|---|---|
+| cumulative accounts at whole °C, evidence, stamps | `AssayRevision`, `AssayBook` | every field is in the digest | C0 |
+| a revision, a cutoff, a basis pair, an apportioner | `AssayCut` with one receipt for each account and interval | each account adds up to the assay's total, grain by grain | C0 |
+| D86, D2887 or vacuum temperatures with accounts | a derived `AssayRevision` | the accounts; the source's method and the curve are in the digest | C1 |
+| boiling point and gravity of a cut | a card's property | nothing is conserved | C1 |
+
+| Code | When |
+|---|---|
+| 105 `attribute_inconsistency` | temperatures or shares that do not rise, or a division that leaves less than nothing |
+| 106 `outside_validity_box` | D86, D2887, vacuum or a property card outside of the range of its method |
+| 109 | a filter on another time axis, or on another world's. `forl-types` raises it |
+| 112 `bare_grade_name` | a grade that is not written `grade:<slug>` |
+| 212 `assay_missing` | no revision of this grade and batch is known at the cutoff. The remedy is the assay itself, which a lab request buys (`xtask lint fix-routes`) |
+| 509 `derived_redistribution_prohibited` | something derived from a revision that is for reference only |
+| 102 `apportionment_domain_exceeded` | the injected apportioner refuses a split. `forl-balance` raises it, and the error carries it unchanged |
+
+Errors without a code are mistakes in the call, such as numbers that are not finite, points that fall on one degree, an initial boiling point that does not
+fit its curve, or a revision used before it was available or outside of the time that it holds for. The integrated refusal of a look ahead (510 `assay`) is
+BD-144's, which reads `available()` from the stamp.
+
+    cargo test --locked -p forl-assay --test bd_105
+
 ## Two crudes in one tank
 
 `crude::Crude` is a crude as a refinery takes it: cuts that boil one after another, each with weight, gravity, what it holds and, if it is a naphtha, its paraffins, naphthenes and aromatics, and a boiling curve by weight. `Crude::mixed` makes one crude of several by their shares of the weight.
@@ -222,6 +257,7 @@ itself.
 families = [
   { name = "root", paths = ["src/lib.rs"] },
   { name = "compatibility", paths = ["src/compat.rs"] },
+  { name = "characterization", paths = ["src/characterize.rs"] },
   { name = "measured_assay", paths = ["src/revision.rs", "src/cut.rs", "src/d86.rs", "src/simdist.rs", "src/vacuum.rs", "src/d1160.rs", "src/heavy_end.rs", "src/residue.rs", "src/crude.rs", "src/viscosity.rs"] },
 ]
 ```

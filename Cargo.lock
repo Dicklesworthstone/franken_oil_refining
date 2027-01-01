@@ -676,6 +676,8 @@ dependencies = [
  "forl-basis",
  "forl-claim",
  "forl-qty",
+ "forl-registry",
+ "forl-thermo-bridge",
  "forl-types",
 ]
 

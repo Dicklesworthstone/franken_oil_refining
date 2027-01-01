@@ -141,10 +141,10 @@ fn staged_pressure_curve_preserves_accounts_endpoint_and_original_lab_coordinate
         Err(VacuumError::OutsideValidity { .. })
     ));
     evidence.rights = AssayRights::ReferenceOnly;
-    assert_eq!(
-        curve.derive_revision(evidence, None, valid_at, &cutoff),
-        Err(VacuumError::ReferenceOnly)
-    );
+    let taken = curve.derive_revision(evidence, None, valid_at, &cutoff);
+    let error = taken.unwrap_err();
+    assert_eq!(error, VacuumError::ReferenceOnly);
+    assert_eq!(error.refusal_code(), Some(509));
 }
 
 #[test]
@@ -173,8 +173,7 @@ fn refuses_unsupported_pressure_watson_and_invalid_normalized_curves() {
         curve(observed(384_000, 30.0), observed(384_001, 30.0)),
         Err(VacuumError::CoincidentGridKnots { point: 1 })
     );
-    assert_eq!(
-        curve(observed(300_000, 760.0), observed(2_000_000, 760.0)),
-        Err(VacuumError::OutsideTbpGrid { point: 1 })
-    );
+    let far = curve(observed(300_000, 760.0), observed(2_000_000, 760.0)).unwrap_err();
+    assert_eq!(far, VacuumError::OutsideTbpGrid { point: 1 });
+    assert_eq!(far.refusal_code(), Some(106));
 }

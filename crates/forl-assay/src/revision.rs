@@ -92,6 +92,7 @@ impl DerivedEvidenceError {
     pub fn refusal_code(&self) -> Option<u16> {
         match self {
             Self::Time(_) => Some(TimeRefusal::CODE),
+            Self::ReferenceOnly => Some(509),
             _ => None,
         }
     }

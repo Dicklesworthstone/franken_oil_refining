@@ -73,10 +73,10 @@ key = "outside_validity_box"
 class = "Law"
 exit = 3
 owner = "forl-thermo-bridge"
-raised_by = [{ crate = "forl-thermo-bridge", phase = "M1" }, { crate = "forl-unitops", phase = "M1" }, { crate = "forl-flowsheet", phase = "M1" }, { crate = "forl-stream", phase = "M0" }, { crate = "forl-qty", phase = "M0" }]
+raised_by = [{ crate = "forl-thermo-bridge", phase = "M1" }, { crate = "forl-unitops", phase = "M1" }, { crate = "forl-flowsheet", phase = "M1" }, { crate = "forl-stream", phase = "M0" }, { crate = "forl-qty", phase = "M0" }, { crate = "forl-assay", phase = "M1" }]
 status = "Active"
 fix = { kind = "None", why = "tier up, or use an admitted rung" }
-plan_text = "§60.9: | 106 | outside_validity_box. Subcase `credit_price_outside_domain` (§30.4) rejects a nonfinite or negative price before the retirement LP. Fix `SupplyInput` with a finite nonnegative price from an admissible card | Law | 3 | thermo-bridge, unitops; `forl-rulebook` for the retirement-LP subcase; also forl-flowsheet and forl-stream (E-WK0-03), forl-qty (E-M0-01) | B1; B3 `PROPERTY_OUTSIDE_VALIDITY`; §30.4 |\n§13.11: | 106 | outside_validity_box | 3 | rung used outside its box, or a silent rung change | tier-up, or use an admitted rung |\nImplementation mapping (provisional): §13.11's fix names two host remedies, so `Fix::None` carries its text."
+plan_text = "§60.9: | 106 | outside_validity_box. Subcase `credit_price_outside_domain` (§30.4) rejects a nonfinite or negative price before the retirement LP. Fix `SupplyInput` with a finite nonnegative price from an admissible card | Law | 3 | thermo-bridge, unitops; `forl-rulebook` for the retirement-LP subcase; also forl-flowsheet and forl-stream (E-WK0-03), forl-qty (E-M0-01) and forl-assay (E-M1-07) | B1; B3 `PROPERTY_OUTSIDE_VALIDITY`; §30.4 |\n§13.11: | 106 | outside_validity_box | 3 | rung used outside its box, or a silent rung change | tier-up, or use an admitted rung |\nImplementation mapping (provisional): §13.11's fix names two host remedies, so `Fix::None` carries its text."
 
 [[refusal]]
 code = 107
@@ -683,7 +683,7 @@ owner = "forl-src"
 raised_by = [{ crate = "forl-src", phase = "WK0" }]
 status = "Active"
 fix = { kind = "ObtainRights" }
-plan_text = "§60.9: | 508, 509 | licence_taint, derived_redistribution_prohibited | Rights | **7** | forl-src | `FREF-REF-305/-306` |\nImplementation mapping (provisional): §49.3 and BD-035 name the 508 reasons (a pack of a TIER-C, reference or otherwise restricted input; publication of an Unpublishable artifact or of a label outside rule 5; `UncataloguedSource`); each needs an affirmative right for the act, the `ObtainRights` remedy of the 508 subcases."
+plan_text = "§60.9: | 508, 509 | licence_taint, derived_redistribution_prohibited | Rights | **7** | forl-src; 509 also forl-assay (E-M1-07) | `FREF-REF-305/-306` |\nImplementation mapping (provisional): §49.3 and BD-035 name the 508 reasons (a pack of a TIER-C, reference or otherwise restricted input; publication of an Unpublishable artifact or of a label outside rule 5; `UncataloguedSource`); each needs an affirmative right for the act, the `ObtainRights` remedy of the 508 subcases."
 exit_exception = "§60.9 explicitly assigns the Rights rows 508 and 509 exit 7."
 
 [[refusal]]
@@ -692,10 +692,10 @@ key = "derived_redistribution_prohibited"
 class = "Rights"
 exit = 7
 owner = "forl-src"
-raised_by = [{ crate = "forl-src", phase = "WK0" }]
+raised_by = [{ crate = "forl-src", phase = "WK0" }, { crate = "forl-assay", phase = "M1" }]
 status = "Active"
 fix = { kind = "None", why = "the input's licence forbids this derivation; use a source whose obligations admit it" }
-plan_text = "§60.9: | 508, 509 | licence_taint, derived_redistribution_prohibited | Rights | **7** | forl-src | `FREF-REF-305/-306` |\nImplementation mapping (provisional): §49.3 rule 1 (a fit with a `NoFit` input, the `SRC:ASY-04` case) and BD-035 (redistributing a derivative of a `NoDerivedRedistribution` input); no remedy restores a right the licence withholds."
+plan_text = "§60.9: | 508, 509 | licence_taint, derived_redistribution_prohibited | Rights | **7** | forl-src; 509 also forl-assay (E-M1-07) | `FREF-REF-305/-306` |\nImplementation mapping (provisional): §49.3 rule 1 (a fit with a `NoFit` input, the `SRC:ASY-04` case) and BD-035 (redistributing a derivative of a `NoDerivedRedistribution` input); no remedy restores a right the licence withholds."
 exit_exception = "§60.9 explicitly assigns the Rights rows 508 and 509 exit 7."
 
 [[refusal]]
@@ -1617,7 +1617,7 @@ code = 106
 key = "credit_price_outside_domain"
 raised_by = [{ crate = "forl-rulebook", phase = "M1" }]
 fix = { kind = "SupplyInput", field = "price" }
-plan_text = "§60.9: | 106 | outside_validity_box. Subcase `credit_price_outside_domain` (§30.4) rejects a nonfinite or negative price before the retirement LP. Fix `SupplyInput` with a finite nonnegative price from an admissible card | Law | 3 | thermo-bridge, unitops; `forl-rulebook` for the retirement-LP subcase; also forl-flowsheet and forl-stream (E-WK0-03), forl-qty (E-M0-01) | B1; B3 `PROPERTY_OUTSIDE_VALIDITY`; §30.4 |\nImplementation mapping (provisional): the field path `price` is this registry's name for the plan's \"finite nonnegative price from an admissible card\"."
+plan_text = "§60.9: | 106 | outside_validity_box. Subcase `credit_price_outside_domain` (§30.4) rejects a nonfinite or negative price before the retirement LP. Fix `SupplyInput` with a finite nonnegative price from an admissible card | Law | 3 | thermo-bridge, unitops; `forl-rulebook` for the retirement-LP subcase; also forl-flowsheet and forl-stream (E-WK0-03), forl-qty (E-M0-01) and forl-assay (E-M1-07) | B1; B3 `PROPERTY_OUTSIDE_VALIDITY`; §30.4 |\nImplementation mapping (provisional): the field path `price` is this registry's name for the plan's \"finite nonnegative price from an admissible card\"."
 
 [[subcase]]
 code = 109

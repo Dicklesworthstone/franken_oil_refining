@@ -1,8 +1,19 @@
 //! In-memory exact material and decision-time witnesses for the measured assay path.
+use forl_assay::characterize::{
+    CRITICAL_PRESSURE, CRITICAL_TEMPERATURE, MOLAR_MASS, PropertyMethodCard,
+};
+use forl_assay::d86::{D86_VOLUME_PERCENT, D86VolumeTemperaturesF};
+use forl_assay::vacuum::{AbsoluteMmHg, ObservedTemp, VacuumObservation, WatsonFactor};
 use forl_assay::*;
-use forl_balance::{ApportionmentReceipt, IntegerApportioner};
-use forl_basis::{ComponentIx, ComponentKind, ExactApportioner, RecipientWeight, TbpBasisPair};
+use forl_balance::{ApportionmentError, ApportionmentReceipt, IntegerApportioner};
+use forl_basis::{
+    ColumnSplit, ComponentIx, ComponentKind, ExactApportioner, RecipientWeight, TbpBasisPair,
+};
+use forl_registry::schemas::{OracleCase, OracleQuantity, OracleRow, Oracles};
+use forl_registry::{Milestone, hydrate};
+use forl_thermo_bridge::petroleum;
 use forl_types::{AxisStamp, FixKind, Refusal, WorldId};
+use std::collections::BTreeMap;
 
 fn axis(name: &str) -> TimeAxis {
     TimeAxis::Sim(WorldId::parse(name).unwrap())
@@ -363,4 +374,304 @@ fn a_grade_without_a_known_revision_asks_for_its_assay() {
     assert_eq!(refusal.exit().value(), 3);
     assert_eq!(refusal.fix(), &FixKind::SupplyInput { field: "assay" });
     assert_eq!(error.missing_fix().as_ref(), Some(refusal.fix()));
+}
+
+/// The register's text, so that a row can be named by the digest of what stands there.
+const ORACLES: &str = include_str!("../../../registries/oracles.toml");
+
+/// A row of `registries/oracles.toml`, by its id. The log has its status and its digest.
+fn oracle(id: &str) -> OracleRow {
+    let mut rows = hydrate::<Oracles>(Milestone::M0, ORACLES.as_bytes()).unwrap();
+    let row = rows.oracles.remove(id);
+    let row = row.unwrap_or_else(|| panic!("registries/oracles.toml has no row {id}"));
+    let line = format!("\nid = \"{id}\"\n");
+    let text = ORACLES.split("[[oracle]]").find(|t| t.contains(&line));
+    let digest = Digest32::of("forl.test.oracle-row.v1", text.unwrap().as_bytes());
+    println!(
+        r#"case {{"case": "{id}", "status": "{:?}", "row": "{digest}"}}"#,
+        row.status
+    );
+    row
+}
+
+fn numbers(of: &BTreeMap<String, OracleQuantity>, name: &str, unit: &str) -> Vec<f64> {
+    assert_eq!(of[name].unit, unit, "{name}");
+    of[name].numbers.iter().map(|n| n.value()).collect()
+}
+
+/// Each number that came out lies within the row's tolerance of its answer.
+fn holds(case: &OracleCase, name: &str, unit: &str, found: &[f64]) {
+    let OracleCase::Answers {
+        answers, within, ..
+    } = case
+    else {
+        panic!("{case:?} has no answers");
+    };
+    let expected = numbers(answers, name, unit);
+    assert_eq!(expected.len(), found.len());
+    for ((&found, expected), printed) in found.iter().zip(expected).zip(&answers[name].numbers) {
+        let width = within.around(*printed).unwrap();
+        let off = (found - expected).abs();
+        assert!(off <= width, "{name}: {found}, not {expected}");
+    }
+}
+
+fn inputs(case: &OracleCase) -> &BTreeMap<String, OracleQuantity> {
+    match case {
+        OracleCase::Answers { inputs, .. } => inputs,
+        OracleCase::Property(what) => panic!("{what} has no inputs"),
+    }
+}
+
+#[test]
+fn the_registered_known_answers_come_out() {
+    let row = oracle("ORC-05");
+    for case in &row.cases {
+        let given = inputs(case);
+        let distilled = numbers(given, "distilled", "vol%");
+        assert_eq!(distilled, D86_VOLUME_PERCENT.map(f64::from));
+        let d86 = numbers(given, "d86", "degF").try_into().unwrap();
+        let tbp = D86VolumeTemperaturesF::new(d86).unwrap().to_tbp().unwrap();
+        holds(case, "tbp", "degF", tbp.tbp_fahrenheit());
+    }
+    let row = oracle("ORC-06");
+    for case in &row.cases {
+        let one = |name, unit| numbers(inputs(case), name, unit)[0];
+        let seen = VacuumObservation {
+            temperature: ObservedTemp::from_fahrenheit(one("t", "degF")).unwrap(),
+            pressure: AbsoluteMmHg::new(one("p", "mmHg")).unwrap(),
+            watson: WatsonFactor::new(one("k_w", "")).unwrap(),
+        };
+        let boils = seen.atmospheric_tbp().unwrap().kelvin();
+        holds(case, "t_b", "degR", &[1.8 * boils]);
+    }
+    let row = oracle("ORC-11");
+    for case in &row.cases {
+        let OracleCase::Answers { about, .. } = case else {
+            panic!("{case:?} has no answers");
+        };
+        let one = |name, unit| numbers(inputs(case), name, unit)[0];
+        let (boils_k, gravity) = (one("t_b", "K"), one("sg", ""));
+        if about.as_deref() == Some("Kesler and Lee") {
+            // Those of the refinery's towers.
+            let [kelvin, _] = petroleum::critical(boils_k, gravity);
+            holds(case, "t_c", "K", &[kelvin]);
+            continue;
+        }
+        assert_eq!(about.as_deref(), Some("Riazi and Daubert"));
+        for (name, card) in [
+            ("m", MOLAR_MASS),
+            ("t_c", CRITICAL_TEMPERATURE),
+            ("p_c", CRITICAL_PRESSURE),
+        ] {
+            assert_eq!(card.oracle, row.id);
+            holds(case, name, card.unit, &[card.of(boils_k, gravity).unwrap()]);
+        }
+    }
+    // One case each for the first two, and two substances and a second law for the third.
+    let cases = |id| oracle(id).cases.len();
+    assert_eq!(["ORC-05", "ORC-06", "ORC-11"].map(cases), [1, 1, 3]);
+}
+
+/// The paper's constants are for °R and psi. They come from another reading than the cards', and give the same. A textbook works one cut out with them (Ahmed,
+/// Equations of State and PVT Analysis, 2nd edition, example 2.2, as pychemqt cites it): 97 g/mol, 986 °R and 466 psi for 198 °F and 0.7365.
+#[test]
+fn a_second_print_of_the_laws_gives_the_same() {
+    const PSI: f64 = 14.503_773_8;
+    let printed = [
+        (
+            CRITICAL_TEMPERATURE,
+            1.8,
+            [
+                10.6443, -5.1747e-4, -0.544_44, 3.5995e-4, 0.810_67, 0.536_91,
+            ],
+        ),
+        (
+            CRITICAL_PRESSURE,
+            PSI,
+            [6.162e6, -4.725e-3, -4.8014, 3.1939e-3, -0.4844, 4.0846],
+        ),
+    ];
+    let mut cuts = 0;
+    for boils_k in (300..=616).step_by(4).map(f64::from) {
+        for gravity in (62..=104).step_by(2).map(|g| f64::from(g) / 100.0) {
+            for (card, unit, [a, b, c, d, e, f]) in printed {
+                let t = 1.8 * boils_k;
+                let law =
+                    a * (b * t + c * gravity + d * t * gravity).exp() * t.powf(e) * gravity.powf(f);
+                let ours = card.of(boils_k, gravity).unwrap();
+                assert!((law / unit / ours - 1.0).abs() < 1e-4, "{}", card.id);
+            }
+            // The towers weigh their cuts by the same law, to the last bit.
+            let heavy = petroleum::molar_mass(boils_k, gravity);
+            assert_eq!(MOLAR_MASS.of(boils_k, gravity), Ok(heavy));
+            cuts += 1;
+        }
+    }
+    assert_eq!(cuts, 80 * 22);
+    let of = |card: PropertyMethodCard| card.of((198.0 + 459.67) / 1.8, 0.7365).unwrap();
+    let [m, t, p] = [MOLAR_MASS, CRITICAL_TEMPERATURE, CRITICAL_PRESSURE].map(of);
+    assert_eq!([m, 1.8 * t, PSI * p].map(f64::round), [97.0, 986.0, 466.0]);
+}
+
+/// 51 hydrocarbons with measured critical points, whose choice and sources stand in `forl-thermo-bridge`'s `tests/critical_points.rs`. Each card says by how much
+/// its law misses them, rounded to a twentieth of a percent.
+#[test]
+fn the_cards_say_by_how_much_they_miss_measured_hydrocarbons() {
+    let text = include_str!("../../../tests/fixtures/plant/critical_points.tsv");
+    let mut lines = text.lines().map(|l| l.split('\t').collect::<Vec<_>>());
+    let head = lines.next().unwrap();
+    let cold_k = (60.0 + 459.67) / 1.8;
+    let mut squares = [0.0; 3];
+    let mut substances = 0;
+    for cells in lines {
+        let of = |name: &str| -> f64 {
+            let at = head.iter().position(|h| *h == name).unwrap();
+            cells[at].parse().unwrap()
+        };
+        let left = 1.0 - cold_k / of("density_k");
+        let rises = [
+            ("density_a", 0.35),
+            ("density_b", 2.0 / 3.0),
+            ("density_c", 1.0),
+            ("density_d", 4.0 / 3.0),
+        ];
+        let rise: f64 = rises.iter().map(|(n, p)| of(n) * left.powf(*p)).sum();
+        let gravity = (of("density_critical") + rise) / petroleum::WATER_KG_M3;
+        let weighs = 12.011 * of("carbon") + 1.008 * of("hydrogen");
+        let measured = [weighs, of("measured_k"), 1e-5 * of("measured_pa")];
+        let cards = [MOLAR_MASS, CRITICAL_TEMPERATURE, CRITICAL_PRESSURE];
+        for ((card, measured), squares) in cards.iter().zip(measured).zip(&mut squares) {
+            let law = card.of(of("boils_k"), gravity).unwrap();
+            *squares += (law / measured - 1.0).powi(2);
+        }
+        substances += 1;
+    }
+    assert_eq!(substances, 51);
+    let cards = [MOLAR_MASS, CRITICAL_TEMPERATURE, CRITICAL_PRESSURE];
+    for (card, squares) in cards.iter().zip(squares) {
+        let misses = (squares / f64::from(substances)).sqrt();
+        println!("{} misses by {:.3}%", card.id, 100.0 * misses);
+        assert!((misses - card.misses).abs() < 5e-4, "{}: {misses}", card.id);
+    }
+}
+
+/// What lies outside of a method's range is refused with 106, and what a licence keeps from being used with 509. Each names this crate.
+#[test]
+fn what_a_method_is_not_for_is_refused_with_its_code() {
+    let refused = |code: Option<u16>, raiser: &'static str, what: String| {
+        let refusal = Refusal::new(code.unwrap(), None, raiser, what).unwrap();
+        (refusal.code().value(), refusal.exit().value())
+    };
+    for (boils_k, gravity) in [
+        (299.0, 0.8),
+        (617.0, 0.8),
+        (500.0, 0.61),
+        (500.0, 1.05),
+        (f64::NAN, 0.8),
+        (500.0, f64::NAN),
+    ] {
+        let outside = CRITICAL_TEMPERATURE.of(boils_k, gravity).unwrap_err();
+        assert_eq!(outside.card, CRITICAL_TEMPERATURE.id);
+        let said = format!("{outside:?}");
+        let refusal = refused(outside.refusal_code(), outside.raised_by(), said);
+        assert_eq!(refusal, (106, 3));
+    }
+    let d86 = |curve| {
+        let error = D86VolumeTemperaturesF::new(curve).and_then(D86VolumeTemperaturesF::to_tbp);
+        let error = error.unwrap_err();
+        refused(
+            error.refusal_code(),
+            error.raised_by(),
+            format!("{error:?}"),
+        )
+    };
+    // A median that is too hot, a gap that is too wide, a median below 0 °F, and an end behind the grid.
+    for curve in [
+        [480., 520., 560., 601., 640., 680., 700.],
+        [91., 128., 174., 330., 510., 610., 700.],
+        [-3., -2., -1., 0., 1., 2., 3.],
+        [40., 60., 80., 100., 120., 140., 4000.],
+    ] {
+        assert_eq!(d86(curve), (106, 3), "{curve:?}");
+    }
+    let vacuum = [
+        AbsoluteMmHg::new(1.9).unwrap_err(),
+        WatsonFactor::new(11.0).unwrap_err(),
+    ];
+    for error in vacuum {
+        let said = format!("{error:?}");
+        assert_eq!(
+            refused(error.refusal_code(), error.raised_by(), said),
+            (106, 3)
+        );
+    }
+
+    let mut reference = evidence(5, 6);
+    reference.rights = AssayRights::ReferenceOnly;
+    let d86 = D86VolumeTemperaturesF::new([91., 128., 174., 218., 267., 330., 415.]).unwrap();
+    let measured = [0, 1, 2, 3, 4, 5, 6].map(amounts);
+    let derived = d86.to_tbp().unwrap().derive_revision(
+        reference.clone(),
+        measured,
+        None,
+        SimTimeNs(6),
+        &cutoff(6),
+    );
+    let error = derived.unwrap_err();
+    assert_eq!(
+        refused(
+            error.refusal_code(),
+            error.raised_by(),
+            format!("{error:?}")
+        ),
+        (509, 7)
+    );
+    let revision = AssayRevision::new(reference, knots(10, amounts(5)), None).unwrap();
+    let error = revision.cut_as_of(&cutoff(6), &pair(), &IntegerApportioner);
+    let error = error.unwrap_err();
+    assert_eq!(
+        refused(
+            error.refusal_code(),
+            error.raised_by(),
+            format!("{error:?}")
+        ),
+        (509, 7)
+    );
+}
+
+struct Refusing;
+
+impl ExactApportioner for Refusing {
+    type Receipt = ();
+    type Error = ApportionmentError;
+
+    fn apportion(
+        &self,
+        _: Digest32,
+        _: i128,
+        _: &[RecipientWeight],
+    ) -> Result<ColumnSplit<()>, ApportionmentError> {
+        Err(ApportionmentError::ProductOutOfRange)
+    }
+}
+
+/// A split that the injected kernel refuses comes back with the kernel's own error: 102 is `forl-balance`'s to raise.
+#[test]
+fn the_kernel_keeps_its_own_refusal() {
+    let revision = AssayRevision::new(evidence(5, 6), knots(20, amounts(9)), None).unwrap();
+    let error = revision.cut_as_of(&cutoff(6), &pair(), &Refusing);
+    let error = error.unwrap_err();
+    assert_eq!(error.refusal_code(), None);
+    let AssayCutError::Apportionment { column, source, .. } = error else {
+        panic!("{error:?}");
+    };
+    assert_eq!((column, source), (0, ApportionmentError::ProductOutOfRange));
+    let refusal = Refusal::new(
+        ApportionmentError::CODE,
+        Some(ApportionmentError::SUBCASE),
+        ApportionmentError::RAISED_BY,
+        source.to_string(),
+    );
+    assert_eq!(refusal.unwrap().exit().value(), 3);
 }

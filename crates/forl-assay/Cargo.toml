@@ -15,6 +15,9 @@ forl-types.workspace = true
 
 [dev-dependencies]
 forl-balance = { path = "../forl-balance" }
+# `bd_105` holds the methods to the registered known answers, and compares its laws with those of the towers.
+forl-registry.workspace = true
+forl-thermo-bridge.workspace = true
 
 [lints]
 workspace = true

@@ -146,15 +146,13 @@ fn refuses_outside_supported_ranges_bad_measurement_coordinates_and_inadmissible
     );
     data = *source().fahrenheit();
     data[7] = data[6] + 30.1;
-    assert_eq!(
-        D2887WeightTemperaturesF::new(data),
-        Err(SimDistError::GapOutsideCalibration { lower_point: 6 })
-    );
+    let wide = D2887WeightTemperaturesF::new(data).unwrap_err();
+    assert_eq!(wide, SimDistError::GapOutsideCalibration { lower_point: 6 });
+    assert_eq!(wide.refusal_code(), Some(106));
     data = source().fahrenheit().map(|t| t + 300.);
-    assert_eq!(
-        D2887WeightTemperaturesF::new(data),
-        Err(SimDistError::MedianOutsideCalibration)
-    );
+    let hot = D2887WeightTemperaturesF::new(data).unwrap_err();
+    assert_eq!(hot, SimDistError::MedianOutsideCalibration);
+    assert_eq!(hot.refusal_code(), Some(106));
     let curve = source().to_tbp().unwrap();
     let (mut evidence, cutoff) = evidence();
     let mut rows = measured(&curve);
@@ -186,10 +184,12 @@ fn refuses_outside_supported_ranges_bad_measurement_coordinates_and_inadmissible
         ))
     ));
     evidence.rights = AssayRights::ReferenceOnly;
+    let error = run(evidence, 150, rows, 2, &cutoff).unwrap_err();
     assert_eq!(
-        run(evidence, 150, rows, 2, &cutoff),
-        Err(SimDistError::Evidence(DerivedEvidenceError::ReferenceOnly))
+        error,
+        SimDistError::Evidence(DerivedEvidenceError::ReferenceOnly)
     );
+    assert_eq!(error.refusal_code(), Some(509));
 }
 
 #[test]

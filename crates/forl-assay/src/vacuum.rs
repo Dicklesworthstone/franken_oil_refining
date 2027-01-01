@@ -71,7 +71,12 @@ impl VacuumError {
     pub fn refusal_code(&self) -> Option<u16> {
         match self {
             Self::UnorderedTbp { .. } => Some(105),
+            Self::PressureOutsideDomain
+            | Self::UnsupportedWatsonFactor
+            | Self::CorrelationDomain
+            | Self::OutsideTbpGrid { .. } => Some(106),
             Self::Time(_) => Some(TimeRefusal::CODE),
+            Self::ReferenceOnly => Some(509),
             _ => None,
         }
     }

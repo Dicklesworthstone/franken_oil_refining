@@ -49,6 +49,9 @@ impl SimDistError {
     pub fn refusal_code(&self) -> Option<u16> {
         match self {
             Self::UnorderedTemperature { .. } => Some(105),
+            Self::MedianOutsideCalibration
+            | Self::GapOutsideCalibration { .. }
+            | Self::OutsideTbpGrid { .. } => Some(106),
             Self::Evidence(error) => error.refusal_code(),
             _ => None,
         }

@@ -44,6 +44,32 @@ pub enum AssayCutError<E> {
     },
 }
 
+impl<E> AssayCutError<E> {
+    /// The apportioner's error keeps its own code and its own crate: read them from the `source`.
+    pub fn refusal_code(&self) -> Option<u16> {
+        match self {
+            Self::Time(_) => Some(TimeRefusal::CODE),
+            Self::ReferenceOnly => Some(509),
+            _ => None,
+        }
+    }
+
+    pub fn subcase(&self) -> Option<&'static str> {
+        match self {
+            Self::Time(error) => Some(error.subcase()),
+            _ => None,
+        }
+    }
+
+    /// `forl-types` detects a time refusal; this crate only relays it.
+    pub fn raised_by(&self) -> &'static str {
+        match self {
+            Self::Time(_) => TimeRefusal::RAISER,
+            _ => "forl-assay",
+        }
+    }
+}
+
 /// A physical inventory in the supplied TBP coarse basis. A measured residue
 /// has its own open-ended component after all named and boiling-point slots.
 #[derive(Debug)]

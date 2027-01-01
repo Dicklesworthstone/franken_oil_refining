@@ -12,13 +12,15 @@
 //! - Each test prints a JSON log line (`bead`, `test`, `step`, `exit`, `detail`).
 
 use forl_registry::RegistrySchema;
-use forl_registry::schemas::{Fix, HumanActs, Raiser, RefusalRow, Refusals, RefusalsRows, Subcase};
+use forl_registry::schemas::{
+    DecisionClasses, Fix, HumanActs, Raiser, RefusalRow, Refusals, RefusalsRows, Subcase,
+};
 use forl_types::RefusalClass;
 use serde_json::{Value, json};
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 use std::process::Command;
-use xtask::fix_routes::{self, ALL, ActTable, PRESERVED, RouteClass, VerbTable};
+use xtask::fix_routes::{self, ALL, ActTable, PRESERVED, Resolved, RouteClass, VerbTable};
 
 fn root() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR"))
@@ -730,6 +732,36 @@ fn live_remedies_resolve_except_the_five_open_ones() {
             ),
         ]
     );
+    // BD-105: an assay that nobody has is bought by a lab request, which is a class of decision that the owner registered. Without the verb it is open.
+    let assay = |found: &[Resolved]| {
+        let of = |r: &&Resolved| (r.code, r.subcase.as_deref()) == (212, Some("assay_missing"));
+        found.iter().find(of).map(|r| r.route.clone())
+    };
+    let route = assay(&resolved).expect("212 assay_missing resolves");
+    assert_eq!(
+        route,
+        "retry: SupplyInput assay, bought by effect_prepare --class DC-LAB"
+    );
+    let classes = DecisionClasses::parse(&read("registries/decision_classes.toml")).unwrap();
+    assert!(classes.get("DC-LAB").is_some());
+    let text = std::fs::read_to_string(fixture("verbs.toml")).expect("verbs");
+    for (from, to) in [
+        ("flags = [\"--class\"]", ""),
+        (
+            "\"effect_prepare\"\nphase = \"M1\"",
+            "\"effect_prepare\"\nphase = \"M2\"",
+        ),
+    ] {
+        assert!(text.contains(from), "{from}");
+        let without = VerbTable::parse(&text.replace(from, to)).expect("verb table");
+        let (resolved, findings) = fix_routes::check(&rows, &without, &acts);
+        assert_eq!(assay(&resolved), None);
+        assert!(
+            findings
+                .iter()
+                .any(|f| f.subcase.as_deref() == Some("assay_missing"))
+        );
+    }
     let mut used: BTreeMap<&str, BTreeSet<u16>> = BTreeMap::new();
     for r in &resolved {
         if let Some(id) = r.route.strip_prefix("act: ") {

@@ -115,6 +115,9 @@ pub const PRESERVED: [(u16, &[&str]); 2] = [
     (713, &["entrant_register --training-cutoff"]),
 ];
 
+/// An input that a verb buys (§60.9's row 212). It can be supplied by hand before that verb is there.
+pub const BOUGHT: (u16, &str, &str) = (212, "assay_missing", "effect_prepare --class DC-LAB");
+
 /// The phases in order. `M2` is the step both M2 branches share.
 pub fn phase_rank(phase: &str) -> Option<u8> {
     Some(match phase {
@@ -152,19 +155,10 @@ impl VerbTable {
             ));
         }
         let mut table = Self::default();
-        let rows = |name: &str| -> Result<Vec<toml::Table>, String> {
-            match doc.get(name) {
-                None => Ok(Vec::new()),
-                Some(toml::Value::Array(items)) => items
-                    .iter()
-                    .map(|v| {
-                        v.as_table()
-                            .cloned()
-                            .ok_or_else(|| format!("[[{name}]] must be tables"))
-                    })
-                    .collect(),
-                Some(_) => Err(format!("`{name}` must be an array of tables")),
-            }
+        let rows = match doc.get("verb") {
+            None => &[][..],
+            Some(toml::Value::Array(rows)) => rows,
+            Some(_) => return Err("`verb` must be an array of tables".to_owned()),
         };
         let text_of = |t: &toml::Table, key: &str| -> Result<String, String> {
             t.get(key)
@@ -173,16 +167,14 @@ impl VerbTable {
                 .map(str::to_owned)
                 .ok_or_else(|| format!("missing or empty `{key}`"))
         };
-        let known = |t: &toml::Table, keys: &[&str]| -> Result<(), String> {
-            match t.keys().find(|k| !keys.contains(&k.as_str())) {
-                Some(k) => Err(format!("unknown field `{k}`")),
-                None => Ok(()),
+        for row in rows {
+            let row = row.as_table().ok_or("[[verb]] must be tables")?;
+            let known = |k: &String| ["name", "phase", "flags"].contains(&k.as_str());
+            if let Some(k) = row.keys().find(|k| !known(k)) {
+                return Err(format!("unknown field `{k}`"));
             }
-        };
-        for row in rows("verb")? {
-            known(&row, &["name", "phase", "flags"])?;
-            let name = text_of(&row, "name")?;
-            let phase = text_of(&row, "phase")?;
+            let name = text_of(row, "name")?;
+            let phase = text_of(row, "phase")?;
             let rank =
                 phase_rank(&phase).ok_or_else(|| format!("verb {name}: unknown phase {phase}"))?;
             let flags = match row.get("flags") {
@@ -209,7 +201,7 @@ impl VerbTable {
         Ok(table)
     }
 
-    /// Whether `target` (`verb words [--flag ...]`) is installed by phase rank `rank`, and if not, why.
+    /// Whether `target` (`verb words [--flag [value] ...]`) is installed by phase rank `rank`, and if not, why.
     fn resolves(&self, target: &str, rank: u8) -> Result<(), String> {
         let words: Vec<&str> = target.split_whitespace().collect();
         let split = words
@@ -223,7 +215,8 @@ impl VerbTable {
         if verb.rank > rank {
             return Err(format!("`{name}` is installed only from {}", verb.phase));
         }
-        if let Some(flag) = words[split..].iter().find(|f| !verb.flags.contains(**f)) {
+        let mut flags = words[split..].iter().filter(|w| w.starts_with("--"));
+        if let Some(flag) = flags.find(|f| !verb.flags.contains(**f)) {
             return Err(format!("`{name}` has no flag {flag}"));
         }
         Ok(())
@@ -413,7 +406,16 @@ pub fn check(
                 rule: "phase_unknown",
                 detail: why,
             }),
-            Ok((rank, phase)) => match route(fix, preserved, table, acts, rank) {
+            Ok((rank, phase)) => match route(fix, preserved, table, acts, rank).and_then(|route| {
+                if (code, subcase.as_deref()) != (BOUGHT.0, Some(BOUGHT.1)) {
+                    return Ok(route);
+                }
+                // The verb that buys the input has to be there when the last of the raisers is.
+                let last = raisers.iter().filter_map(|r| phase_rank(&r.phase)).max();
+                let found = table.resolves(BOUGHT.2, last.unwrap_or(rank));
+                found.map_err(|why| ("route_unresolved", why))?;
+                Ok(format!("{route}, bought by {}", BOUGHT.2))
+            }) {
                 Ok(route) => resolved.push(Resolved {
                     code,
                     subcase,
