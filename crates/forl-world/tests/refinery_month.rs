@@ -1509,10 +1509,11 @@ fn a_month_s_gasoline_owes_and_its_diesel_is_too_sour_to() {
     let ppm = owed.gasoline_sulfur_ppm;
     assert!((800.0..1_300.0).contains(&ppm), "{ppm} ppm");
     // What the gallons of 2025 owe was lowered in 2026. The law of 2019 is not in the book, and neither is a year that no calendar here can count.
-    assert_eq!(rins::law(2025).unwrap().value[0], 71);
+    assert_eq!(rins::law(2025).unwrap().standards[0], 71);
     for year in [2019, 9_999] {
         let why = rins::law(year).unwrap_err();
-        assert_eq!(why, format!("the rulebook has nothing for {year}"));
+        let wanted = "no known rule sets RFS/US/cellulosic for this subject and day";
+        assert_eq!(why, format!("{year}: {wanted}"));
     }
     // Diesel with 15 ppm of sulfur owes as well, and with a little more it does not.
     let made = |diesel_sulfur_ppm| Made {

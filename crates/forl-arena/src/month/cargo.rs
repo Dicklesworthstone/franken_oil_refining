@@ -207,7 +207,7 @@ impl Offered {
         let printed = Weeks::of(works, &Outside::new(month, DAYS), ways);
         let gasoline = STOCKS.iter().position(|stock| stock.name == "gasoline");
         let gasoline = gasoline.ok_or("no tank for gasoline")?;
-        let owes = cheapest(rins::law(YEAR)?.value, rins::CARD);
+        let owes = cheapest(rins::law(YEAR)?.standards, rins::CARD);
         let owes = rins::usd_a_ton(&owes.map_err(|why| why.to_string())?);
         let owes = (owes * 100.0).ceil() as i128;
         let kg = hours as i128 * printed.hour_kg;

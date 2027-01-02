@@ -4270,6 +4270,16 @@ There is still no register of grants: the caller brings them, and the script's g
 
 Three things are second-hand and say so: FERC's index, the text of the shipping law, and the shipping waiver's first 150 days. The credit's yearly adjustment, diesel and the numbers of ASTM D4814 are not in the pack.
 
+## 161) A refiner's fuel obligation is kept as an account, by the law of each year (BD-139.2)
+
+- **`packs/rfs-2025-2027.json` has the percentages as dated editions.** A rule of 1 April 2026 cut a standard of 2025 after that year was over. Who asks in December 2025 gets 0.81 %, and who asks a year later gets 0.71 %.
+- **`RfsAccount` opens a year, retires RINs and closes it.** A RIN serves only what its code allows, at most a fifth may be from the year before, and a category may be short once. A step that is refused changes nothing.
+- **The cheapest purchase carries its proof,** and may use the EPA's waiver credits in a year that has them.
+- **Buyers' share of the cost is added to a price once.** The price says whether it holds it already.
+- **The refinery's month and the made-up world read the same pack.** `rfs` no longer has a small rulebook of its own.
+
+Waiver credits inside the account, exemptions for small refineries and the validity of a RIN are not there yet. The share that buyers bear is the user's number.
+
 ## Representative commits
 
 - [`d9b2636`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/d9b2636f20dd5d55b7abd3f12fab70e5593848a0):

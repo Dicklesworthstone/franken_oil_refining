@@ -1,24 +1,33 @@
 //! The rule for a refinery's flares as dated data (BD-118.1).
 
-use forl_rulebook::flares::{HEATING_VALUES, Param, heating_value, limits};
-use forl_rulebook::{RuleError, day};
+use forl_rulebook::day;
+use forl_rulebook::flares::{HEATING_VALUES, heating_value, limits};
+use forl_types::{Refusal, UtcInstant};
 
 #[test]
 fn a_flare_keeps_the_rule_from_january_2019_on() {
-    let book = limits();
     let now = day(2027, 1, 1);
-    let of = |param| book.at(&param, now, now).unwrap().value;
-    use Param::*;
-    let all = [ZoneBtuScf, DilutionBtuFt2, SlowFtS, FastFtS, SmokeMinutes];
-    assert_eq!(all.map(of), [270.0, 22.0, 60.0, 400.0, 5.0]);
-    assert_eq!(book.editions().len(), all.len());
-    for param in all {
-        // Printed in December 2015, and a flare that stood already had three years.
-        let early = book.at(&param, day(2018, 6, 1), now).unwrap_err();
-        assert_eq!(early, RuleError::NotYetGoverned(param, day(2019, 1, 30)));
-        let unknown = book.at(&param, now, day(2015, 11, 30)).unwrap_err();
-        assert_eq!(unknown, RuleError::NotYetKnown(param, day(2015, 12, 1)));
-    }
+    let rule = limits(now, now).unwrap();
+    assert_eq!(
+        [
+            rule.zone_btu_scf,
+            rule.dilution_btu_ft2,
+            rule.slow_ft_s,
+            rule.fast_ft_s,
+            rule.smoke_minutes
+        ],
+        [270.0, 22.0, 60.0, 400.0, 5.0]
+    );
+    // Printed in December 2015, and a flare that stood already had three years.
+    let (printed, kept_since) = (day(2015, 12, 1), day(2019, 1, 30));
+    assert_eq!(limits(kept_since, printed), Ok(rule));
+    let code = |valid_at, known_at| {
+        let why = limits(valid_at, known_at).unwrap_err();
+        Refusal::try_from(&why).unwrap().code().value()
+    };
+    let before = |at: UtcInstant| UtcInstant(at.0 - 1);
+    assert_eq!(code(before(kept_since), now), 812);
+    assert_eq!(code(now, before(printed)), 510);
 }
 
 /// The table's numbers against heats of combustion at 25 °C, kJ/mol with the water as vapor, from formation enthalpies. They guard against a slip of the pen, and

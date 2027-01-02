@@ -13,7 +13,7 @@ use super::site::refinery::plant::plant;
 use super::site::refinery::{CH4, CO, CO2, H2, H2S, N2, O2, WATER, grams};
 use forl_flowsheet::network::{ComponentIx, ProcessStream};
 use forl_rulebook::day;
-use forl_rulebook::flares::{self, Param};
+use forl_rulebook::flares;
 use forl_unitops::flare::{
     BLOCK, Block, Flare, FlareError, Gas, HeatingValues, Limits, Minute, SCF_LB_MOL,
 };
@@ -37,17 +37,13 @@ const A_HAIR: f64 = 1.0 + 1e-9;
 
 /// The rule as it stood on the day on which it was read.
 pub fn limits() -> Limits {
-    let book = flares::limits();
     let read = day(2026, 12, 1);
-    let of = |param| {
-        let edition = book.at(&param, read, read);
-        edition.expect("in force since 2019").value
-    };
+    let rule = flares::limits(read, read).expect("in force since 2019");
     Limits {
-        zone_btu_scf: Some(of(Param::ZoneBtuScf)),
-        dilution_btu_ft2: Some(of(Param::DilutionBtuFt2)),
-        tip_ft_s: Some([of(Param::SlowFtS), of(Param::FastFtS)]),
-        smoke_minutes: Some(of(Param::SmokeMinutes)),
+        zone_btu_scf: Some(rule.zone_btu_scf),
+        dilution_btu_ft2: Some(rule.dilution_btu_ft2),
+        tip_ft_s: Some([rule.slow_ft_s, rule.fast_ft_s]),
+        smoke_minutes: Some(rule.smoke_minutes),
     }
 }
 

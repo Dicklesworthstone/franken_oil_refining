@@ -1,0 +1,31 @@
+# A million gallons in each of three years, settled by the law of that year. The amounts of the RINs are made up to fall on the limits.
+# 2025 owes 7,100 cellulosic RINs, 31,500 of diesel, 43,100 advanced and 131,300 in all.
+start 2025
+buy RIN-2025-D3-1 7100
+buy RIN-2025-D4-1 36000
+buy RIN-2025-D6-1 119201
+open 1000000
+retire RIN-2025-D3-1 7100 cellulosic advanced total
+retire RIN-2025-D4-1 36000 diesel advanced total
+retire RIN-2025-D6-1 88200 total
+close
+# 2026 owes 7,900, 52,400, 64,200 and 155,000. A fifth of 155,000 may be a year old, and that is what is used. A hundred cellulosic RINs are missing.
+buy RIN-2026-D3-1 7800
+buy RIN-2026-D4-1 56400
+buy RIN-2026-D6-1 59800
+open 1000000
+retire RIN-2025-D6-1 31000 total
+retire RIN-2026-D3-1 7800 cellulosic advanced total
+retire RIN-2026-D4-1 56400 diesel advanced total
+retire RIN-2026-D6-1 59800 total
+close
+# 2027 owes 8,400 and the hundred, 53,700, 66,100 and 157,800. The hundred are paid in two parts.
+buy RIN-2027-D3-1 8500
+buy RIN-2027-D4-1 57600
+buy RIN-2027-D6-1 91700
+open 1000000
+retire RIN-2027-D3-1 8450 cellulosic advanced total
+retire RIN-2027-D4-1 57600 diesel advanced total
+retire RIN-2027-D6-1 91700 total
+retire RIN-2027-D3-1 50 cellulosic advanced total
+close

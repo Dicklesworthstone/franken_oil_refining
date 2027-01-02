@@ -1,10 +1,11 @@
 //! BD-139, first slice: dated rules, the cheapest way to meet the renewable fuel obligation, and the limits that no price can buy.
 
+use forl_rulebook::day;
+use forl_rulebook::gazette::{NoRule, Proposition};
 use forl_rulebook::rfs::{
-    Breach, Cheapest, Closed, Code, Lot, PARTS, Parts, PriceOutsideDomain, Prices, Retired,
-    Standards, Use, cheapest, obligation, settle, standards,
+    Breach, Cheapest, Code, Law, PARTS, Parts, Prices, Retired, RfsAccount, RinLotId, Standards,
+    Use, cheapest, law, obligation, pack,
 };
-use forl_rulebook::{BookError, Edition, RuleError, Rulebook, Status, day};
 use forl_types::UtcInstant;
 
 /// The plan's made-up card of section 30.4: $3.00, $2.00, $1.95 and $1.20.
@@ -14,6 +15,7 @@ const TOY: Prices = Prices {
     d5: 19_500,
     d6: 12_000,
     d7: None,
+    waiver: None,
 };
 
 #[test]
@@ -55,90 +57,55 @@ const PRINTED: &str = "
     2026-04-01 2026 0.79 5.24 6.42 15.50
     2026-04-01 2027 0.84 5.37 6.61 15.78";
 
+/// The first moment at which everybody can know what was printed on a day.
+fn after(print: UtcInstant) -> UtcInstant {
+    UtcInstant(print.0 + day(1970, 1, 2).0)
+}
+
 #[test]
 fn the_percentages_are_the_ones_in_print() {
-    let book = standards();
-    let mut rows = book.editions().iter();
+    let pack = pack().unwrap();
+    let mut rows = 0;
     for line in PRINTED.trim().lines() {
         let mut words = line.split_whitespace();
         let mut date = words.next().unwrap().split('-');
         let [y, m, d] = std::array::from_fn(|_| date.next().unwrap().parse().unwrap());
-        let edition = rows.next().unwrap();
-        assert_eq!(edition.published, day(y, m, d), "{line}");
-        assert_eq!(edition.param, words.next().unwrap().parse::<u16>().unwrap());
+        let year = words.next().unwrap().parse().unwrap();
+        let found = law(&pack, year, after(day(y, m, d))).unwrap();
         let numbers = words.map(|word| word.replace('.', "").parse::<u16>().unwrap());
-        assert_eq!(edition.value[..], numbers.collect::<Vec<_>>(), "{line}");
-        assert_eq!(edition.governs_from, day(i64::from(edition.param), 1, 1));
+        assert_eq!(found.standards[..], numbers.collect::<Vec<_>>(), "{line}");
+        rows += 1;
     }
-    assert!(rows.next().is_none());
+    // Four numbers in each of these lines, but the rule of 2026 printed three of 2025 as they were.
+    assert_eq!(pack.editions().len(), rows * 4 - 3);
+    let all = pack.editions().iter();
+    assert!(all.clone().all(|one| one.starts() < one.until.unwrap()));
+    assert_eq!(all.filter(|one| !one.supersedes.is_empty()).count(), 1);
 }
 
 #[test]
 fn nobody_reads_a_rule_before_it_is_published() {
-    let book = standards();
-    let made = day(2026, 3, 1);
-    let print = day(2026, 4, 1);
-    // On the day before the rule was printed nobody could know what the gallons of March 2026 would owe. From that day on everybody could.
-    let before = UtcInstant(print.0 - 1);
-    assert_eq!(
-        book.at(&2026, made, before),
-        Err(RuleError::NotYetKnown(2026, print))
-    );
-    let known = book.at(&2026, made, print).unwrap();
-    assert_eq!(known.value, [79, 524, 642, 1550]);
+    let pack = pack().unwrap();
+    let missing = || NoRule::Missing(Proposition::new("RFS", "US", "cellulosic"));
+    // Nobody can say when on its day the rule was printed. Before that day was over nobody goes by it, and afterwards everybody can.
+    let known = after(day(2026, 4, 1));
+    let before = UtcInstant(known.0 - 1);
+    assert_eq!(law(&pack, 2026, before), Err(missing()));
+    let found = law(&pack, 2026, known).unwrap();
+    assert_eq!(found.standards, [79, 524, 642, 1550]);
+    assert_eq!(found.sources.len(), 1);
+    assert!(found.sources[0].starts_with("91 FR 16388"));
     // The first number of 2025 was lowered after the year was over and before it had to be settled. So it matters who asks when, and not when the gallons were made.
-    let made = day(2025, 5, 1);
-    let then = book.at(&2025, made, before).unwrap();
-    let now = book.at(&2025, made, print).unwrap();
-    assert_eq!((then.value[0], now.value[0]), (81, 71));
-    assert!(now.source.starts_with("91 FR 16388"));
-    // What the book does not have is no zero, and nobody made gallons of 2026 in 2025.
-    assert_eq!(book.at(&2019, made, print), Err(RuleError::Missing(2019)));
-    let early = UtcInstant(day(2026, 1, 1).0 - 1);
-    let first = day(2026, 1, 1);
-    assert_eq!(
-        book.at(&2026, early, print),
-        Err(RuleError::NotYetGoverned(2026, first))
-    );
-    assert!(book.at(&2026, first, print).is_ok());
-}
-
-#[test]
-fn a_proposal_never_governs_and_a_later_rule_does() {
-    let one = |value, published, governs_from, status| Edition {
-        param: "toy",
-        value,
-        published,
-        governs_from,
-        status,
-        source: "made up",
-    };
-    let first = one(1, day(2025, 1, 1), day(2025, 2, 1), Status::Final);
-    let proposal = one(2, day(2026, 1, 1), day(2026, 1, 1), Status::Proposed);
-    let second = one(3, day(2026, 2, 1), day(2026, 7, 1), Status::Final);
-    let correction = one(4, day(2026, 3, 1), day(2026, 7, 1), Status::Final);
-    let book = Rulebook::new([
-        correction.clone(),
-        proposal.clone(),
-        second.clone(),
-        first.clone(),
-    ])
-    .unwrap();
-    let at = |done, known| book.at(&"toy", done, known).unwrap().value;
-    let (june, july) = (day(2026, 6, 30), day(2026, 7, 1));
-    assert_eq!(at(july, day(2026, 1, 15)), 1);
-    assert_eq!(at(july, day(2026, 2, 15)), 3);
-    assert_eq!(at(july, day(2026, 3, 15)), 4);
-    assert_eq!(at(june, day(2026, 3, 15)), 1);
-    let only = Rulebook::new([proposal]).unwrap();
-    assert_eq!(only.at(&"toy", july, july), Err(RuleError::Missing("toy")));
-    let twice = one(9, second.published, second.governs_from, Status::Final);
-    assert_eq!(Rulebook::new([second, twice]), Err(BookError::Twice("toy")));
-    let nameless = Edition {
-        source: " ",
-        ..first
-    };
-    assert_eq!(Rulebook::new([nameless]), Err(BookError::NoSource("toy")));
+    let then = law(&pack, 2025, before).unwrap();
+    let now = law(&pack, 2025, known).unwrap();
+    assert_eq!(then.standards, [81, 315, 431, 1313]);
+    assert_eq!(now.standards, [71, 315, 431, 1313]);
+    assert_eq!((then.sources.len(), now.sources.len()), (1, 2));
+    assert!(now.sources[0].starts_with("91 FR 16388"));
+    // What the pack does not have is no zero, in its calendar or out of it.
+    for year in [0, 2019, 2024, 2028, u16::MAX] {
+        assert_eq!(law(&pack, year, known), Err(missing()), "{year}");
+    }
 }
 
 /// What it would cost if each of the four categories were paid for on its own.
@@ -159,9 +126,9 @@ fn the_plans_two_worked_examples_come_out() {
     // Paying for each category on its own comes to $16.51, which is 1.77 times as much.
     assert_eq!(four_times(owed, TOY) * 42 / 100, 16_506_000);
 
-    let real = standards();
-    let end = day(2026, 12, 31);
-    let owed = real.at(&2026, end, end).unwrap().value;
+    let owed = law(&pack().unwrap(), 2026, day(2026, 12, 31))
+        .unwrap()
+        .standards;
     let card = Prices {
         d4: 19_500,
         d6: 17_900,
@@ -194,32 +161,81 @@ impl Dice {
 
     fn prices(&mut self, sides: u64) -> Prices {
         let mut price = || self.below(sides) as i32;
-        let [d3, d4, d5, d6, d7] = std::array::from_fn(|_| price());
+        let [d3, d4, d5, d6, d7, waiver] = std::array::from_fn(|_| price());
         let d7 = (self.below(2) == 0).then_some(d7);
-        Prices { d3, d4, d5, d6, d7 }
+        let waiver = (self.below(2) == 0).then_some(waiver);
+        Prices {
+            d3,
+            d4,
+            d5,
+            d6,
+            d7,
+            waiver,
+        }
     }
 }
 
-/// The least that any purchase of up to three RINs of each use costs, found by trying them all.
-fn tried(owed: Standards, prices: Prices) -> i64 {
-    let mut least = i64::MAX;
-    for number in 0..4u32.pow(7) {
-        let mut met = [0u16; 4];
-        let mut cost = Some(0);
-        for (place, code) in Use::ALL.into_iter().enumerate() {
-            let rins = (number >> (2 * place)) & 3;
-            if rins == 0 {
-                continue;
-            }
-            for (sum, serves) in met.iter_mut().zip(code.serves()) {
-                *sum += rins as u16 * u16::from(serves);
-            }
-            cost = cost
-                .zip(prices.of(code))
-                .map(|(sum, price)| sum + i64::from(price) * i64::from(rins));
+/// The determinant of four columns, by the first row of what is left of them.
+fn determinant(columns: &[Vec<i128>]) -> i128 {
+    let [first, rest @ ..] = columns else {
+        return 1;
+    };
+    let minor = |row: usize| {
+        let keep = |column: &Vec<i128>| {
+            let mut left = column.clone();
+            left.remove(row);
+            left
+        };
+        determinant(&rest.iter().map(keep).collect::<Vec<_>>())
+    };
+    let signed = |row: usize| {
+        if row.is_multiple_of(2) {
+            first[row]
+        } else {
+            -first[row]
         }
-        if met.iter().zip(owed).all(|(met, owed)| *met >= owed) {
-            least = least.min(cost.unwrap_or(i64::MAX));
+    };
+    let rows = (0..first.len()).filter(|row| first[*row] != 0);
+    rows.map(|row| signed(row) * minor(row)).sum()
+}
+
+/// The least cost at any corner of the linear program: four of its columns, among them what is bought beyond each category's need, and the one solution that they have. If there
+/// is a cheapest purchase, one of the corners is one.
+fn least_at_a_corner(owed: Standards, prices: Prices) -> i128 {
+    let mut columns: Vec<(Vec<i128>, i128)> = Vec::new();
+    for code in Use::ALL {
+        if let Some(price) = prices.of(code) {
+            columns.push((code.serves().map(i128::from).to_vec(), price.into()));
+        }
+    }
+    for category in 0..4 {
+        let beyond = (0..4).map(|row| -i128::from(row == category));
+        columns.push((beyond.collect(), 0));
+    }
+    let owed: Vec<i128> = owed.into_iter().map(i128::from).collect();
+    let mut least = i128::MAX;
+    for chosen in 0_u32..1 << columns.len() {
+        if chosen.count_ones() != 4 {
+            continue;
+        }
+        let some = (0..columns.len()).filter(|place| chosen >> place & 1 == 1);
+        let some: Vec<_> = some.map(|place| &columns[place]).collect();
+        let matrix: Vec<Vec<i128>> = some.iter().map(|one| one.0.clone()).collect();
+        let size = determinant(&matrix);
+        // This is why no fraction is ever needed.
+        assert!((-1..=1).contains(&size), "{matrix:?}");
+        if size == 0 {
+            continue;
+        }
+        let bought = (0..4).map(|place| {
+            let mut other = matrix.clone();
+            other[place].clone_from(&owed);
+            determinant(&other) * size
+        });
+        let bought: Vec<i128> = bought.collect();
+        if bought.iter().all(|rins| *rins >= 0) {
+            let cost = bought.iter().zip(&some).map(|(rins, one)| rins * one.1);
+            least = least.min(cost.sum());
         }
     }
     least
@@ -228,18 +244,30 @@ fn tried(owed: Standards, prices: Prices) -> i64 {
 #[test]
 fn nothing_cheaper_is_found_by_trying_everything() {
     let mut dice = Dice(139);
-    let mut sevens = 0;
-    for _ in 0..400 {
-        // Any four numbers, also ones that no law would write, such as a total below the advanced one.
-        let owed: Standards = std::array::from_fn(|_| dice.below(4) as u16);
-        let prices = dice.prices(6);
+    let (mut sevens, mut credits) = (0, 0);
+    for round in 0..1_000 {
+        // Any four numbers, also ones that no law would write, such as a total below the advanced one. Small ones first, where many purchases cost the same.
+        let (rins, cents) = if round < 500 {
+            (4, 6)
+        } else {
+            (1 << 16, 1 << 31)
+        };
+        let owed: Standards = std::array::from_fn(|_| dice.below(rins) as u16);
+        let prices = dice.prices(cents);
         let found = cheapest(owed, prices).unwrap();
-        assert_eq!(found.cost, tried(owed, prices), "{owed:?} {prices:?}");
+        let least = least_at_a_corner(owed, prices);
+        assert_eq!(i128::from(found.cost), least, "{owed:?} {prices:?}");
         assert!(found.proved(owed, prices), "{owed:?} {prices:?} {found:?}");
-        let seven = |buy: &(Use, u32)| buy.0 >= Use::D7AsCellulosic;
-        sevens += usize::from(found.buys.iter().any(seven));
+        let has = |wanted: fn(&Use) -> bool| found.buys.iter().any(|buy| wanted(&buy.0));
+        sevens += usize::from(has(|code| {
+            (Use::D7AsCellulosic..=Use::D7AsAdvanced).contains(code)
+        }));
+        credits += usize::from(has(|code| *code == Use::WaiverCredit));
     }
-    assert!(sevens > 50, "D7 was bought in {sevens} cases only");
+    assert!(
+        sevens > 100 && credits > 50,
+        "{sevens} with D7, {credits} with credits"
+    );
 }
 
 #[test]
@@ -263,6 +291,7 @@ fn each_part_of_the_proof_is_needed() {
         d5: 3,
         d6: 1,
         d7: None,
+        waiver: None,
     };
     let of = |code, rins, cost, worth| Cheapest {
         buys: vec![(code, rins)],
@@ -298,17 +327,9 @@ fn each_part_of_the_proof_is_needed() {
 #[test]
 fn a_price_below_nothing_is_refused_and_nothing_itself_is_a_price() {
     let below = Prices { d6: -100, ..TOY };
-    assert_eq!(
-        cheapest([60, 450, 600, 1400], below),
-        Err(PriceOutsideDomain(Use::D6))
-    );
-    let free = Prices {
-        d3: 0,
-        d4: 0,
-        d5: 0,
-        d6: 0,
-        d7: None,
-    };
+    let why = cheapest([60, 450, 600, 1400], below).unwrap_err();
+    assert_eq!((why.code, why.said.as_str()), (Use::D6, "-0.01"));
+    let free = Prices::usd(["0"; 4], None, None).unwrap();
     assert_eq!(cheapest([60, 450, 600, 1400], free).unwrap().cost, 0);
 }
 
@@ -317,32 +338,53 @@ const NOTHING: Parts = [0; 4];
 const GALLONS: u64 = 1_000_000;
 const OWED: Standards = [79, 524, 642, 1550];
 
-fn lot(code: Code, year: u16, rins: u64) -> Lot {
-    Lot { code, year, rins }
+fn lot(code: Code, year: u16, rins: u64) -> (RinLotId, u64) {
+    let number = 1;
+    (RinLotId { year, code, number }, rins)
 }
 
 /// All of a lot, counted toward everything that its code serves.
-fn all(lots: &[Lot], place: usize) -> Retired {
-    let toward = match lots[place].code {
-        Code::D3 | Code::D7 => Use::D3.serves(),
-        Code::D4 => Use::D4.serves(),
-        Code::D5 => Use::D5.serves(),
-        Code::D6 => Use::D6.serves(),
+fn all((lot, rins): (RinLotId, u64)) -> Retired {
+    let toward = match lot.code {
+        Code::D7 => Use::D7AsCellulosic.serves(),
+        code => code.serves(),
     };
-    Retired {
-        lot: place,
-        rins: lots[place].rins,
-        toward,
-    }
+    Retired { lot, rins, toward }
 }
 
-fn every(lots: &[Lot]) -> Vec<Retired> {
-    (0..lots.len()).map(|place| all(lots, place)).collect()
+/// The account after a year with these lots, or why it cannot be closed.
+fn settle(
+    year: u16,
+    standards: Standards,
+    gallons: u64,
+    carried: Parts,
+    lots: &[(RinLotId, u64)],
+    retired: &[Retired],
+) -> Result<RfsAccount, Breach> {
+    let mut account = RfsAccount::starting(year, carried);
+    for (lot, rins) in lots {
+        account.buy(*lot, *rins).unwrap();
+    }
+    let law = Law {
+        year,
+        standards,
+        sources: Vec::new(),
+    };
+    account.open(&law, gallons).unwrap();
+    account.retire(retired).map_err(|why| why.breach)?;
+    let short = account.close().map_err(|why| why.breach)?;
+    assert_eq!((account.carried(), account.year()), (short, year + 1));
+    Ok(account)
 }
 
 /// What is short after a year of `GALLONS`, or why it cannot be closed.
-fn short(year: u16, carried: Parts, lots: &[Lot], retired: &[Retired]) -> Result<Parts, Breach> {
-    settle(year, OWED, GALLONS, carried, lots, retired).map(|closed| closed.short)
+fn short(
+    year: u16,
+    carried: Parts,
+    lots: &[(RinLotId, u64)],
+    retired: &[Retired],
+) -> Result<Parts, Breach> {
+    settle(year, OWED, GALLONS, carried, lots, retired).map(|account| account.carried())
 }
 
 #[test]
@@ -357,10 +399,7 @@ fn a_fifth_may_be_a_year_old_and_not_one_more() {
         toward[category] = true;
         let year = |old: u64| {
             let lots = [lot(code, 2026, rins - old), lot(code, 2025, old)];
-            let retired = [0, 1].map(|place| Retired {
-                toward,
-                ..all(&lots, place)
-            });
+            let retired = lots.map(|one| Retired { toward, ..all(one) });
             short(2026, NOTHING, &lots, &retired).map(|short| short[category])
         };
         assert_eq!(year(0), Ok(0));
@@ -371,37 +410,31 @@ fn a_fifth_may_be_a_year_old_and_not_one_more() {
 
 #[test]
 fn a_rin_is_good_for_its_year_or_the_next_and_for_one_of_them() {
-    let used = |year| {
-        let lots = [lot(Code::D6, 2026, 20)];
-        settle(year, OWED, GALLONS, NOTHING, &lots, &every(&lots))
-    };
+    let six = lot(Code::D6, 2026, 20);
+    let used = |year| settle(year, OWED, GALLONS, NOTHING, &[six], &[all(six)]);
     let left = [7_900, 52_400, 64_200, 154_980].map(|k| k * PARTS);
-    assert_eq!(used(2026).unwrap().short, left);
-    assert_eq!(used(2027).unwrap().short, left);
-    assert_eq!(used(2028), Err(Breach::Vintage(0)));
-    assert_eq!(used(2025), Err(Breach::Vintage(0)));
+    assert_eq!(used(2026).unwrap().carried(), left);
+    assert_eq!(used(2027).unwrap().carried(), left);
+    assert_eq!(used(2028), Err(Breach::Vintage(six.0)));
+    assert_eq!(used(2025), Err(Breach::Vintage(six.0)));
     // What a year used up is not there for the next one.
-    let lots = [lot(Code::D6, 2026, 20)];
     let half = Retired {
         rins: 13,
-        ..all(&lots, 0)
+        ..all(six)
     };
-    let nobody = [0; 4];
-    let closed = settle(2026, nobody, GALLONS, NOTHING, &lots, &[half]).unwrap();
-    assert_eq!(
-        closed,
-        Closed {
-            short: NOTHING,
-            lots: vec![lot(Code::D6, 2026, 7)]
-        }
-    );
-    let next = |rins| {
-        let retired = [Retired { rins, ..half }];
-        let lots = &closed.lots;
-        settle(2027, OWED, GALLONS, NOTHING, lots, &retired).map(|closed| closed.lots[0].rins)
+    let mut account = settle(2026, [0; 4], GALLONS, NOTHING, &[six], &[half]).unwrap();
+    assert_eq!(account.carried(), NOTHING);
+    assert_eq!(account.lots()[&six.0], 7);
+    let law = Law {
+        year: 2027,
+        standards: OWED,
+        sources: Vec::new(),
     };
-    assert_eq!(next(7), Ok(0));
-    assert_eq!(next(8), Err(Breach::Twice(0)));
+    account.open(&law, GALLONS).unwrap();
+    let why = account.retire(&[Retired { rins: 8, ..half }]).unwrap_err();
+    assert_eq!(why.breach, Breach::NotHeld(six.0));
+    account.retire(&[Retired { rins: 7, ..half }]).unwrap();
+    assert_eq!(account.lots()[&six.0], 0);
 }
 
 #[test]
@@ -411,25 +444,21 @@ fn a_year_may_end_short_once() {
     for (category, rins) in whole.into_iter().enumerate() {
         // Each category is met with RINs of its own, and one of them lacks a hundred.
         let year = |year: u16, carried: Parts, lack: u64, more: u64| {
-            let lots: Vec<Lot> = codes
-                .into_iter()
-                .zip(whole)
-                .map(|(code, rins)| lot(code, year, rins + 100))
-                .collect();
-            let retired: Vec<Retired> = (0..4)
-                .map(|place| {
-                    let mut toward = [false; 4];
-                    toward[place] = true;
-                    let here = place == category;
-                    let rins = whole[place] - if here { lack } else { 0 };
-                    let rins = rins + if here { more } else { 0 };
-                    Retired {
-                        lot: place,
-                        rins,
-                        toward,
-                    }
-                })
-                .collect();
+            let mut lots = Vec::new();
+            let mut retired = Vec::new();
+            for (place, (code, rins)) in codes.into_iter().zip(whole).enumerate() {
+                let one = lot(code, year, rins + 100);
+                let mut toward = [false; 4];
+                toward[place] = true;
+                let here = place == category;
+                let rins = if here { rins - lack + more } else { rins };
+                lots.push(one);
+                retired.push(Retired {
+                    rins,
+                    toward,
+                    ..all(one)
+                });
+            }
             short(year, carried, &lots, &retired)
         };
         let first = year(2026, NOTHING, 100, 0).unwrap();
@@ -450,26 +479,25 @@ fn a_rin_is_spent_once_and_a_d7_must_choose() {
     // One RIN each of cellulosic biofuel and of diesel, and two in all, for one gallon.
     let both = [10_000, 10_000, 20_000, 20_000];
     let lots = [lot(Code::D7, 2026, 1), lot(Code::D5, 2026, 1)];
-    let as_cellulosic = all(&lots, 0);
-    let five = all(&lots, 1);
+    let [as_cellulosic, five] = lots.map(all);
     let close = |retired: &[Retired]| {
-        settle(2026, both, 1, NOTHING, &lots, retired).map(|closed| closed.short)
+        settle(2026, both, 1, NOTHING, &lots, retired).map(|account| account.carried())
     };
     let twice = Retired {
         toward: [true; 4],
         ..as_cellulosic
     };
-    assert_eq!(close(&[twice, five]), Err(Breach::BothWays(0)));
+    assert_eq!(close(&[twice, five]), Err(Breach::BothWays(lots[0].0)));
     assert_eq!(
         close(&[as_cellulosic, five, as_cellulosic]),
-        Err(Breach::Twice(0))
+        Err(Breach::NotHeld(lots[0].0))
     );
     let wrong = Retired {
         toward: Use::D4.serves(),
         ..five
     };
     let ineligible = Breach::Ineligible {
-        lot: 1,
+        lot: lots[1].0,
         category: 1,
     };
     assert_eq!(close(&[as_cellulosic, wrong]), Err(ineligible));
@@ -480,8 +508,13 @@ fn a_rin_is_spent_once_and_a_d7_must_choose() {
     };
     assert_eq!(close(&[as_cellulosic, five]), Ok([0, PARTS, 0, 0]));
     assert_eq!(close(&[as_diesel, five]), Ok([PARTS, 0, 0, 0]));
-    let nowhere = Retired { lot: 2, ..five };
-    assert_eq!(close(&[nowhere]), Err(Breach::NoSuchLot(2)));
+    let nowhere = lot(Code::D5, 2025, 1);
+    assert_eq!(close(&[all(nowhere)]), Err(Breach::NotHeld(nowhere.0)));
+    // Two of them, each counted its own way, serve both.
+    let pair = [lot(Code::D7, 2026, 2)];
+    let ways = [as_cellulosic, as_diesel];
+    let done = settle(2026, both, 1, NOTHING, &pair, &ways).unwrap();
+    assert_eq!(done.carried(), NOTHING);
 }
 
 #[test]
@@ -490,34 +523,31 @@ fn what_is_bought_cheapest_also_settles_the_year() {
     for _ in 0..2_000 {
         let mut owed: Standards = std::array::from_fn(|_| dice.below(2_000) as u16);
         owed.sort_unstable();
-        let found = cheapest(owed, dice.prices(40_000)).unwrap();
+        let rins_only = Prices {
+            waiver: None,
+            ..dice.prices(40_000)
+        };
+        let found = cheapest(owed, rins_only).unwrap();
         // For 10,000 gallons each number of a standard is one RIN.
-        let lots: Vec<Lot> = found
-            .buys
-            .iter()
-            .map(|(code, rins)| {
-                let code = match code {
-                    Use::D3 => Code::D3,
-                    Use::D4 => Code::D4,
-                    Use::D5 => Code::D5,
-                    Use::D6 => Code::D6,
-                    Use::D7AsCellulosic | Use::D7AsDiesel | Use::D7AsAdvanced => Code::D7,
-                };
-                lot(code, 2026, u64::from(*rins))
-            })
-            .collect();
-        let retired: Vec<Retired> = found
-            .buys
-            .iter()
-            .enumerate()
-            .map(|(place, (code, rins))| Retired {
-                lot: place,
-                rins: u64::from(*rins),
-                toward: code.serves(),
-            })
-            .collect();
-        let closed = settle(2026, owed, 10_000, NOTHING, &lots, &retired).unwrap();
-        assert_eq!(closed.short, NOTHING);
-        assert!(closed.lots.iter().all(|lot| lot.rins == 0));
+        let buys = found.buys.iter().enumerate();
+        let bought = buys.map(|(place, (code, rins))| {
+            let kind = match code {
+                Use::D3 => Code::D3,
+                Use::D4 => Code::D4,
+                Use::D5 => Code::D5,
+                Use::D6 => Code::D6,
+                Use::D7AsCellulosic | Use::D7AsDiesel | Use::D7AsAdvanced => Code::D7,
+                Use::WaiverCredit => unreachable!("nobody offers one"),
+            };
+            let (mut lot, rins) = lot(kind, 2026, u64::from(*rins));
+            lot.number = place as u32;
+            let toward = code.serves();
+            ((lot, rins), Retired { lot, rins, toward })
+        });
+        let (lots, retired): (Vec<_>, Vec<_>) = bought.unzip();
+        let done = settle(2026, owed, 10_000, NOTHING, &lots, &retired).unwrap();
+        assert_eq!(done.carried(), NOTHING);
+        assert!(done.lots().values().all(|rins| *rins == 0));
+        assert_eq!(done.retired().len(), retired.len());
     }
 }

@@ -7,10 +7,9 @@ use super::hours::Works;
 use super::managers::Played;
 use super::outside::quoted;
 use super::plant::{FG_PER_TON, STOCKS, makes_fg};
-use forl_rulebook::Edition;
 use forl_rulebook::rfs::{
-    BARREL, CATEGORIES, Cheapest, MOTOR_DIESEL_SULFUR_PPM, PARTS, Prices, Standards, cheapest,
-    obligation, standards,
+    self, BARREL, CATEGORIES, Cheapest, Law, MOTOR_DIESEL_SULFUR_PPM, PARTS, Prices, cheapest,
+    obligation,
 };
 use forl_types::UtcInstant;
 
@@ -24,6 +23,7 @@ pub const CARD: Prices = Prices {
     d5: 19_500,
     d6: 17_900,
     d7: None,
+    waiver: None,
 };
 
 const SULFUR: usize = 16;
@@ -67,20 +67,14 @@ pub fn gallons(made_fg: [u128; 2]) -> u64 {
 }
 
 /// The standards for the gallons of a year, by all that the rulebook knows of them.
-pub fn law(year: u64) -> Result<Edition<u16, Standards>, String> {
+pub fn law(year: u64) -> Result<Law, String> {
     let short = u16::try_from(year).map_err(|error| format!("{year}: {error}"))?;
-    let last = UtcInstant(i64::MAX);
-    let book = standards();
-    let edition = book.at(&short, last, last).map_err(|why| why.to_string())?;
-    Ok(edition.clone())
+    let pack = rfs::pack().map_err(|why| why.to_string())?;
+    rfs::law(&pack, short, UtcInstant(i64::MAX)).map_err(|why| format!("{year}: {why}"))
 }
 
 /// What a played month owes under a year's law.
-pub fn month(
-    works: &Works,
-    played: &Played,
-    law: &Edition<u16, Standards>,
-) -> Result<Owed, String> {
+pub fn month(works: &Works, played: &Played, law: &Law) -> Result<Owed, String> {
     let stock = |name| STOCKS.iter().position(|stock| stock.name == name);
     let gasoline = stock("gasoline").ok_or("no tank for gasoline")?;
     let diesel = stock("diesel").ok_or("no tank for diesel")?;
@@ -113,7 +107,7 @@ pub fn month(
         made_fg,
         gasoline_sulfur_ppm,
         gallons: gallons(made_fg),
-        cheapest: cheapest(law.value, CARD).map_err(|why| why.to_string())?,
+        cheapest: cheapest(law.standards, CARD).map_err(|why| why.to_string())?,
     })
 }
 
@@ -123,9 +117,9 @@ pub fn usd_a_ton(cheapest: &Cheapest) -> f64 {
     cheapest.micro_usd_a_barrel() as f64 / 1e6 * barrels
 }
 
-pub fn told(month: u64, manager: &str, law: &Edition<u16, Standards>, owed: &Owed) -> String {
+pub fn told(month: u64, manager: &str, law: &Law, owed: &Owed) -> String {
     let tons = owed.made_fg.map(|fg| fg as f64 / FG_PER_TON as f64);
-    let parts = obligation(law.value, owed.gallons, [0; 4]);
+    let parts = obligation(law.standards, owed.gallons, [0; 4]);
     let rins = CATEGORIES
         .iter()
         .zip(parts)
@@ -139,8 +133,8 @@ pub fn told(month: u64, manager: &str, law: &Edition<u16, Standards>, owed: &Owe
         "{{\"month\":{month},\"rins\":{},\"year\":{},\"rule\":{},\"gasoline_t\":{:.1},\"gasoline_sulfur_ppm\":{:.0},\"motor_diesel_t\":{:.1},\"gallons\":{},\
          \"owes\":{{{}}},\"buys\":[{}],\"cost_usd\":{}.{:02},\"usd_a_barrel\":{:.6},\"home_must_pay_more_usd_a_ton\":{:.2}}}",
         quoted(manager),
-        law.param,
-        quoted(law.source),
+        law.year,
+        quoted(&law.sources.join("; ")),
         tons[0],
         owed.gasoline_sulfur_ppm,
         tons[1],
