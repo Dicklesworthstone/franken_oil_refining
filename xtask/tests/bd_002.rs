@@ -1,9 +1,13 @@
 //! BD-002: the two durable stores that the archive register names, and what the tool refuses in their place. The real
 //! `scripts/archive/forl_archive.py` runs on copies of the live register. `scripts/archive/test_bd_002.py` has the cases that need folders on two disks.
 
+#[path = "support/scratch.rs"]
+mod scratch;
+
 use forl_src::ArchiveRegister;
+use scratch::Scratch;
 use serde_json::Value;
-use std::path::{Path, PathBuf};
+use std::path::Path;
 use std::process::{Command, Output};
 
 const REGISTER: &str = "registries/archive_snapshots.toml";
@@ -19,11 +23,18 @@ fn live() -> String {
     text.replace("/home/ubuntu/forl-archive-mounts/", "/forl-bd002-nowhere/")
 }
 
-fn work(tag: &str) -> PathBuf {
-    let folder = std::env::temp_dir().join(format!("forl-bd002-{}-{tag}", std::process::id()));
-    let _ = std::fs::remove_dir_all(&folder);
-    std::fs::create_dir_all(&folder).unwrap();
-    folder
+fn work(tag: &str) -> Scratch {
+    Scratch::new(&format!("bd002-{tag}"))
+}
+
+/// The folders of these tests once stood on the gate's host by the thousand.
+#[test]
+fn the_folder_of_a_test_goes_with_it() {
+    let folder = work("gone");
+    std::fs::write(folder.join("file"), "left").unwrap();
+    let path = folder.to_path_buf();
+    drop(folder);
+    assert!(!path.exists());
 }
 
 fn tool(verb: &str, folder: &Path, register: &str, more: &[&str]) -> (Option<i32>, Value) {

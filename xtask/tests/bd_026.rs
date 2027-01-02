@@ -1,7 +1,11 @@
 //! BD-026: the two lanes, their budgets and their receipts. The tests run the real `scripts/gate/lane.py` and the real xtask on small jobs.
 
+#[path = "support/scratch.rs"]
+mod scratch;
+
+use scratch::Scratch;
 use serde_json::Value;
-use std::path::{Path, PathBuf};
+use std::path::Path;
 use std::process::{Command, Output};
 
 const COMMIT: &str = "0123456789abcdef0123456789abcdef01234567";
@@ -13,11 +17,8 @@ fn root() -> &'static Path {
     Path::new(env!("CARGO_MANIFEST_DIR")).parent().unwrap()
 }
 
-fn work(tag: &str) -> PathBuf {
-    let folder = std::env::temp_dir().join(format!("forl-bd026-{}-{tag}", std::process::id()));
-    let _ = std::fs::remove_dir_all(&folder);
-    std::fs::create_dir_all(&folder).unwrap();
-    folder
+fn work(tag: &str) -> Scratch {
+    Scratch::new(&format!("bd026-{tag}"))
 }
 
 fn lane(args: &[&str]) -> Output {

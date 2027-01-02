@@ -1,8 +1,12 @@
 //! BD-027 acceptance tests for `xtask loc`, `registries/loc_budget.toml`, bead-size lint,
 //! `CapHit` / `CeilingHit` receipts (X2 #31), P1 S1 G02-Q2 validation, and `xtask check-scope` (L-9).
 
+#[path = "support/scratch.rs"]
+mod scratch;
+
 use forl_registry::RegistrySchema;
 use forl_registry::schemas::LocBudget;
+use scratch::Scratch;
 use serde_json::Value;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Output};
@@ -19,11 +23,8 @@ fn repo_root() -> PathBuf {
         .to_path_buf()
 }
 
-fn work_dir(tag: &str) -> PathBuf {
-    let p = std::env::temp_dir().join(format!("forl-bd027-{}-{}", std::process::id(), tag));
-    let _ = std::fs::remove_dir_all(&p);
-    std::fs::create_dir_all(&p).unwrap();
-    p
+fn work_dir(tag: &str) -> Scratch {
+    Scratch::new(&format!("bd027-{tag}"))
 }
 
 fn run_xtask(args: &[&str]) -> Output {
