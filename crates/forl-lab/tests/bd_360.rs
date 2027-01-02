@@ -1,60 +1,25 @@
 //! BD-360: the protocols of D5191, D4737, D613 and D6890 report what was measured and what is registered, each under its own key, and say
-//! nothing where they do not reach. The measured numbers are in `tests/fixtures/bd_360/measured`, each with its source.
+//! nothing where they do not reach. The measured numbers are in `tests/fixtures/bd_360/measured`, each with its source, and the blends that
+//! `forl-tankage`'s ledger made are in `tests/fixtures/bd_360/blends`.
+
+mod support;
 
 use forl_basis::{ComponentIx, ComponentKind, ComponentLayout};
 use forl_claim::{
-    Additive, Claim, EditionId, EvidenceLane, LabId, LaneSet, MeasurementStatus, MethodObservable,
-    MethodObservableKey, MethodResult, MethodStandard, ObservableQuantity, SampleConditioning,
-    SampleId, SubjectWorld, TestMethodId,
+    Additive, Claim, MeasurementStatus, MethodObservable, MethodResult, MethodStandard,
+    ObservableQuantity, SubjectWorld,
 };
 use forl_lab::protocol::{CetaneIndex, DryVapour, EngineNumber, Liquid, Liquids, VapourIndex};
-use forl_lab::{
-    Known, Knowns, LabError, Laboratory, MethodRow, Methods, Part, ProtocolModel, Sample, SealBook,
-    VirtualLab,
-};
-use forl_registry::schemas::{OracleCase, OracleQuantity, Oracles, TestMethodTable};
-use forl_registry::{Milestone, hydrate};
+use forl_lab::{Knowns, LabError, Laboratory, Part, ProtocolModel, Sample, SealBook, VirtualLab};
 use forl_stream::{AtomicWeights, MaterialAmount, StreamInventory};
-use forl_types::{
-    AxisStamp, C1Float, DependencyRef, Digest32, QuadTemporalStamp, ReferenceKind, RightsLabel,
-    SimTimeNs, SpeciesToken, TimeAxis, WorldId,
-};
-use std::collections::{BTreeMap, BTreeSet};
+use forl_types::{DependencyRef, Digest32, ReferenceKind, SimTimeNs, SpeciesToken};
+use std::collections::BTreeMap;
+use support::*;
 
-const TABLE: &str = include_str!("../../../registries/test_methods.toml");
-const ORACLES: &str = include_str!("../../../registries/oracles.toml");
+const DISTILLATES: &str =
+    include_str!("../../../tests/fixtures/bd_360/measured/venezuela_cetane.tsv");
+const WHOLE_OILS: &str = include_str!("../../../tests/fixtures/bd_360/measured/swri_cetane.tsv");
 const ETHANOL: &str = include_str!("../../../tests/fixtures/bd_360/measured/ethanol_d5191.tsv");
-const CONTROLS: &str = include_str!("../../../tests/fixtures/bd_360/measured/air_saturated.tsv");
-
-const KPA_PER_PSI: f64 = 6.894_757;
-const LATE: (u16, Option<&str>, u8, &str) = (510, Some("prediction_receipt_late"), 3, "forl-lab");
-const MISMATCH: (u16, Option<&str>, u8, &str) =
-    (113, Some("method_observable_mismatch"), 3, "forl-lab");
-
-fn method(standard: MethodStandard) -> TestMethodId {
-    let edition = format!("{}-fixture", standard.designation());
-    TestMethodId::new(standard, EditionId::parse(&edition).unwrap()).unwrap()
-}
-
-fn key(standard: MethodStandard) -> MethodObservableKey {
-    MethodObservableKey::new(method(standard), standard.reports()).unwrap()
-}
-
-fn lab(models: Vec<Box<dyn ProtocolModel>>) -> Laboratory {
-    let table = hydrate::<TestMethodTable>(Milestone::M1, TABLE.as_bytes()).unwrap();
-    let methods = Methods::read(table.methods.iter().map(|row| MethodRow {
-        standard: &row.standard,
-        edition: &row.edition,
-        quantity: &row.quantity,
-        needs: &row.needs,
-        excludes: &row.excludes,
-        limits: &row.limits,
-        digest: row.digest,
-    }));
-    let empty = Laboratory::new(methods.unwrap());
-    let all = models.into_iter().try_fold(empty, Laboratory::with);
-    all.unwrap()
-}
 
 /// The laboratory for diesel: the index from measured numbers, and both engines.
 fn diesel_lab() -> Laboratory {
@@ -68,12 +33,6 @@ fn diesel_lab() -> Laboratory {
 fn gasoline_lab() -> Laboratory {
     let model = VapourIndex::new(method(MethodStandard::AstmD5191)).unwrap();
     lab(vec![Box::new(model)])
-}
-
-fn known<const N: usize>(numbers: [(&'static str, f64); N]) -> Knowns {
-    let source = Digest32::of("test.source", b"one");
-    let with = |(name, value)| (name, Known { value, source });
-    numbers.into_iter().map(with).collect()
 }
 
 /// A material of components by their atoms (C, H, O) and how many µmol there are of each.
@@ -108,41 +67,9 @@ fn material(of: &[(&str, [u16; 3], i64)]) -> (ComponentLayout, StreamInventory) 
 }
 
 fn liquids(layout: &ComponentLayout, of: &[Liquid]) -> Liquids {
-    let weights = [
-        (1, 1_008_000),
-        (6, 12_011_000),
-        (7, 14_007_000),
-        (8, 15_999_000),
-        (16, 32_060_000),
-        (23, 50_941_500),
-        (28, 58_693_400),
-    ];
-    let weights = AtomicWeights::new(Digest32::of("test.weights", b"one"), &weights).unwrap();
     let cards = of.iter().enumerate();
     let cards = cards.map(|(at, liquid)| (ComponentIx(at as u32), *liquid));
-    Liquids::new(layout.clone(), weights, cards.collect()).unwrap()
-}
-
-fn sample(material: &StreamInventory) -> Sample<'_> {
-    let axis = TimeAxis::Sim(WorldId::parse("world-test-1").unwrap());
-    let at = SimTimeNs;
-    let time = QuadTemporalStamp::new(axis, (at(0), at(1)), None, at(1), at(1), None);
-    Sample {
-        id: SampleId::parse("TK-104.S1").unwrap(),
-        material,
-        conditioning: SampleConditioning {
-            air_saturated: true,
-            holds: BTreeSet::new(),
-        },
-        known: Knowns::new(),
-        parts: Vec::new(),
-        subject: "REF-1/TK-104".into(),
-        world: SubjectWorld::Archetype("REF-1".into()),
-        lanes: LaneSet::singleton(EvidenceLane::ArchetypeSimulated),
-        rests_on: Vec::new(),
-        rights: RightsLabel::default(),
-        time: AxisStamp::Sim(time.unwrap()),
-    }
+    Liquids::new(layout.clone(), support::weights(), cards.collect()).unwrap()
 }
 
 /// A diesel whose four numbers give ORC-09's second answer, blended from two parts with their own engine numbers.
@@ -157,12 +84,7 @@ fn diesel(material: &StreamInventory) -> Sample<'_> {
         ]),
     };
     Sample {
-        known: known([
-            ("density_15c_kg_m3", 840.0),
-            ("recovered_10_c", 220.0),
-            ("recovered_50_c", 270.0),
-            ("recovered_90_c", 330.0),
-        ]),
+        known: distilled([840.0, 220.0, 270.0, 330.0]),
         parts: vec![
             part("straight-run", 60_000.0, 52.0, 53.0),
             part("cycle-oil", 20_000.0, 24.0, 26.0),
@@ -173,33 +95,6 @@ fn diesel(material: &StreamInventory) -> Sample<'_> {
 
 fn nothing() -> StreamInventory {
     material(&[("C5H12", [5, 12, 0], 0)]).1
-}
-
-fn value(claim: &Claim<MethodObservable>) -> f64 {
-    let observable = &claim.body().value;
-    match observable.under(observable.key()).unwrap() {
-        MethodResult::InDomain { value, .. } => value.value(),
-        MethodResult::OutOfDomain { reason } => panic!("{reason}"),
-    }
-}
-
-/// Code, subcase, exit and raiser of a refusal.
-fn refused(error: &LabError) -> (u16, Option<&'static str>, u8, &'static str) {
-    let refusal = error.refusal().unwrap();
-    let (code, exit) = (refusal.code().value(), refusal.exit().value());
-    (code, refusal.subcase(), exit, refusal.raised_by())
-}
-
-/// The rows of a table of measurements: what stands under each name, as text.
-fn measured(table: &'static str) -> Vec<BTreeMap<&'static str, &'static str>> {
-    let mut lines = table.lines().filter(|line| !line.starts_with('#'));
-    let names: Vec<_> = lines.next().unwrap().split('\t').collect();
-    let row = |line: &'static str| names.iter().copied().zip(line.split('\t')).collect();
-    lines.map(row).collect()
-}
-
-fn number(row: &BTreeMap<&str, &str>, name: &str) -> f64 {
-    row[name].parse().unwrap()
 }
 
 /// A control liquid: its name, its card, its atoms, and the limits of its total pressure, kPa.
@@ -247,11 +142,6 @@ fn evaporated(of: &[(Liquid, [u16; 3], i64)]) -> (Claim<MethodObservable>, f64) 
     (claim.unwrap(), pressure)
 }
 
-/// The total pressure that the method's own equation made this dry equivalent of.
-fn total(dry: f64) -> f64 {
-    (dry + 3.78) / 0.965
-}
-
 #[test]
 fn control_liquids_come_out_within_the_limits_that_a_laboratory_checks() {
     let mut caught = Vec::new();
@@ -285,22 +175,8 @@ fn dvpe_vs_tvp_two_keys() {
     let [light, heavy] = [3_000_000, 7_000_000];
     let (claim, equilibrium) = evaporated(&[(pentane, five, light), (octane, eight, heavy)]);
 
-    // By hand: what stays liquid solves a quadratic equation for two components.
     let mol = [light, heavy].map(|umol| umol as f64 * 1e-6);
-    let cards = [pentane, octane];
-    let litre: f64 = mol
-        .iter()
-        .zip(cards)
-        .map(|(n, l)| n * l.g_per_mol / l.kg_m3)
-        .sum();
-    let [c, d] = cards.map(|l| l.kpa[1] * 4.0 * litre / (8.314_462_618 * 310.928));
-    let [n, m] = mol;
-    let (half, rest) = ((c + d - n - m) / 2.0, c * d - n * d - m * c);
-    let liquid = -half + (half * half - rest).sqrt();
-    let left = pentane.kpa[1] * n / (liquid + c) + octane.kpa[1] * m / (liquid + d);
-    let cold = (pentane.kpa[0] * n + octane.kpa[0] * m) / (n + m);
-    let wanted = 0.965 * (left + 0.0690 * (101.325 - cold)) - 3.78;
-    assert!(left < equilibrium - 0.4, "{left} of {equilibrium}");
+    let wanted = two_by_hand([pentane, octane], mol);
     let dry = value(&claim);
     assert!((dry - wanted).abs() < 1e-6, "{dry}, not {wanted}");
     assert!((dry - equilibrium).abs() > 0.5, "{dry} and {equilibrium}");
@@ -313,6 +189,54 @@ fn dvpe_vs_tvp_two_keys() {
     assert!(ObservableQuantity::named("equilibrium_kpa").is_none());
     let other = (body.value.under(&key(MethodStandard::AstmD613))).unwrap_err();
     assert_eq!(refused(&LabError::from(other)), MISMATCH);
+}
+
+/// The gasoline and the diesel that `forl-tankage`'s ledger blended come in as data: what is in the tank, and how many litres went into it. Nothing here asks
+/// the ledger, and the test of the gate makes the same blends with it.
+#[test]
+fn the_ledgers_blends_are_read_as_data() {
+    let components = Components::read();
+    let blends = components.blends();
+    let [gasoline, diesel] = &blends[..] else {
+        panic!("{} blends", blends.len())
+    };
+    let d4737 = method(MethodStandard::AstmD4737ProcA);
+    let engine = |standard| Box::new(EngineNumber::new(method(standard)).unwrap());
+    let lab = lab(vec![
+        Box::new(DryVapour::new(method(MethodStandard::AstmD5191), components.liquids()).unwrap()),
+        Box::new(CetaneIndex::of_cuts(d4737, components.liquids()).unwrap()),
+        engine(MethodStandard::AstmD613),
+        engine(MethodStandard::AstmD6890),
+    ]);
+    let says = |blend: &Blend, standard| {
+        let sample = components.drawn(blend.tank, &blend.stream, &blend.parts);
+        value(&lab.predict(&sample, &key(standard)).unwrap())
+    };
+
+    let dry = says(gasoline, MethodStandard::AstmD5191);
+    let pure = ["n-pentane", "iso-octane"].map(|name| components.of(name).1.liquid);
+    let mol: Vec<_> = components
+        .kilograms(&gasoline.stream)
+        .map(|(one, kg)| 1e3 * kg / one.liquid.g_per_mol)
+        .collect();
+    let wanted = two_by_hand(pure, [mol[0], mol[1]]);
+    assert!((dry - wanted).abs() < 1e-6, "{dry}, not {wanted}");
+
+    // Three numbers of one diesel, and each part counts for the engines by its litres.
+    let index = says(diesel, MethodStandard::AstmD4737ProcA);
+    let engines = [MethodStandard::AstmD613, MethodStandard::AstmD6890];
+    let engines = engines.map(|standard| says(diesel, standard));
+    let litres: f64 = diesel.parts.iter().map(|part| part.1).sum();
+    for (at, said) in engines.into_iter().enumerate() {
+        let of = |&(name, l): &(&str, f64)| l * components.of(name).1.engine.unwrap()[at];
+        let wanted = diesel.parts.iter().map(of).sum::<f64>() / litres;
+        assert!((said - wanted).abs() < 1e-9, "{said}, not {wanted}");
+        assert!((said - index).abs() > 0.5, "{said} and {index}");
+    }
+    println!(
+        "case {{\"dvpe_kpa\": {dry:.3}, \"cetane_index\": {index:.3}, \"cetane_number\": {:.3}, \"derived_cetane_number\": {:.3}}}",
+        engines[0], engines[1]
+    );
 }
 
 #[test]
@@ -403,40 +327,10 @@ fn ethanol_poured_in_by_itself_makes_the_same_blend() {
     assert!((pressed - total(said.value)).abs() < 1e-9, "{pressed}");
 }
 
-/// What ORC-09 gives and what it says of it.
-fn registered(at: usize) -> ([f64; 4], f64, f64) {
-    let mut rows = hydrate::<Oracles>(Milestone::M0, ORACLES.as_bytes()).unwrap();
-    let row = rows.oracles.remove("ORC-09").unwrap();
-    let OracleCase::Answers {
-        inputs,
-        answers,
-        within,
-        ..
-    } = &row.cases[at]
-    else {
-        panic!("ORC-09 has no answers")
-    };
-    let one = |of: &BTreeMap<String, OracleQuantity>, name: &str, unit: &str| {
-        assert_eq!(of[name].unit, unit, "{name}");
-        of[name].numbers[0].value()
-    };
-    let degrees = ["t10", "t50", "t90"].map(|name| one(inputs, name, "degC"));
-    let [ten, fifty, ninety] = degrees;
-    let density = 1e3 * one(inputs, "density", "g/mL");
-    let width = within.around(answers["cci"].numbers[0]).unwrap();
-    let cci = one(answers, "cci", "");
-    ([density, ten, fifty, ninety], cci, width)
-}
-
-fn index_of([density, ten, fifty, ninety]: [f64; 4]) -> f64 {
+fn index_of(numbers: [f64; 4]) -> f64 {
     let material = nothing();
     let sample = Sample {
-        known: known([
-            ("density_15c_kg_m3", density),
-            ("recovered_10_c", ten),
-            ("recovered_50_c", fifty),
-            ("recovered_90_c", ninety),
-        ]),
+        known: distilled(numbers),
         ..sample(&material)
     };
     let claim = diesel_lab().predict(&sample, &key(MethodStandard::AstmD4737ProcA));
@@ -617,6 +511,104 @@ fn an_index_from_cuts_is_that_of_their_own_distillation() {
     assert!(error.to_string().contains("liquid of a component"));
 }
 
+/// Density and the three temperatures of a distillation that is printed in degrees Fahrenheit.
+fn distilled_f(row: &BTreeMap<&str, &str>, kg_m3: f64) -> Knowns {
+    let [ten, fifty, ninety] =
+        ["d86_10_f", "d86_50_f", "d86_90_f"].map(|name| celsius(number(row, name)));
+    distilled([kg_m3, ten, fifty, ninety])
+}
+
+fn celsius(fahrenheit: f64) -> f64 {
+    (fahrenheit - 32.0) / 1.8
+}
+
+/// An American laboratory worked out the same equation for five real oils. Where the model answers, it gives that laboratory's index to the digit that is
+/// printed. It refuses the cycle oil and the lighter Fischer-Tropsch oil, whose densities are beyond the equation's range. An engine disagrees with the index.
+#[test]
+fn five_real_oils_have_the_index_that_was_printed() {
+    let index = key(MethodStandard::AstmD4737ProcA);
+    let mut beyond = Vec::new();
+    for row in measured(WHOLE_OILS) {
+        let (empty, oil) = (nothing(), row["oil"]);
+        let known = distilled_f(&row, 1e3 * number(&row, "g_ml"));
+        let drawn = Sample {
+            known,
+            ..sample(&empty)
+        };
+        let says = match diesel_lab().predict(&drawn, &index) {
+            Ok(claim) => value(&claim),
+            Err(error) => {
+                assert_eq!(refused(&error).0, 106);
+                beyond.push(oil);
+                continue;
+            }
+        };
+        let printed = number(&row, "printed_index");
+        assert!(
+            (says - printed).abs() < 0.05,
+            "{oil}: {says}, printed {printed}"
+        );
+        if row["engine"] != "-" {
+            let short = number(&row, "engine") - says;
+            println!(
+                "case {{\"oil\": \"{oil}\", \"cetane_index\": {says:.3}, \"short_of_the_engine\": {short:.3}}}"
+            );
+            assert!((3.8..5.4).contains(&short), "{oil}: {short}");
+        }
+    }
+    assert_eq!(beyond, ["light cycle oil", "Fischer-Tropsch 1"]);
+}
+
+/// Two more diesels, each of three cuts of a crude whose cetane numbers an engine measured. The equation holds for none of the cuts alone, as they boil too
+/// narrowly, and of the whole diesel it says two to three numbers more than the engine.
+#[test]
+fn the_index_flatters_two_venezuelan_diesels() {
+    let rows = measured(DISTILLATES);
+    let index = key(MethodStandard::AstmD4737ProcA);
+    for (crude, gap) in [("Leona", 2.765), ("Merey", 2.079)] {
+        let cuts: Vec<_> = rows.iter().filter(|row| row["crude"] == crude).collect();
+        let kg_m3 = |row: &BTreeMap<&str, &str>| 999.016 * number(row, "specific_gravity");
+        for row in &cuts {
+            let empty = nothing();
+            let known = distilled_f(row, kg_m3(row));
+            let alone = Sample {
+                known,
+                ..sample(&empty)
+            };
+            let error = diesel_lab().predict(&alone, &index).unwrap_err();
+            assert_eq!(refused(&error).0, 106);
+        }
+        let boils =
+            |row: &BTreeMap<&str, &str>| ["from_f", "to_f"].map(|name| celsius(number(row, name)));
+        let cards: Vec<_> = cuts.iter().map(|row| cut(boils(row), kg_m3(row))).collect();
+        let litres: Vec<_> = cuts
+            .iter()
+            .map(|row| number(row, "yield_vol_pct"))
+            .collect();
+        let umol =
+            |at: usize| (litres[at] * cards[at].kg_m3 / cards[at].g_per_mol * 1e6).round() as i64;
+        let of = [("C5H10", 0), ("C6H12", 1), ("C7H14", 2)]
+            .map(|(name, at)| (name, [1, 2, 0], umol(at)));
+        let (layout, stream) = material(&of);
+        let d4737 = method(MethodStandard::AstmD4737ProcA);
+        let model = CetaneIndex::of_cuts(d4737, liquids(&layout, &cards)).unwrap();
+        let claim = lab(vec![Box::new(model)]).predict(&sample(&stream), &index);
+        let says = value(&claim.unwrap());
+        let weighed = cuts
+            .iter()
+            .zip(&litres)
+            .map(|(row, l)| l * number(row, "cetane_number"));
+        let engine = weighed.sum::<f64>() / litres.iter().sum::<f64>();
+        println!(
+            "case {{\"crude\": \"{crude}\", \"cetane_index\": {says:.3}, \"cetane_number_by_volume\": {engine:.3}}}"
+        );
+        assert!(
+            (says - engine - gap).abs() < 0.01,
+            "{crude}: {says}, the engine {engine}"
+        );
+    }
+}
+
 #[test]
 fn missing_tvp_506_pending() {
     let all = controls();
@@ -761,23 +753,6 @@ fn status_and_edition_kept() {
     }
 }
 
-fn result(key: MethodObservableKey, sample: &str) -> MethodObservable {
-    let lab = LabId::parse("LAB-1").unwrap();
-    MethodObservable::new(
-        key,
-        SampleId::parse(sample).unwrap(),
-        MeasurementStatus::Measured { lab },
-        SampleConditioning::default(),
-        Digest32::of("test.row", b"one"),
-        MethodResult::InDomain {
-            value: C1Float::new(44.1),
-            repeatability: None,
-            reproducibility: None,
-            discrepancy: None,
-        },
-    )
-}
-
 fn engine_claim() -> Claim<MethodObservable> {
     let material = nothing();
     let engine = key(MethodStandard::AstmD613);
@@ -788,7 +763,7 @@ fn engine_claim() -> Claim<MethodObservable> {
 fn receipt_sealed_before_result() {
     let mut book = SealBook::default();
     let receipt = book.seal(&engine_claim(), SimTimeNs(100)).unwrap();
-    let came = result(key(MethodStandard::AstmD613), "TK-104.S1");
+    let came = result(key(MethodStandard::AstmD613), "TK-104.S1", 44.1);
     let (said, measured) = book.against(&receipt, &came, SimTimeNs(101)).unwrap();
     let number = |result: &MethodResult| match result {
         MethodResult::InDomain { value, .. } => value.value(),
@@ -801,7 +776,7 @@ fn receipt_sealed_before_result() {
 fn prediction_receipt_late_refuses() {
     let mut book = SealBook::default();
     let receipt = book.seal(&engine_claim(), SimTimeNs(100)).unwrap();
-    let came = result(key(MethodStandard::AstmD613), "TK-104.S1");
+    let came = result(key(MethodStandard::AstmD613), "TK-104.S1", 44.1);
     for there in [100, 99, 0] {
         let error = book.against(&receipt, &came, SimTimeNs(there));
         assert_eq!(refused(&error.unwrap_err()), LATE);
@@ -811,7 +786,7 @@ fn prediction_receipt_late_refuses() {
 #[test]
 fn receipt_bound_to_seal_event() {
     let claim = engine_claim();
-    let came = result(key(MethodStandard::AstmD613), "TK-104.S1");
+    let came = result(key(MethodStandard::AstmD613), "TK-104.S1", 44.1);
     let mut book = SealBook::default();
     let first = book.seal(&claim, SimTimeNs(200)).unwrap();
     // Somebody writes an early time on a receipt, in a book of their own. This book never saw it.
@@ -824,7 +799,7 @@ fn receipt_bound_to_seal_event() {
     assert!(error.to_string().contains("199"), "{error}");
     assert_eq!((refused(&error), book.head()), (LATE, head));
     // A receipt of another sample under the same key.
-    let other = result(key(MethodStandard::AstmD613), "TK-104.S2");
+    let other = result(key(MethodStandard::AstmD613), "TK-104.S2", 44.1);
     let error = book.against(&first, &other, SimTimeNs(300)).unwrap_err();
     assert!(error.to_string().contains("TK-104.S2"), "{error}");
     assert_eq!(refused(&error), LATE);

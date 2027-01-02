@@ -1,0 +1,8 @@
+# The gasoline (TK-3) and the diesel (TK-6) of G-XT-03:M1, as forl-tankage's movement ledger blended them: a line for each part, with its litres and its amount in the tank.
+# An amount is in umol, with the nmol beside them, for a substance; for a cut it is umol of C, H, S, N, O, Ni and V, and ug of ash.
+# `material` is the digest of all that the tank then holds, and `entry` that of the ledger's record. `crates/forl-vv/tests/bd_360_gate.rs` makes these lines again and compares.
+tank	component	litres	amount	material	entry
+TK-3	n-pentane	476190.476	4157946528807 0	ad9201e1d9ebd68419e21668b56ccc3f1d61f34e66cd54a070c9a22c7c85099d	532fb0fb7db1b35a0ecb74c7e460fc551205bf5c026006818867db5edd5472a1
+TK-3	iso-octane	214285.714	1313117165067 0	ad9201e1d9ebd68419e21668b56ccc3f1d61f34e66cd54a070c9a22c7c85099d	f19e0b503133832dc640dc15a4159ea6834024e891ba5ff703f7d54fba7cb84c
+TK-6	straight-run	361445.783	21542129224052 40930045525700 0 0 0 0 0 0	49b99e5450fb92f13437fe9cec70db9e9b989db0d54c11e252d02ebd0b891d19	4ef3addd2fafe2fb3856b0f4aec88f1e3e35d4198173a78972e1aca9522c37fe
+TK-6	cycle-oil	107526.882	7563953224513 9076743869416 0 0 0 0 0 0	49b99e5450fb92f13437fe9cec70db9e9b989db0d54c11e252d02ebd0b891d19	3d5cc6db7b0a9e38c94ad9f5fe000dec718ddc743920585a12e8b2cb9ffd0919

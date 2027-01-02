@@ -10,6 +10,9 @@ import sys
 import tempfile
 import traceback
 
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import gate_run
+
 OUT = pathlib.Path(sys.argv[1]).resolve()
 ALL = OUT.parent
 TARGET = os.environ.get("CARGO_TARGET_DIR", f"{os.getcwd()}/target")
@@ -140,28 +143,13 @@ def main():
     if not all(way["holds"] for way in ways):
         stop(4, f"see {mine / 'planted.txt'}")
 
-    gate = re.search(r'id = "G-WAR-01"\n(?:[^\[\n].*\n)*?predicate_digest = "([0-9a-f]{64})"', pathlib.Path("registries/gates.toml").read_text())
-    channel = re.search(r'^channel = "(.*)"$', pathlib.Path("rust-toolchain.toml").read_text(), re.M)
     inputs |= {f"BD-158/{triple}/{name}": b3(mine / name) for name in ("manifest.txt", "planted.jsonl")}
-    record = mine / "run_g_war_01_m1.json"
-    record.write_text(json.dumps({
-        "schema": "forl.gate_run_ref.v1", "kind": "gate_run_ref", "gate": "G-WAR-01", "arm": "M1", "predicate_digest": gate[1], "verdict": "Pass",
-        # Nothing here is drawn by chance: an honest tree passes, and one with a planted way does not.
-        "clauses": {"no_type_of_a_season_converts": True, "neither_crate_knows_the_other": True, "each_universe_refuses_the_other_309": True,
-                    "each_planted_way_fails": True, "parts_and_bd_081_hold": True},
-        "revision": revision, "scope": {"workspace_manifest": b3("Cargo.toml"), "lockfile": b3("Cargo.lock")},
-        "configuration": {"features": ["forl-warrant/full", "forl-vv/vv-m1"], "host": triple, "toolchain": channel[1]},
-        "inputs": inputs, "window": {"started_utc": began, "finished_utc": now()}}, sort_keys=True) + "\n")
-    with tempfile.TemporaryDirectory(dir=TARGET) as scratch:
-        before = pathlib.Path("registries/gate_runs.toml").read_text()
-        runs = pathlib.Path(scratch) / "gate_runs.toml"
-        runs.write_text(before)
-        taken = run("cargo", "run", "-q", "--locked", "-j", os.environ["FORL_JOB_CORES"], "-p", "xtask", "--features", "vv", "--", "check-forl-claims",
-                    "--runs", runs, "--import", f"{record}={b3(record)}")
-        after = runs.read_text()
-        if taken.returncode or not after.startswith(before) or after == before:
-            record.unlink()
-            stop(5, f"the register does not take the record: {taken.stdout}")
+    # Nothing here is drawn by chance: an honest tree passes, and one with a planted way does not.
+    clauses = dict.fromkeys(("no_type_of_a_season_converts", "neither_crate_knows_the_other", "each_universe_refuses_the_other_309",
+                             "each_planted_way_fails", "parts_and_bd_081_hold"), True)
+    refused = gate_run.record(mine / "run_g_war_01_m1.json", "G-WAR-01", "M1", clauses, ["forl-warrant/full", "forl-vv/vv-m1"], inputs, revision, triple, began)
+    if refused:
+        stop(5, f"the register does not take the record: {refused}")
     print(f"step 5: G-WAR-01:M1 reads Pass on {triple}, and the register of gate runs takes the record")
 
 

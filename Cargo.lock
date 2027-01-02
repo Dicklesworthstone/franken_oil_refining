@@ -959,10 +959,16 @@ dependencies = [
 name = "forl-vv"
 version = "0.0.0"
 dependencies = [
+ "forl-balance",
+ "forl-basis",
+ "forl-claim",
  "forl-gym-contract",
+ "forl-lab",
  "forl-registry",
  "forl-runtime",
  "forl-store",
+ "forl-stream",
+ "forl-tankage",
  "forl-types",
  "forl-warrant",
  "forl-wire",

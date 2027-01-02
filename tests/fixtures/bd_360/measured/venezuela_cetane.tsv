@@ -1,0 +1,11 @@
+# What Corpoven measured of the distillates of two crudes: boiling range (TBP) and D86 in degF, yield in % of the crude's volume, specific gravity at 60 degF, and the
+# cetane number. `printed_index` is the article's "calculated cetane index (ASTM)". It follows the older equation of D976 within 0.5, and not that of D4737.
+# corpoven-1997: Guide to world crudes, Assays of two Venezuelan crudes differ significantly, Oil and Gas Journal, 9 June 1997,
+# https://www.ogj.com/home/article/17241730/guide-to-world-crudes-assays-of-two-venezuelan-crudes-differ-significantly, read 2027-01-01.
+crude	from_f	to_f	yield_vol_pct	specific_gravity	d86_10_f	d86_50_f	d86_90_f	cetane_number	printed_index
+Leona	392	482	7.70	0.8309	423	433	455	39.0	41.52
+Leona	482	572	8.28	0.8597	504	515	534	43.2	44.67
+Leona	572	650	7.84	0.8816	581	594	608	45.8	44.78
+Merey	392	482	5.41	0.8443	417	433	457	35.5	36.76
+Merey	482	572	7.16	0.8745	504	514	538	38.5	40.28
+Merey	572	650	6.60	0.8990	576	594	613	39.2	40.43

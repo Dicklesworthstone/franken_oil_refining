@@ -36,10 +36,16 @@ What they do not claim:
   that they were fitted on or held against are in `tests/fixtures/bd_360/measured`.
 - The ethanol card misses six measured blends within its range by up to 1.33 kPa. On 48 blends with light natural gasoline, which the fit had not
   seen, it was 8 kPa too low on average at 70 % of ethanol, so it says nothing of E85.
-- Engine numbers do not blend exactly by volume. The card does so, and says it with its name.
+- The cetane index is no cetane number. Against an engine it was 3.9 and 5.4 too low for a straight-run diesel and a coker gas oil (NREL/TP-425-6354), and 2.8 and 2.1
+  too high for the diesels of two Venezuelan crudes, whose cuts' measured numbers are averaged here by volume.
+- Engine numbers do not blend exactly by volume. The card does so, and says it with its name. In the same report ten blends of very unlike oils gave 5 to 34 less than
+  such a sum.
 - Federal law (40 CFR 1090.1355) and California turn the same total pressure into another number than D5191. They would be methods of their own (BD-370).
 
 `TestMethodId`, `MethodObservableKey` and `MethodObservable` are forl-claim's, so that forl-contract (K1) can name a method without this crate.
+
+The gate of these models is G-XT-03:M1. Its test, `bd_360_gate`, is in forl-vv, because it blends its fuels with forl-tankage's ledger. This crate's tests read the same
+blends as data, from `tests/fixtures/bd_360/blends`, and both share `tests/support`.
 
 ## Invariants
 
@@ -63,7 +69,6 @@ A row that says nothing useful, a model that does not fit its card and a measure
 
 ## What is not here yet
 
-- The gate test G-XT-03:M1. It blends through forl-tankage's ledger and therefore belongs in forl-vv (BD-360's second part).
 - The owner's word on the editions (OPEN-OWN-04). The rows say `fixture` and name the edition whose public page they were read from.
 - Samples that carry noise and arrive late (forl-observe), and the full set of protocols (BD-370).
 - A card's class of evidence, which §20.13 lists. The origin of a claim fixes that, so a card that said it again could only be wrong.

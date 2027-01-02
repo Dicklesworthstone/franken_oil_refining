@@ -1025,9 +1025,15 @@ fn only_the_first_feature_set_is_built() {
     let filled = BTreeMap::from([(
         "vv-m1",
         vec![
+            "forl-balance",
+            "forl-basis",
+            "forl-claim",
             "forl-gym-contract",
+            "forl-lab",
             "forl-runtime",
             "forl-store",
+            "forl-stream",
+            "forl-tankage",
             "forl-warrant",
         ],
     )]);
@@ -1049,8 +1055,14 @@ fn only_the_first_feature_set_is_built() {
         let set = format!("[{}]", named.join(", "));
         assert_eq!(sets.get(f.name.as_str()), Some(&set.as_str()), "{}", f.name);
         for c in crates {
-            let line = format!("\n{c} = {{ workspace = true, optional = true }}\n");
-            assert!(manifest.contains(&line), "{c} is built without {}", f.name);
+            let ways = ["workspace = true".into(), format!("path = \"../{c}\"")];
+            let optional =
+                |way| manifest.contains(&format!("\n{c} = {{ {way}, optional = true }}\n"));
+            assert!(
+                ways.into_iter().any(optional),
+                "{c} is built without {}",
+                f.name
+            );
         }
     }
 }

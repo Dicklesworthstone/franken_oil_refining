@@ -1,0 +1,8 @@
+# What the blends of G-XT-03:M1 are made of. n-pentane and iso-octane are control liquids of ../measured/air_saturated.tsv: their pressures and boiling points follow
+# from the constants there, and the densities are round numbers. The two cuts of diesel are made up, and so are their cetane numbers.
+# A substance has whole atoms in its molecule. A cut has atoms of hydrogen for each atom of carbon.
+component	kind	carbon	hydrogen	g_per_mol	kg_m3	cold_kpa	warm_kpa	boils_from_c	boils_to_c	cetane_number	derived_cetane_number
+n-pentane	substance	5	12	72.151	630	24.4497	107.3744	36.07	36.07	-	-
+iso-octane	substance	8	18	114.232	700	1.7404	11.7792	99.24	99.24	-	-
+straight-run	cut	1	1.9	210	830	0.01	0.1	180	340	52	53
+cycle-oil	cut	1	1.2	200	930	0.01	0.1	200	350	24	26

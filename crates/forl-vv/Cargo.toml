@@ -10,7 +10,7 @@ repository.workspace = true
 [features]
 # One set per phase. Each is empty until that phase's bead gives it the crates that its checks need.
 vv-m0 = []
-vv-m1 = ["dep:forl-gym-contract", "dep:forl-runtime", "dep:forl-store", "dep:forl-warrant", "forl-warrant/full"]
+vv-m1 = ["dep:forl-balance", "dep:forl-basis", "dep:forl-claim", "dep:forl-gym-contract", "dep:forl-lab", "dep:forl-runtime", "dep:forl-store", "dep:forl-stream", "dep:forl-tankage", "dep:forl-warrant", "forl-warrant/full"]
 vv-m2 = []
 vv-m3 = []
 vv-m4 = []
@@ -19,10 +19,16 @@ vv-m6 = []
 challenge = []
 
 [dependencies]
+forl-balance = { path = "../forl-balance", optional = true }
+forl-basis = { workspace = true, optional = true }
+forl-claim = { workspace = true, optional = true }
 forl-gym-contract = { workspace = true, optional = true }
+forl-lab = { workspace = true, optional = true }
 forl-registry = { workspace = true }
 forl-runtime = { workspace = true, optional = true }
 forl-store = { workspace = true, optional = true }
+forl-stream = { workspace = true, optional = true }
+forl-tankage = { workspace = true, optional = true }
 forl-types = { workspace = true }
 forl-warrant = { workspace = true, optional = true }
 forl-wire = { workspace = true }
@@ -37,6 +43,10 @@ required-features = ["vv-m1"]
 
 [[test]]
 name = "bd_158_season"
+required-features = ["vv-m1"]
+
+[[test]]
+name = "bd_360_gate"
 required-features = ["vv-m1"]
 
 [lints]

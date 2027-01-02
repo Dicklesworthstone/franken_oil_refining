@@ -1,0 +1,10 @@
+# What Southwest Research Institute measured of whole oils: density, D86 in degF, and `engine`, the cetane number from a research engine whose compression can be
+# changed, by "a procedure very similar to" D613. `printed_index` is the report's own D4737. Of the second Fischer-Tropsch oil no engine number was read.
+# nrel-6354: Erwin, Ryan and Moulton, Diesel Fuel Component Contribution to Engine Emissions and Performance, NREL/TP-425-6354, 1994, tables 1, A18, A19, A21 and A24,
+# https://www.nlr.gov/docs/legosti/old/6354.pdf, read 2027-01-02.
+oil	g_ml	d86_10_f	d86_50_f	d86_90_f	printed_index	engine
+straight-run diesel	0.8453	466	551	635	54.6	58.5
+light coker gas oil	0.8671	435	492	574	38.9	44.3
+light cycle oil	0.9485	476	536	634	23.89	23.4
+Fischer-Tropsch 1	0.7767	407	502	592	81.4	87.8
+Fischer-Tropsch 2	0.8077	406	509	588	64.6	-
