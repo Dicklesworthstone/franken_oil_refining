@@ -1,0 +1,110 @@
+{
+ "format": "forl.offer-script.v1",
+ "book": "script",
+ "declared_by": "made up for a test",
+ "offers_from": 20,
+ "offers_to": 50,
+ "premium_from": -0.4,
+ "premium_to": 0.6,
+ "premium_step": 0.01,
+ "open_days": 3,
+ "contract": {
+  "format": "forl.contract.v1",
+  "id": "CTR-sea-0001",
+  "kind": "crude_offer",
+  "parties": [
+   {
+    "party": "PTY-000001",
+    "role": "refiner"
+   },
+   {
+    "party": "PTY-000101",
+    "role": "supplier"
+   }
+  ],
+  "first_day": "2027-03-01",
+  "last_day": "2027-04-30",
+  "legs": [
+   {
+    "leg": "leg-1",
+    "from": "PTY-000101",
+    "to": "PTY-000001",
+    "grade": "grade:made-up-sweet",
+    "origin": "nowhere",
+    "assay": {
+     "source": "SRC:ASY-04",
+     "properties": [
+      {
+       "property": "api",
+       "p10": 33.1,
+       "p50": 33.6,
+       "p90": 34.2
+      },
+      {
+       "property": "sulfur_wt_pct",
+       "p10": 0.13,
+       "p50": 0.15,
+       "p90": 0.18
+      }
+     ]
+    },
+    "quantity": {
+     "from_bbl": 900000,
+     "to_bbl": 1000000,
+     "measure": "net_60F"
+    },
+    "quality": {
+     "specification": "made-up-sweet-2026",
+     "test_method": "ASTM-D4006",
+     "inspection": "independent"
+    },
+    "delivery": {
+     "port": "home-port"
+    },
+    "incoterm": {
+     "code": "CIF",
+     "edition": 2020
+    },
+    "title_transfer": {
+     "with": "payment"
+    },
+    "risk_of_loss": {
+     "on_board_at": "far-port"
+    },
+    "demurrage_usd_a_day": 45000,
+    "price": {
+     "formula": "index_average",
+     "index": "sea-crude",
+     "window": {
+      "around": "loading",
+      "first_day": 1,
+      "last_day": 5,
+      "counting": "quoted_days"
+     },
+     "differential": -1.25,
+     "escalators": [
+      {
+       "property": "api",
+       "from": 33.6,
+       "step": 0.1,
+       "usd": 0.03
+      }
+     ]
+    },
+    "options": [
+     {
+      "right": "volume_tolerance",
+      "band_bps": 500,
+      "holder": "buyer",
+      "premium_usd_a_bbl": 0.05
+     }
+    ]
+   }
+  ],
+  "payment": {
+   "days": 30,
+   "after": "loading",
+   "instrument": "letter_of_credit"
+  }
+ }
+}

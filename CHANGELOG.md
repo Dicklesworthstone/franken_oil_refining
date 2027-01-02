@@ -4280,6 +4280,17 @@ Three things are second-hand and say so: FERC's index, the text of the shipping 
 
 Waiver credits inside the account, exemptions for small refineries and the validity of a RIN are not there yet. The share that buyers bear is the user's number.
 
+## 162) What a refinery has agreed with others is a file, and is priced exactly (BD-138.1)
+
+- **The new crate `forl-contract` holds ten kinds of contract in six families** as `forl.contract.v1`. One table says what each family has to have and what it cannot have.
+- **A missing term, and a term of another family, is refused with 821 and named.** A test takes every needed field out of every contract, one at a time.
+- **Title and risk are two things.** Every leg says when title passes and where the risk does, and a contract that contradicts its Incoterm is refused.
+- **Five formulas price a cargo in exact fractions.** A day of which nobody has heard is never taken for a holiday, and only the invoice is rounded.
+- **A choice has a premium,** worked out in worlds in which its holder knows something and no more.
+- **Every sale says when it is paid,** so what a plant has to lay out can be read off.
+
+Netbacks, nominations, obligations and eligibility come with BD-138.2, BD-138.3 and BD-138. The bands of the premia are not fitted to anything.
+
 ## Representative commits
 
 - [`d9b2636`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/d9b2636f20dd5d55b7abd3f12fab70e5593848a0):

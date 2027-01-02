@@ -1,0 +1,15 @@
+[package]
+name = "forl-contract"
+description = "FORL Netback (K): contracts as data, what a barrel costs under them in exact fractions, and what it is worth to choose"
+version.workspace = true
+edition.workspace = true
+license-file.workspace = true
+publish.workspace = true
+repository.workspace = true
+
+[dependencies]
+forl-qty.workspace = true
+forl-types.workspace = true
+
+[lints]
+workspace = true

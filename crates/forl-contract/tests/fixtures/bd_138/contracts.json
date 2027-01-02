@@ -1,0 +1,628 @@
+{
+ "crude_offer": {
+  "format": "forl.contract.v1",
+  "id": "CTR-sea-0001",
+  "kind": "crude_offer",
+  "parties": [
+   {
+    "party": "PTY-000001",
+    "role": "refiner"
+   },
+   {
+    "party": "PTY-000101",
+    "role": "supplier"
+   }
+  ],
+  "first_day": "2027-03-01",
+  "last_day": "2027-04-30",
+  "legs": [
+   {
+    "leg": "leg-1",
+    "from": "PTY-000101",
+    "to": "PTY-000001",
+    "grade": "grade:made-up-sweet",
+    "origin": "nowhere",
+    "assay": {
+     "source": "SRC:ASY-04",
+     "properties": [
+      {
+       "property": "api",
+       "p10": 33.1,
+       "p50": 33.6,
+       "p90": 34.2
+      },
+      {
+       "property": "sulfur_wt_pct",
+       "p10": 0.13,
+       "p50": 0.15,
+       "p90": 0.18
+      }
+     ]
+    },
+    "quantity": {
+     "from_bbl": 900000,
+     "to_bbl": 1000000,
+     "measure": "net_60F"
+    },
+    "quality": {
+     "specification": "made-up-sweet-2026",
+     "test_method": "ASTM-D4006",
+     "inspection": "independent"
+    },
+    "delivery": {
+     "port": "home-port"
+    },
+    "incoterm": {
+     "code": "CIF",
+     "edition": 2020
+    },
+    "title_transfer": {
+     "with": "payment"
+    },
+    "risk_of_loss": {
+     "on_board_at": "far-port"
+    },
+    "demurrage_usd_a_day": 45000,
+    "price": {
+     "formula": "index_average",
+     "index": "sea-crude",
+     "window": {
+      "around": "loading",
+      "first_day": 1,
+      "last_day": 5,
+      "counting": "quoted_days"
+     },
+     "differential": -1.25,
+     "escalators": [
+      {
+       "property": "api",
+       "from": 33.6,
+       "step": 0.1,
+       "usd": 0.03
+      }
+     ]
+    },
+    "options": [
+     {
+      "right": "volume_tolerance",
+      "band_bps": 500,
+      "holder": "buyer",
+      "premium_usd_a_bbl": 0.05
+     }
+    ]
+   }
+  ],
+  "payment": {
+   "days": 30,
+   "after": "loading",
+   "instrument": "letter_of_credit"
+  }
+ },
+ "term_supply": {
+  "format": "forl.contract.v1",
+  "id": "CTR-pipe-0001",
+  "kind": "term_supply",
+  "parties": [
+   {
+    "party": "PTY-000001",
+    "role": "refiner"
+   },
+   {
+    "party": "PTY-000102",
+    "role": "supplier"
+   }
+  ],
+  "first_day": "2027-01-01",
+  "last_day": "2027-12-31",
+  "legs": [
+   {
+    "leg": "leg-1",
+    "from": "PTY-000102",
+    "to": "PTY-000001",
+    "grade": "grade:made-up-inland",
+    "origin": "here",
+    "assay": {
+     "source": "SRC:ASY-01",
+     "properties": [
+      {
+       "property": "api",
+       "p10": 40.5,
+       "p50": 42.0,
+       "p90": 43.5
+      }
+     ]
+    },
+    "quantity": {
+     "from_bbl": 570000,
+     "to_bbl": 630000,
+     "measure": "net_60F"
+    },
+    "quality": {
+     "specification": "made-up-inland-2026",
+     "test_method": "ASTM-D4006",
+     "inspection": "independent"
+    },
+    "delivery": {
+     "pipeline": "home-terminal"
+    },
+    "title_transfer": {
+     "with": "delivery"
+    },
+    "risk_of_loss": {
+     "pipeline": "home-terminal"
+    },
+    "price": {
+     "formula": "index_average",
+     "index": "inland-crude",
+     "window": {
+      "months_after_delivery": 0
+     },
+     "differential": 0.4
+    },
+    "options": [
+     {
+      "right": "nomination_timing",
+      "days_before": 5,
+      "holder": "buyer",
+      "premium_usd_a_bbl": 0
+     },
+     {
+      "right": "volume_tolerance",
+      "band_bps": 1000,
+      "holder": "buyer",
+      "premium_usd_a_bbl": 0
+     }
+    ]
+   }
+  ],
+  "payment": {
+   "day_of_next_month": 20,
+   "instrument": "open_account"
+  },
+  "take_or_pay_bps": 9000,
+  "nominate_by_day": 25
+ },
+ "product_sale": {
+  "format": "forl.contract.v1",
+  "id": "CTR-rack-0001",
+  "kind": "product_sale",
+  "parties": [
+   {
+    "party": "PTY-000001",
+    "role": "refiner"
+   },
+   {
+    "party": "PTY-000501",
+    "role": "customer"
+   }
+  ],
+  "first_day": "2027-03-01",
+  "last_day": "2027-03-31",
+  "legs": [
+   {
+    "leg": "leg-1",
+    "from": "PTY-000001",
+    "to": "PTY-000501",
+    "product": "ulsd",
+    "quantity": {
+     "from_bbl": 190,
+     "to_bbl": 200,
+     "measure": "gross_60F"
+    },
+    "quality": {
+     "specification": "ASTM-D975-24",
+     "test_method": "ASTM-D4052",
+     "inspection": "seller"
+    },
+    "delivery": {
+     "rack": "home-rack"
+    },
+    "title_transfer": {
+     "with": "delivery"
+    },
+    "risk_of_loss": {
+     "rack": "home-rack"
+    },
+    "price": {
+     "formula": "fixed",
+     "usd": 96.6
+    }
+   }
+  ],
+  "payment": {
+   "days": 10,
+   "after": "invoice",
+   "instrument": "open_account"
+  },
+  "channel": "rack_unbranded"
+ },
+ "nomination": {
+  "format": "forl.contract.v1",
+  "id": "CTR-line-0001",
+  "kind": "nomination",
+  "parties": [
+   {
+    "party": "PTY-000001",
+    "role": "refiner"
+   },
+   {
+    "party": "PTY-000301",
+    "role": "carrier"
+   }
+  ],
+  "first_day": "2027-03-01",
+  "last_day": "2027-03-31",
+  "carrier": "PTY-000301",
+  "line": "products-line-1",
+  "monthly": {
+   "from_bbl": 600000,
+   "to_bbl": 750000,
+   "measure": "gross_60F"
+  },
+  "batch_cycle": "five-day"
+ },
+ "exchange": {
+  "format": "forl.contract.v1",
+  "id": "CTR-swap-0001",
+  "kind": "exchange",
+  "parties": [
+   {
+    "party": "PTY-000001",
+    "role": "refiner"
+   },
+   {
+    "party": "PTY-000103",
+    "role": "exchange_partner"
+   }
+  ],
+  "first_day": "2027-03-01",
+  "last_day": "2027-03-31",
+  "legs": [
+   {
+    "leg": "leg-1",
+    "from": "PTY-000001",
+    "to": "PTY-000103",
+    "product": "ulsd",
+    "quantity": {
+     "from_bbl": 50000,
+     "to_bbl": 50000,
+     "measure": "gross_60F"
+    },
+    "quality": {
+     "specification": "ASTM-D975-24",
+     "test_method": "ASTM-D4052",
+     "inspection": "seller"
+    },
+    "delivery": {
+     "pipeline": "south"
+    },
+    "title_transfer": {
+     "with": "delivery"
+    },
+    "risk_of_loss": {
+     "pipeline": "south"
+    }
+   },
+   {
+    "leg": "leg-2",
+    "from": "PTY-000103",
+    "to": "PTY-000001",
+    "product": "ulsd",
+    "quantity": {
+     "from_bbl": 50000,
+     "to_bbl": 50000,
+     "measure": "gross_60F"
+    },
+    "quality": {
+     "specification": "ASTM-D975-24",
+     "test_method": "ASTM-D4052",
+     "inspection": "seller"
+    },
+    "delivery": {
+     "pipeline": "north"
+    },
+    "title_transfer": {
+     "with": "delivery"
+    },
+    "risk_of_loss": {
+     "pipeline": "north"
+    }
+   }
+  ],
+  "differential": {
+   "formula": "fixed",
+   "usd": 1.1
+  },
+  "balance": "in_kind"
+ },
+ "supply_and_offtake": {
+  "format": "forl.contract.v1",
+  "id": "CTR-store-0001",
+  "kind": "supply_and_offtake",
+  "parties": [
+   {
+    "party": "PTY-000001",
+    "role": "refiner"
+   },
+   {
+    "party": "PTY-000201",
+    "role": "intermediator"
+   }
+  ],
+  "first_day": "2027-01-01",
+  "last_day": "2028-12-31",
+  "inlet": [
+   {
+    "leg": "leg-1",
+    "from": "PTY-000201",
+    "to": "PTY-000001",
+    "grade": "grade:made-up-inland",
+    "origin": "here",
+    "assay": {
+     "source": "SRC:ASY-01",
+     "properties": [
+      {
+       "property": "api",
+       "p10": 40.5,
+       "p50": 42.0,
+       "p90": 43.5
+      }
+     ]
+    },
+    "quantity": {
+     "from_bbl": 570000,
+     "to_bbl": 630000,
+     "measure": "net_60F"
+    },
+    "quality": {
+     "specification": "made-up-inland-2026",
+     "test_method": "ASTM-D4006",
+     "inspection": "independent"
+    },
+    "delivery": {
+     "tank": "SITE-000001/TK-101"
+    },
+    "title_transfer": {
+     "kept_by": "PTY-000201"
+    },
+    "risk_of_loss": {
+     "tank": "SITE-000001/TK-101"
+    },
+    "price": {
+     "formula": "index_average",
+     "index": "inland-crude",
+     "window": {
+      "months_after_delivery": 0
+     },
+     "differential": 0.4
+    }
+   }
+  ],
+  "outlet": [
+   {
+    "leg": "leg-2",
+    "from": "PTY-000001",
+    "to": "PTY-000201",
+    "product": "ulsd",
+    "quantity": {
+     "from_bbl": 0,
+     "to_bbl": 300000,
+     "measure": "gross_60F"
+    },
+    "quality": {
+     "specification": "ASTM-D975-24",
+     "test_method": "ASTM-D4052",
+     "inspection": "seller"
+    },
+    "delivery": {
+     "rack": "home-rack"
+    },
+    "title_transfer": {
+     "with": "delivery"
+    },
+    "risk_of_loss": {
+     "rack": "home-rack"
+    },
+    "price": {
+     "formula": "rack_minus",
+     "rack": "home-rack-ulsd",
+     "minus": 2.5
+    }
+   }
+  ],
+  "true_up_day": 15,
+  "fee_usd_a_bbl": 0.85,
+  "repurchase": {
+   "formula": "index_average",
+   "index": "inland-crude",
+   "window": {
+    "around": "termination",
+    "first_day": -2,
+    "last_day": 0,
+    "counting": "quoted_days"
+   },
+   "differential": 0
+  }
+ },
+ "crack_swap": {
+  "format": "forl.contract.v1",
+  "id": "CTR-paper-0001",
+  "kind": "hedge",
+  "parties": [
+   {
+    "party": "PTY-000001",
+    "role": "refiner"
+   },
+   {
+    "party": "PTY-000501",
+    "role": "counterparty"
+   }
+  ],
+  "first_day": "2027-03-01",
+  "last_day": "2027-03-31",
+  "instrument": "crack_swap",
+  "underlying": [
+   {
+    "index": "ulsd",
+    "weight": 1
+   },
+   {
+    "index": "inland-crude",
+    "weight": -1
+   }
+  ],
+  "amount": 100000,
+  "unit": "bbl",
+  "fixed_usd": 24.35,
+  "settlement": "cash",
+  "margin": {
+   "initial_usd": 500000,
+   "maintenance_usd": 400000
+  }
+ },
+ "cash_swap": {
+  "format": "forl.contract.v1",
+  "id": "CTR-paper-0002",
+  "kind": "hedge",
+  "parties": [
+   {
+    "party": "PTY-000001",
+    "role": "refiner"
+   },
+   {
+    "party": "PTY-000501",
+    "role": "counterparty"
+   }
+  ],
+  "first_day": "2027-03-01",
+  "last_day": "2027-03-31",
+  "instrument": "swap",
+  "underlying": [
+   {
+    "index": "ulsd",
+    "weight": 1
+   }
+  ],
+  "amount": 100000,
+  "unit": "bbl",
+  "fixed_usd": 95.4,
+  "settlement": "cash"
+ },
+ "option": {
+  "format": "forl.contract.v1",
+  "id": "CTR-paper-0003",
+  "kind": "hedge",
+  "parties": [
+   {
+    "party": "PTY-000001",
+    "role": "refiner"
+   },
+   {
+    "party": "PTY-000501",
+    "role": "counterparty"
+   }
+  ],
+  "first_day": "2027-03-01",
+  "last_day": "2027-03-31",
+  "instrument": "option",
+  "underlying": [
+   {
+    "index": "ulsd",
+    "weight": 1
+   }
+  ],
+  "amount": 50000,
+  "unit": "bbl",
+  "fixed_usd": 90,
+  "settlement": "cash",
+  "exercise": {
+   "right": "call",
+   "when": "average",
+   "premium_usd": 2.15
+  }
+ },
+ "credit_line": {
+  "format": "forl.contract.v1",
+  "id": "CTR-bank-0001",
+  "kind": "credit_line",
+  "parties": [
+   {
+    "party": "PTY-000001",
+    "role": "refiner"
+   },
+   {
+    "party": "PTY-000401",
+    "role": "bank"
+   }
+  ],
+  "first_day": "2027-01-01",
+  "last_day": "2029-12-31",
+  "limit_usd": 250000000,
+  "covenants": [
+   "fixed-charge-cover"
+  ],
+  "advance_rates": [
+   {
+    "collateral": "crude",
+    "bps": 8000
+   },
+   {
+    "collateral": "receivables",
+    "bps": 8500
+   }
+  ]
+ },
+ "letter_of_credit": {
+  "format": "forl.contract.v1",
+  "id": "CTR-bank-0002",
+  "kind": "letter_of_credit",
+  "parties": [
+   {
+    "party": "PTY-000001",
+    "role": "refiner"
+   },
+   {
+    "party": "PTY-000401",
+    "role": "bank"
+   },
+   {
+    "party": "PTY-000101",
+    "role": "supplier"
+   }
+  ],
+  "first_day": "2027-03-01",
+  "last_day": "2027-03-31",
+  "limit_usd": 92000000,
+  "drawn_by": "PTY-000101",
+  "against": [
+   "bill-of-lading",
+   "invoice"
+  ]
+ },
+ "guarantee": {
+  "format": "forl.contract.v1",
+  "id": "CTR-bank-0003",
+  "kind": "guarantee",
+  "parties": [
+   {
+    "party": "PTY-000001",
+    "role": "refiner"
+   },
+   {
+    "party": "PTY-000401",
+    "role": "bank"
+   },
+   {
+    "party": "PTY-000102",
+    "role": "supplier"
+   }
+  ],
+  "first_day": "2027-03-01",
+  "last_day": "2027-03-31",
+  "limit_usd": 1000000.5,
+  "drawn_by": "PTY-000102",
+  "against": [
+   "notice-of-default"
+  ]
+ }
+}

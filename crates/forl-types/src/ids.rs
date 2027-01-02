@@ -239,6 +239,15 @@ text_id!(EquipId, path_token);
 text_id!(ModeId, registry_token);
 text_id!(TagId, path_token);
 
+// Who agreed on what (plan §29.2), and the index that a price names. Several crates name the same party and the same price.
+text_id!(ContractId, |s: &str| s
+    .strip_prefix("CTR-")
+    .and_then(|rest| rest.rsplit_once('-'))
+    .is_some_and(
+        |(book, number)| registry_token(book) && digits(number)
+    ));
+text_id!(FactorId, registry_token);
+
 // The external-system grammars in plan §50.2. Variable-width numeric IDs
 // retain leading zeros exactly as supplied by the source.
 text_id!(SecCik, |s: &str| s.len() == 10 && digits(s));

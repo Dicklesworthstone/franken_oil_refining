@@ -736,6 +736,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "forl-contract"
+version = "0.0.0"
+dependencies = [
+ "forl-qty",
+ "forl-types",
+]
+
+[[package]]
 name = "forl-emissions"
 version = "0.0.0"
 dependencies = [
