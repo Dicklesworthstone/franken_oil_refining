@@ -4253,6 +4253,12 @@ A source whose terms nobody has verified may only be captured into quarantine. T
 
 There is still no register of grants: the caller brings them, and the script's grants are made up.
 
+## 159) 300 years of civil periods, there and back (BD-291)
+
+- **A test takes all 9,900 periods of the three calendars to their two ends and back,** 150 years to either side of the world's epoch. The expected instants come from Python's calendar and the system's tz database, so the clock is not its own witness.
+- **The same judge has to find ten planted faults.** Some of them shift both ways alike, pass every round trip and show only against the expected instants.
+- **`scripts/e2e/bd_291_time_gate.sh` writes the record of the run for `G-TIME-01`.**
+
 ## Representative commits
 
 - [`d9b2636`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/d9b2636f20dd5d55b7abd3f12fab70e5593848a0):

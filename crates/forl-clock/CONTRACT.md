@@ -163,6 +163,13 @@ Determinism class C0: the same rows and the same events give the same order, the
 The Shift clock has 8 h and the Day clock 24 h (section 25.2), so these two stand a factor of 3 apart. The plan's rule asks for 4 between neighbours, and its
 own list of ratios leaves Shift out as a clock that observes. The loader does the same.
 
+## The gate of simulated time (BD-291, G-TIME-01)
+
+`tests/bd_291.rs` takes every period of every calendar within 150 years of the world's epoch to its two ends and back, and holds the ends against
+`tests/fixtures/bd_291/expected.txt`. Those instants come from `boundaries.py` beside it, which asks nothing of this workspace: a shift that the calendars
+make on both ways alike passes every round trip and fails there. A calendar that is added needs its lines in that file.
+`scripts/e2e/bd_291_time_gate.sh` makes the gate's record.
+
 ## Refusals and scope
 
 Undeclared or ambiguous ordering returns the established 944
