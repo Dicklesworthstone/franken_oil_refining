@@ -119,15 +119,21 @@ impl TableSchema {
             .ok_or_else(|| self.unsupported("there is no header record".into()))?;
         let mut present: Vec<&Column> = Vec::with_capacity(header.len());
         let mut seen = BTreeSet::new();
+        let mut from = 0;
         for name in &header {
-            let column = self
+            let at = self
                 .columns
                 .iter()
-                .find(|c| c.name == name)
+                .position(|c| c.name == name)
                 .ok_or_else(|| self.unsupported(format!("unknown column `{name}`")))?;
+            let column = &self.columns[at];
             if !seen.insert(column.name) {
                 return Err(self.unsupported(format!("column `{name}` appears twice")));
             }
+            if at < from {
+                return Err(self.unsupported(format!("column `{name}` has moved")));
+            }
+            from = at;
             present.push(column);
         }
         if let Some(missing) = self

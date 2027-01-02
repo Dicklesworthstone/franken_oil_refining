@@ -4211,6 +4211,18 @@ The factorization, two dependencies and five codes differ from the plan. Erratum
 - `scripts/e2e/bd_062_ingest_framework.sh OUT` runs all of it against a server on the same machine, with made-up tables. No publisher was asked for
   anything yet, no family's parser is here, and the end of a job's wall time has no refusal code of its own.
 
+## 155) A read finds the release that was current, and not the file that came last (BD-062)
+
+A review found seven reads in `forl-ingest` that gave a wrong answer. Each has a test now.
+
+- **Releases stand in the order in which they came out.** A March file that is fetched after April's no longer counts as the newest. A file under embargo is not read before its lift, even if FORL held it early.
+- **A publisher that goes back to an earlier file is believed.** The same bytes can be released twice, and the last release of them counts. Fetching an archived file again is no release.
+- **The publisher's own file stands before a mirror's of the same release,** whichever came first.
+- **Several tables of one source have a line of releases each.** The parser's name tells them apart.
+- **A table whose columns changed places is refused (902),** and a fetch that does not say by which terms page its source is classified is refused before anybody is asked.
+
+No durable format changes. The ledger works all of this out from the captures that it holds.
+
 ## Representative commits
 
 - [`d9b2636`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/d9b2636f20dd5d55b7abd3f12fab70e5593848a0):

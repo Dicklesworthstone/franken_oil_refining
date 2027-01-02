@@ -26,6 +26,8 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 mod fetch;
 #[path = "bd_062/reads.rs"]
 mod reads;
+#[path = "bd_062/releases.rs"]
+mod releases;
 #[path = "bd_062/repository.rs"]
 mod repository;
 
@@ -256,12 +258,12 @@ fn a_float_coerced_id_in_a_table_refuses_511() {
 
 #[test]
 fn a_supported_table_keeps_every_cell_exactly() {
-    let csv = "\u{feff}NAME,REGISTRY_ID,CAPACITY_BPD\r\n\"Fixture \"\"North\"\", Unit 2\",110041234567,\"250,000\"\r\nSouth,110000307695,\r\n";
+    let csv = "\u{feff}REGISTRY_ID,NAME,CAPACITY_BPD\r\n110041234567,\"Fixture \"\"North\"\", Unit 2\",\"250,000\"\r\n110000307695,South,\r\n";
     let table = schema()
         .parse_csv(csv.as_bytes())
         .unwrap_or_else(|e| panic!("{e}"));
     assert_eq!(table.parser(), PARSER);
-    assert_eq!(table.present(), ["NAME", "REGISTRY_ID", "CAPACITY_BPD"]);
+    assert_eq!(table.present(), ["REGISTRY_ID", "NAME", "CAPACITY_BPD"]);
     assert_eq!(
         table.declared(),
         ["REGISTRY_ID", "NAME", "CAPACITY_BPD", "STATE"]
@@ -293,6 +295,14 @@ fn an_unsupported_input_refuses_902_without_fallback() {
             "required column `NAME` is missing",
         ),
         (b"REGISTRY_ID,NAME,NAME,CAPACITY_BPD\n", "appears twice"),
+        (
+            b"NAME,REGISTRY_ID,CAPACITY_BPD\n",
+            "column `REGISTRY_ID` has moved",
+        ),
+        (
+            b"REGISTRY_ID,NAME,STATE,CAPACITY_BPD\n",
+            "column `CAPACITY_BPD` has moved",
+        ),
         (
             b"REGISTRY_ID,NAME,CAPACITY_BPD\n110041234567,A\n",
             "record 1 has 2 fields",
@@ -458,6 +468,14 @@ fn a_granted_catalogued_fetch_is_stored_labelled_and_parsed() {
         stores.admit(&gate, &scope(&who, &eia, &v), &other),
         Err(IngestError::Misuse { .. })
     ));
+    // The row is classified, so the terms page that it was classified by has to be named.
+    let unnamed = Fetched {
+        classified_terms: None,
+        ..fetched
+    };
+    let error = stores.admit(&gate, &scope(&who, &eia, &v), &unnamed);
+    let error = error.unwrap_err().to_string();
+    assert!(error.contains("by which terms page"), "{error}");
 }
 
 #[test]
@@ -541,12 +559,13 @@ fn a_tu_row_admits_only_quarantine_capture_by_the_rights_review_principal() {
     let error = gate.authorize_fetch(&scope(&analyst, &st, &v)).unwrap_err();
     assert_refusal(&error, 508, 7, Some("use_grant_missing"), "forl-src");
     // The principal's fetch is captured into quarantine and goes no further.
+    // Nobody has classified the row, so there is no terms page to compare with.
     let terms = b3(b"state terms page");
     let r = receipt(&st, "2026-11-20T00:00:00Z", TABLE, terms);
     let fetched = Fetched {
         receipt: &r,
         payload: TABLE,
-        classified_terms: Some(&terms),
+        classified_terms: None,
         valid: (utc("2025-01-01T00:00:00Z"), utc("2025-02-01T00:00:00Z")),
     };
     let mut stores = Admission::new();
@@ -613,6 +632,9 @@ fn a_missing_input_refuses_506_and_a_tampered_blob_505() {
     // A missing local file: 506, raised here.
     let missing = scratch("missing").join("absent.csv");
     let error = read_input(&missing).unwrap_err();
+    assert_refusal(&error, 506, 5, None, "forl-ingest");
+    // One that is there and cannot be read, which here is a folder: 506 as well.
+    let error = read_input(missing.parent().unwrap()).unwrap_err();
     assert_refusal(&error, 506, 5, None, "forl-ingest");
     // A stored payload read against a store that does not hold its blob: forl-store's 506.
     let catalogue = catalogue();

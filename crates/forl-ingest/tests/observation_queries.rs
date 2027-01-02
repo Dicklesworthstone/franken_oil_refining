@@ -30,7 +30,11 @@ const PARSER_V2: ParserId = ParserId {
     name: "query-fixture",
     version: "2",
 };
-const PARSERS: &[ParserId] = &[PARSER, PARSER_V2];
+const OTHER_TABLE: ParserId = ParserId {
+    name: "query-fixture-stocks",
+    version: "1",
+};
+const PARSERS: &[ParserId] = &[PARSER, PARSER_V2, OTHER_TABLE];
 const OLD: &[u8] = b"ID,VALUE\n000002,100\n000001,\n";
 const CORRECTED: &[u8] = b"ID,VALUE\n000002,80\n000001,\n";
 
@@ -653,6 +657,28 @@ fn parser_identity_is_bound_even_when_other_versions_accept_identical_bytes() {
         read.support()[0].capture().vintage.vintage(),
         &vintage("reparsed")
     );
+}
+
+#[test]
+fn each_table_of_a_source_has_its_own_releases() {
+    let mut h = Harness::new("two-tables");
+    h.capture(capture("sales", OLD, 200, 100));
+    h.capture(Capture {
+        parser: OTHER_TABLE,
+        ..capture("stocks", CORRECTED, 300, 250)
+    });
+    // The other table came out later, and this one is still the last of its own.
+    let sales = h.read(260, 302).unwrap();
+    assert_eq!(sales.vintage().vintage(), &vintage("sales"));
+    assert_eq!(value(&sales), "100");
+    let mut fixture = QueryFixture::new();
+    fixture.schema = schema(OTHER_TABLE);
+    let grants = h.grants.clone();
+    let stocks = h.read_with(&fixture.query(260, 302), &grants, &[]).unwrap();
+    assert_eq!(stocks.vintage().vintage(), &vintage("stocks"));
+    assert_eq!(value(&stocks), "80");
+    let none = h.read_with(&fixture.query(150, 302), &grants, &[]);
+    assert_eq!(code(&none.unwrap_err()), 510);
 }
 
 #[test]

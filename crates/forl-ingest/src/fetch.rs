@@ -70,7 +70,7 @@ pub struct FetchJob<'a> {
     /// With [`KEY`] where the key goes, if the source asks for one.
     pub address: &'a str,
     pub terms_page: &'a str,
-    /// The digest of the terms page that the row was classified by, or `None` when none is recorded.
+    /// The digest of the terms page that the row was classified by. `None` is for a row with unverified terms alone.
     pub classified_terms: Option<&'a Digest32>,
     pub mirrors: &'a [Mirror],
     /// The period that the payload describes.
@@ -158,6 +158,7 @@ fn run(
         ..job.scope
     })?;
     let row = gate.catalogue.row(source).map_err(IngestError::Rights)?;
+    gate.classified(source, job.classified_terms)?;
     let publisher = place(job.address)?;
     if !names(row, publisher) {
         return Err(misuse(format!(

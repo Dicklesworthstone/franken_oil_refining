@@ -226,6 +226,17 @@ fn a_job_without_a_budget_refuses_919_and_asks_nobody() {
 }
 
 #[test]
+fn a_job_that_names_no_terms_page_digest_asks_nobody() {
+    let (mut desk, mut world) = (Desk::new(), World::default());
+    let heads = desk.heads();
+    let run = desk.run(&mut world, |job| job.classified_terms = None);
+    let error = run.outcome.unwrap_err();
+    assert!(matches!(error, IngestError::Misuse { .. }), "{error}");
+    assert!(world.asked.is_empty());
+    assert_eq!(desk.heads(), heads);
+}
+
+#[test]
 fn a_job_for_another_catalogue_refuses_915_and_asks_nobody() {
     let (mut desk, mut world) = (Desk::new(), World::default());
     let heads = desk.heads();
@@ -383,20 +394,14 @@ fn the_publisher_outranks_a_mirror_that_had_other_bytes_and_both_are_kept() {
         .on(&with_key(), &[says(403, b"no")])
         .on(COPY, &[says(200, other)]);
     let (copy, own) = (vid("2025-01.copy"), vid("2025-01.own"));
-    for (mut world, vintage, corrects) in [
-        (blocked, &copy, None),
-        (World::usual(), &own, Some(copy.clone())),
-    ] {
+    // Nobody says that the one corrects the other. Both are January's file, and the mirror's came last.
+    for (mut world, vintage) in [(World::usual(), &own), (blocked, &copy)] {
         desk.vintage = vintage.clone();
         let fetched = desk
             .run(&mut world, |job| job.mirrors = &mirrors)
             .outcome
             .unwrap();
-        let mut row =
-            IngestVintage::first_fetch(vintage.clone(), &fetched.receipt, "January", PARSER);
-        if let Some(corrects) = corrects {
-            row = row.superseding(corrects);
-        }
+        let row = IngestVintage::first_fetch(vintage.clone(), &fetched.receipt, "January", PARSER);
         let stored = stored(fetched.admitted);
         let head = desk.stores.analysis.head();
         ledger
@@ -425,7 +430,7 @@ fn the_publisher_outranks_a_mirror_that_had_other_bytes_and_both_are_kept() {
         .collect();
     assert_eq!(
         kept,
-        [(b3(other), Some("zenodo".to_owned())), (b3(TABLE), None)]
+        [(b3(TABLE), None), (b3(other), Some("zenodo".to_owned()))]
     );
 }
 

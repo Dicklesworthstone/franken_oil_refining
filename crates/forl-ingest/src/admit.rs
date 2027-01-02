@@ -176,6 +176,24 @@ impl Gatekeeper<'_> {
         })
     }
 
+    /// The terms page that the row was classified by has to be named, or nothing would be compared with the page of
+    /// today. Only a row whose terms nobody has verified has none.
+    pub(crate) fn classified(
+        &self,
+        source: &SourceId,
+        named: Option<&Digest32>,
+    ) -> Result<(), IngestError> {
+        let row = self.catalogue.row(source).map_err(IngestError::Rights)?;
+        if named.is_some() || row.terms_unverified() {
+            return Ok(());
+        }
+        Err(IngestError::Misuse {
+            detail: format!(
+                "{source} is classified, and the fetch does not say by which terms page"
+            ),
+        })
+    }
+
     /// Steps 4–7 for the bytes a permitted fetch returned.
     pub fn admit(
         &self,
@@ -211,6 +229,7 @@ impl Gatekeeper<'_> {
             });
         }
         let terms = receipt.spec().terms_snapshot;
+        self.classified(scope.source, fetched.classified_terms)?;
         check_terms(scope.source, fetched.classified_terms, &terms).map_err(IngestError::Terms)?;
         let (grant, output) = self.decide(scope, UseAction::Retain, Some(&terms))?;
         let rights = self

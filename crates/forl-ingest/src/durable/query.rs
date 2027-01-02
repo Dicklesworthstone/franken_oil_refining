@@ -47,7 +47,8 @@ pub struct ObservationQuery<'a> {
     pub recorded_through: UtcInstant,
     pub mode: SelectionMode,
     pub analyze: AnalysisUse<'a>,
-    /// Its identity must equal the selected capture's parser, including version.
+    /// Its parser's name chooses the table, for a source can have several, each with its own releases. The version must
+    /// be the selected capture's.
     pub schema: &'a TableSchema,
     pub fields: ObservationFields<'a>,
 }
@@ -212,6 +213,7 @@ impl DurableVintageLedger {
         let mut groups: BTreeMap<VintageId, Vec<&DurableCapture>> = BTreeMap::new();
         for capture in verified.captures().filter(|capture| {
             capture.vintage.source() == query.source
+                && capture.vintage.parser().name == query.schema.parser.name
                 && capture.stamp.recorded() <= query.recorded_through
         }) {
             let kept = match view.record(capture.vintage.clone())? {

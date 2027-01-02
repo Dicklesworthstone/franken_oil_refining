@@ -13,7 +13,6 @@
 
 use crate::{IngestError, ParserId};
 use forl_src::{Digest32, KeyRef, LagBound, SourceId, UtcInstant, VintageId};
-use std::cmp::Ordering;
 use std::collections::{BTreeMap, BTreeSet};
 
 /// How an availability interval is known.
@@ -112,6 +111,9 @@ impl ReleaseEvidence {
         basis: ReleaseBasis,
         embargo_lift: Option<UtcInstant>,
     ) -> Option<Self> {
+        if earliest > latest {
+            return None;
+        }
         let lift = embargo_lift.unwrap_or(earliest);
         let availability =
             AvailabilityInterval::new(earliest.max(lift), latest.max(lift), basis.into())?;
@@ -275,6 +277,80 @@ pub enum PayloadKind {
     },
 }
 
+/// One time that a release or a fetch brought the bytes of a vintage.
+#[derive(Clone, Debug, Eq, Ord, PartialEq, PartialOrd)]
+struct Sighting {
+    label: String,
+    earliest: UtcInstant,
+    latest: UtcInstant,
+    fetched: UtcInstant,
+    /// Release evidence dates it, and not the fetch.
+    evidenced: bool,
+    mirrored: bool,
+}
+
+impl Sighting {
+    /// From when a read in `mode` may use it, and by when the release was out, which puts the releases in order.
+    fn times(&self, mode: SelectionMode) -> Option<(UtcInstant, UtcInstant)> {
+        match mode {
+            SelectionMode::PubliclyAvailableAtTime => {
+                self.evidenced.then_some((self.latest, self.latest))
+            }
+            // FORL held the bytes at the fetch, so they were out by then, unless an embargo ran on.
+            SelectionMode::RecordedBySystem => {
+                let from = self.fetched.max(self.earliest);
+                Some((from, from.min(self.latest)))
+            }
+        }
+    }
+}
+
+/// A vintage that a read may use, and by when its release was out.
+struct Candidate<'a> {
+    vintage: &'a IngestVintage,
+    out: UtcInstant,
+    /// The names of its releases, those that only a mirror brought apart from the rest.
+    own: BTreeSet<&'a str>,
+    mirrored: BTreeSet<&'a str>,
+}
+
+impl<'a> Candidate<'a> {
+    /// `times` says of a sighting from when it may be used and by when it was out. Where release evidence dates one of
+    /// them, a mere fetch of the same bytes does not count: an old file can be fetched at any time. The last one counts,
+    /// because a publisher can go back to an earlier file.
+    fn of(
+        vintage: &'a IngestVintage,
+        by: UtcInstant,
+        times: impl Fn(&Sighting) -> Option<(UtcInstant, UtcInstant)>,
+    ) -> Option<Self> {
+        let mut last: Option<(bool, UtcInstant)> = None;
+        let (mut own, mut mirrored) = (BTreeSet::new(), BTreeSet::new());
+        for one in &vintage.sightings {
+            let Some((_, out)) = times(one).filter(|(from, _)| *from <= by) else {
+                continue;
+            };
+            last = last.max(Some((one.evidenced, out)));
+            let names = if one.mirrored {
+                &mut mirrored
+            } else {
+                &mut own
+            };
+            names.insert(one.label.as_str());
+        }
+        let (_, out) = last?;
+        Some(Self {
+            vintage,
+            out,
+            own,
+            mirrored,
+        })
+    }
+
+    fn names(&self, release: &str) -> bool {
+        self.own.contains(release) || self.mirrored.contains(release)
+    }
+}
+
 /// One payload vintage of one source.
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct IngestVintage {
@@ -287,6 +363,8 @@ pub struct IngestVintage {
     receipts: Vec<ReceiptRef>,
     parser: ParserId,
     supersedes: Option<VintageId>,
+    /// Empty for a reconstructed latest value.
+    sightings: BTreeSet<Sighting>,
 }
 
 impl IngestVintage {
@@ -313,6 +391,14 @@ impl IngestVintage {
             receipts: vec![receipt.reference()],
             parser,
             supersedes: None,
+            sightings: BTreeSet::from([Sighting {
+                label: release.release_label.clone(),
+                earliest: availability.earliest,
+                latest: availability.latest,
+                fetched: receipt.fetched_utc(),
+                evidenced: true,
+                mirrored: receipt.spec.mirror.is_some(),
+            }]),
         })
     }
 
@@ -340,6 +426,14 @@ impl IngestVintage {
             receipts: vec![receipt.reference()],
             parser,
             supersedes: None,
+            sightings: BTreeSet::from([Sighting {
+                label: release_label.to_owned(),
+                earliest: receipt.fetched_utc(),
+                latest: receipt.fetched_utc(),
+                fetched: receipt.fetched_utc(),
+                evidenced: false,
+                mirrored: receipt.spec.mirror.is_some(),
+            }]),
         }
     }
 
@@ -369,6 +463,7 @@ impl IngestVintage {
             receipts: vec![receipt.reference()],
             parser,
             supersedes: None,
+            sightings: BTreeSet::new(),
         }
     }
 
@@ -428,25 +523,11 @@ impl IngestVintage {
         )
     }
 
-    /// When a confirmation read in `mode` may first read these bytes. `PubliclyAvailableAtTime` uses the late end of
-    /// the evidenced release, and has no answer without release evidence. `RecordedBySystem` uses FORL's earliest
-    /// fetch receipt. A reconstructed latest value is never read in confirmation.
-    fn readable_from(&self, mode: SelectionMode) -> Option<UtcInstant> {
-        if !self.is_observed() {
-            return None;
-        }
-        match mode {
-            SelectionMode::PubliclyAvailableAtTime => self
-                .has_release_evidence()
-                .then_some(self.availability.latest),
-            SelectionMode::RecordedBySystem => self.receipts.iter().map(|r| r.fetched_utc).min(),
-        }
-    }
-
-    /// Fold a republication of the same bytes into this vintage. Receipts accumulate. Release evidence is never
-    /// replaced by a first fetch, and is replaced only by earlier release evidence. A first fetch gives way to any
-    /// release evidence, and otherwise to an earlier first fetch.
+    /// Fold a republication of the same bytes into this vintage. Receipts accumulate, and so do the releases that
+    /// brought it. Release evidence is never replaced by a first fetch, and is replaced only by earlier release
+    /// evidence. A first fetch gives way to any release evidence, and otherwise to an earlier first fetch.
     fn absorb(&mut self, other: Self) {
+        self.sightings.extend(other.sightings.iter().cloned());
         self.receipts.extend(other.receipts.iter().copied());
         self.receipts.sort();
         self.receipts.dedup();
@@ -462,11 +543,14 @@ impl IngestVintage {
         }
     }
 
-    /// When an exploratory read may see this vintage: an observed payload at its availability, and a reconstructed
-    /// latest value at the vintage it stands for.
-    fn visible_at(&self) -> UtcInstant {
+    /// From when an exploratory read may see this vintage: an observed payload from its first release or fetch, and a
+    /// reconstructed latest value from the vintage it stands for.
+    fn visible_from(&self) -> UtcInstant {
         match &self.payload {
-            PayloadKind::ObservedPayload { .. } => self.availability.latest,
+            PayloadKind::ObservedPayload { .. } => {
+                let all = self.sightings.iter().map(|one| one.latest);
+                all.min().unwrap_or(self.availability.latest)
+            }
             PayloadKind::ReconstructedLatest { nominal, .. } => nominal.latest,
         }
     }
@@ -477,7 +561,8 @@ impl IngestVintage {
 pub enum SelectionMode {
     /// What the public could read then. This needs archived-release evidence.
     PubliclyAvailableAtTime,
-    /// What FORL itself captured then. This needs a FORL fetch receipt at or before the cutoff.
+    /// What FORL itself had captured then. This needs a FORL fetch receipt at or before the cutoff, and an embargo that
+    /// had run out. Among the captured releases the last one to come out is read, not the last one to be fetched.
     RecordedBySystem,
 }
 
@@ -659,9 +744,13 @@ impl VintageLedger {
     }
 
     /// The confirmation read (§49.6): of the observed payloads `mode` can read by `t_dec`, and that no other such
-    /// payload supersedes, the one read from latest. A reconstructed latest value standing for an unobserved release
-    /// knowable at `t_dec`, and later than the payload found, refuses 510 `vintage_not_observed`, as does a mode no
-    /// vintage meets. When every observed vintage arrives later, the read refuses 510 `observation`.
+    /// payload supersedes, the one of the last release. Bytes that were released again count from then, and a mirror's
+    /// bytes do not count beside the publisher's own file of that release. A reconstructed latest value standing for an
+    /// unobserved release knowable at `t_dec`, and later than the release found, refuses 510 `vintage_not_observed`, as
+    /// does a mode no vintage meets. When every observed vintage arrives later, the read refuses 510 `observation`.
+    ///
+    /// All of a source's files are one line of releases here. Where a source has several tables, read through
+    /// [`crate::DurableVintageLedger::query_observations`], which keeps each parser's files apart.
     pub fn as_known_at(
         &self,
         source: &SourceId,
@@ -669,24 +758,24 @@ impl VintageLedger {
         mode: SelectionMode,
     ) -> Result<&IngestVintage, IngestError> {
         let list = self.vintages(source);
-        let readable = |v: &IngestVintage| v.readable_from(mode).filter(|at| *at <= t_dec);
-        let candidates: Vec<&IngestVintage> =
-            list.iter().filter(|v| readable(v).is_some()).collect();
+        let candidates: Vec<Candidate<'_>> = list
+            .iter()
+            .filter_map(|v| Candidate::of(v, t_dec, |one| one.times(mode)))
+            .collect();
         let not_observed = |detail: String| IngestError::VintageNotObserved {
             source: source.clone(),
             detail,
         };
-        if let Some(found) = current(list, &candidates)
-            .into_iter()
-            .max_by(|a, b| latest_first(a, b, |v| readable(v).unwrap_or(UtcInstant(i64::MIN))))
+        if let Some(Candidate {
+            vintage: found,
+            out,
+            ..
+        }) = current(list, &candidates)
         {
-            let found_at = readable(found).unwrap_or(UtcInstant(i64::MIN));
             let missed = list.iter().find(|v| {
                 matches!(&v.payload, PayloadKind::ReconstructedLatest { nominal, .. }
-                    if nominal.latest <= t_dec && nominal.latest > found_at)
-                    && !candidates
-                        .iter()
-                        .any(|c| c.release_label == v.release_label)
+                    if nominal.latest <= t_dec && nominal.latest > *out)
+                    && !candidates.iter().any(|c| c.names(&v.release_label))
             });
             if let Some(stand_in) = missed {
                 return Err(not_observed(format!(
@@ -742,18 +831,28 @@ impl VintageLedger {
         t_dec: UtcInstant,
     ) -> Result<ExploratoryRead<'_>, IngestError> {
         let list = self.vintages(source);
-        let visible: Vec<&IngestVintage> =
-            list.iter().filter(|v| v.visible_at() <= t_dec).collect();
-        if let Some(vintage) = current(list, &visible)
-            .into_iter()
-            .max_by(|a, b| latest_first(a, b, IngestVintage::visible_at))
-        {
+        let visible: Vec<Candidate<'_>> =
+            list.iter()
+                .filter_map(|v| match &v.payload {
+                    PayloadKind::ObservedPayload { .. } => {
+                        Candidate::of(v, t_dec, |one| Some((one.latest, one.latest)))
+                    }
+                    PayloadKind::ReconstructedLatest { nominal, .. } => (nominal.latest <= t_dec)
+                        .then(|| Candidate {
+                            vintage: v,
+                            out: nominal.latest,
+                            own: BTreeSet::new(),
+                            mirrored: BTreeSet::new(),
+                        }),
+                })
+                .collect();
+        if let Some(found) = current(list, &visible) {
             return Ok(ExploratoryRead {
-                vintage,
+                vintage: found.vintage,
                 gate_eligible: false,
             });
         }
-        match list.iter().map(IngestVintage::visible_at).min() {
+        match list.iter().map(IngestVintage::visible_from).min() {
             Some(next_available) => Err(IngestError::Lookahead {
                 source: source.clone(),
                 t_dec,
@@ -767,15 +866,16 @@ impl VintageLedger {
     }
 }
 
-/// The candidates that no other candidate supersedes, directly or through recorded corrections, so a correction
-/// is never outranked by the file it corrects.
-fn current<'a>(
+/// The candidate of the last release. One that another supersedes, directly or through recorded corrections, is out, so
+/// a correction is never outranked by the file it corrects. So is a mirror's file of a release that the publisher's own
+/// file is there for.
+fn current<'c, 'a>(
     list: &'a [IngestVintage],
-    candidates: &[&'a IngestVintage],
-) -> Vec<&'a IngestVintage> {
+    candidates: &'c [Candidate<'a>],
+) -> Option<&'c Candidate<'a>> {
     let mut superseded: BTreeSet<&VintageId> = BTreeSet::new();
     for candidate in candidates {
-        let mut next = candidate.supersedes.as_ref();
+        let mut next = candidate.vintage.supersedes.as_ref();
         while let Some(id) = next {
             if !superseded.insert(id) {
                 break;
@@ -786,21 +886,13 @@ fn current<'a>(
                 .and_then(|v| v.supersedes.as_ref());
         }
     }
+    let own: BTreeSet<&str> = candidates.iter().flat_map(|c| &c.own).copied().collect();
+    let copied = |c: &Candidate<'_>| {
+        c.own.is_empty() && !c.mirrored.is_empty() && c.mirrored.is_subset(&own)
+    };
+    // An observed payload comes before a reconstructed one of the same instant, and the id makes the answer one.
     candidates
         .iter()
-        .copied()
-        .filter(|c| !superseded.contains(&c.vintage))
-        .collect()
-}
-
-/// Order by `at`, then an observed payload over a reconstructed one, then vintage id, so the maximum is unique.
-fn latest_first(
-    a: &IngestVintage,
-    b: &IngestVintage,
-    at: impl Fn(&IngestVintage) -> UtcInstant,
-) -> Ordering {
-    at(a)
-        .cmp(&at(b))
-        .then(a.is_observed().cmp(&b.is_observed()))
-        .then_with(|| a.vintage.cmp(&b.vintage))
+        .filter(|c| !superseded.contains(&c.vintage.vintage) && !copied(c))
+        .max_by_key(|c| (c.out, c.vintage.is_observed(), &c.vintage.vintage))
 }

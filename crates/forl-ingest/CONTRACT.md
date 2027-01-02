@@ -16,8 +16,8 @@ input, unsupported schema, corrupted identifier and lookahead each refuse with t
   original text cells only. Scientific notation, a decimal point, digit grouping, a numeric cell, surrounding
   whitespace, a charset violation or a width violation (lost leading zeros) refuses 511.
 - `table`: `ParserId` (`name@version`), `TableSchema` of `Column`s (`ColumnKind::Text` or `Id(IdShape)`, required
-  or optional), `Table`, `Record`. Input is UTF-8 RFC 4180 CSV. An unknown, duplicated or missing required column,
-  a ragged record, malformed quoting, a bare CR or non-UTF-8 bytes refuses 902. No other parser is tried. Cells
+  or optional), `Table`, `Record`. Input is UTF-8 RFC 4180 CSV. An unknown, moved, duplicated or missing required
+  column, a ragged record, malformed quoting, a bare CR or non-UTF-8 bytes refuses 902. No other parser is tried. Cells
   keep their exact text.
 - `vintage`:
   - `AvailabilityInterval` (earliest, latest, `AvailabilityBasis`), with admission on the late end;
@@ -34,10 +34,13 @@ input, unsupported schema, corrupted identifier and lookahead each refuse with t
       Ambiguous matching correction lineages require an explicit predecessor. Individual durable captures keep
       the original caller's correction citation;
     - `as_known_at` (confirmation): among the observed payloads the mode can read by `t_dec` and that nothing
-      readable supersedes, the one read from latest. `PubliclyAvailableAtTime` reads from the release evidence's
-      late end, and `RecordedBySystem` from FORL's earliest receipt. A `ReconstructedLatest` stand-in for a release
-      knowable at `t_dec` and later than the payload found refuses 510 `vintage_not_observed`. Otherwise the read
-      refuses 510 `observation` or `vintage_not_observed`;
+      readable supersedes, the one of the last release. `PubliclyAvailableAtTime` reads from the release evidence's
+      late end, and `RecordedBySystem` from FORL's own receipt or the end of an embargo. The order is that of the
+      releases, so an old file that is fetched late stays old. Bytes that a release brought again count from that
+      release. Without release evidence the fetch is the only date there is. A mirror's bytes do not count beside the
+      publisher's own file under the same release label. A `ReconstructedLatest` stand-in for a release knowable at
+      `t_dec` and later than the release found refuses 510 `vintage_not_observed`. Otherwise the read refuses 510
+      `observation` or `vintage_not_observed`;
     - `as_known_at_exploratory`: labelled, and never gate-eligible.
 - `observe`: `PublicObservation` and `ObservationSpec`. A `Table` records the BLAKE3 of the bytes it was parsed
   from. `observe` refuses 510 `vintage_not_observed` when those are not the vintage's bytes, and refuses a rights
@@ -191,8 +194,10 @@ silently reuse a fetch's old terms snapshot.
 The read first revalidates the complete retained prefix through the ledger's
 watermark, including CAS bytes, admission proofs and correction ancestry. It
 resolves only parser identities already installed when the ledger was built.
-It then rebuilds the source's cutoff-filtered vintage view. The selected parser
-name and version must match the supplied schema exactly; an older parseable
+It then rebuilds the cutoff-filtered vintage view of the schema's table: the
+source's captures under that parser name, since a source can have several tables
+with releases of their own. The selected parser version must match the supplied
+schema exactly; an older parseable
 vintage or another schema is never used as a fallback. Reconstructed-latest
 payloads cannot satisfy this confirmation path.
 

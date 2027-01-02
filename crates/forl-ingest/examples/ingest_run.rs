@@ -349,7 +349,23 @@ impl Desk {
             ("catalogue", &self.catalogue.content().to_string()),
             ("vintage", vintage.as_str()),
             ("basis", &format!("{:?}", row.availability().basis())),
+            ("release", row.release_label()),
+            (
+                "available_from_ns",
+                &row.availability().earliest().0.to_string(),
+            ),
             ("available_ns", &row.availability().latest().0.to_string()),
+            (
+                "tier",
+                &format!(
+                    "{:?}",
+                    self.catalogue
+                        .row(&self.source)?
+                        .rights()
+                        .map(|one| one.tier)
+                ),
+            ),
+            ("bytes", &receipt.byte_len().to_string()),
             ("blob", &stored.blob().digest.to_string()),
             ("payload", &receipt.bytes().to_string()),
             ("receipt", &receipt.digest().to_string()),
