@@ -11,7 +11,6 @@ mod crude_state;
 use crude_state::{
     COLUMNS, FRONT, STEP_S, UNKNOWN, burning, diesel_share, rows::UNITS, site, state, treating,
 };
-use site::refinery::plant::plant;
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::OnceLock;
 
@@ -75,14 +74,15 @@ fn the_train_keeps_its_order_all_day() {
         .iter()
         .filter(|row| row[6] == "model:forl_flowsheet::train");
     assert!(computed.clone().all(|row| row[5] == level));
-    // The heat of each exchanger, both temperatures behind it, the crude's behind the desalter, and what is left for a pumparound's cooler.
+    // The heat of each exchanger, both temperatures behind it, the crude's with its water and behind the desalter, and what is left for a pumparound's
+    // cooler. Then the brine and its exchanger: three temperatures and a heat.
     let pumped = |row: &&(_, _, site::preheat::Leaves)| {
         matches!(row.2, site::preheat::Leaves::Pumparound(_))
     };
     let coolers = site::preheat::ORDER.iter().filter(pumped).count();
     assert_eq!(
         computed.count(),
-        3 * site::preheat::ORDER.len() + 1 + coolers
+        3 * site::preheat::ORDER.len() + 2 + coolers + 4
     );
 
     let header = solved()[0].split_once(COLUMNS).unwrap().0;
@@ -115,9 +115,22 @@ fn the_train_keeps_its_order_all_day() {
             assert!(number(hour, &place, "heat_passed") > 0.0, "{place}");
             before = kelvin(hot);
         }
-        let there = plant("train/gothenburg", "E-104/crude_in") + site::ZERO_K;
-        let colder = format!("PREHEAT/crude.{}", site::preheat::BEFORE_THE_DESALTER - 1);
-        assert!(kelvin(&colder) < there && there <= kelvin("PREHEAT/crude.desalted"));
+        // The water that comes to the valve is colder than the crude there, and the brine gave it all that it has.
+        let warmer = format!("PREHEAT/crude.{}", site::preheat::BEFORE_THE_DESALTER);
+        assert!(kelvin(&warmer) > kelvin("PREHEAT/crude.desalted"));
+        assert!(kelvin("DESALTER/brine") == kelvin("PREHEAT/crude.desalted"));
+        assert!(kelvin("DESALTER/wash.warm") < kelvin("DESALTER/brine"));
+        let held = |name: &str| number(hour, &format!("DESALTER/{name}"), "heat_content");
+        let passed = number(hour, "DESALTER/exchanger", "heat_passed");
+        for gave in [
+            held("brine") - held("brine.cooled"),
+            held("wash.warm") - held("wash.2"),
+        ] {
+            assert!((gave - passed).abs() < 1.0, "{gave} {passed}");
+        }
+        let salt = |name: &str| number(hour, name, "salt");
+        let left = salt("PREHEAT/crude") - salt("PREHEAT/crude.desalted");
+        assert!((left - salt("DESALTER/brine")).abs() < 1e-9);
         let last = format!("PREHEAT/crude.{number_of}");
         let line = format!("# inside\t{last}\tPREHEAT/exchanger.{number_of}\tTOWER/heater\n");
         assert!(header.contains(&line), "{line}");

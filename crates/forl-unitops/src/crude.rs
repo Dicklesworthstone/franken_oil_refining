@@ -1,11 +1,12 @@
 //! A crude or vacuum tower from the crude's boiling curve, tray by tray (§16.1, RC-33.14, RC-33.19).
 //!
 //! [`cuts`] turns a measured boiling curve into cuts with a gravity, a molar mass, a vapor pressure and a heat content.
-//! [`tower`] separates them on trays, with side strippers, pumparounds and stripping steam.
+//! [`tower`] separates them on trays, with side strippers, pumparounds and stripping steam. [`steam`] says what that steam costs a heater.
 //! Nothing in either is set on a tower. Beside them `crate::cdu` and `crate::vacuum` split oil by
 //! declared fractions and know no trays.
 
 pub mod cuts;
+pub mod steam;
 pub mod tower;
 
 use forl_thermo_bridge::gas::GasError;

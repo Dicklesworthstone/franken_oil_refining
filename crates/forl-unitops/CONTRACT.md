@@ -1092,6 +1092,7 @@ recoveries that the caller supplies, books salts and traces in whole numbers, an
 - **Range.** 0 to 399 °C, and cuts with a gravity of 0.62 to 1.076 and at most 700 kg/kmol. `Cuts::up_to` makes heavier ones. Outside it refuses 106. A tower that cannot be built
   refuses 902, one that does not settle 107.
 - **Water.** Steam stays steam on every tray, and leaves as water at the condenser. A tower with a tray on which it would condense is refused (106).
+- **Steam with the feed.** `crude::steam::Steam` says what it holds by the same law as the tower does, for whoever heats that feed.
 - **Left out.** Heat lost through the wall, entrained liquid, and cracking in the furnace. The condenser always leaves some gas: one so cold that
   everything turns liquid is not covered, and refuses 107.
 

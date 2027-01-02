@@ -249,6 +249,7 @@ fn operation() -> CrudeOperation {
         cooled_k: COOLED_K,
         pascal: 1e5,
         water: WATER,
+        feed_water: false,
         interval: HOUR,
     }
 }
@@ -580,6 +581,69 @@ fn it_refuses_what_it_cannot_run() {
         let refused = Crude::new(slices.clone(), parts);
         assert!(matches!(refused, Err(ModelError::InvalidOperation)));
     }
+}
+
+/// Water that comes with the crude boils in the tower's heater. The products are those of a tower that gets the same water as steam, and the unit needs the heat
+/// that makes steam of it.
+#[test]
+fn water_in_the_crude_has_an_inlet_of_its_own() {
+    const KG_H: f64 = 1_400.0;
+    let (basis, oil) = leona_crude();
+    let card = basis.card();
+    let liquid = |kg: f64| {
+        let row = basis.species(WATER, kg);
+        let inventory = StreamInventory::new(&basis.layout, [row], []).unwrap();
+        basis.priced(inventory, 303.15)
+    };
+    let [as_steam, as_water] = [false, true].map(|feed_water| {
+        let mut operation = operation();
+        operation.tower.feed_steam_kg_h = KG_H;
+        operation.feed_water = feed_water;
+        let kernel = CrudeTowerKernel::new(
+            &card,
+            crudes::crude(crudes::leona(), lump, heavy, Known::AsLiquid),
+            operation.clone(),
+            &basis.weights,
+            &basis.caloric,
+        )
+        .unwrap();
+        let steam = basis.steam(operation.steam_kg_h(), operation.tower.steam_k);
+        let two = [basis.priced(oil.clone(), 303.15), steam];
+        let run =
+            |inputs: &[ProcessStream]| kernel.evaluate_with_report(&basis.layout, inputs, &[]);
+        if !feed_water {
+            return run(&two).unwrap();
+        }
+        let three = |kg: f64| [two[0].clone(), two[1].clone(), liquid(kg)];
+        let little = run(&three(0.9 * KG_H)).map(|_| ());
+        assert!(matches!(
+            little,
+            Err(ModelError::OutsideRange {
+                variable: "water_kg_h",
+                ..
+            })
+        ));
+        assert!(run(&two).is_err());
+        run(&three(KG_H)).unwrap()
+    });
+    let count = PRODUCTS.len();
+    for place in 0..count {
+        let [one, other] = [&as_steam, &as_water].map(|run| &run.output.outlets[place].inventory);
+        assert!(one == other, "{}", PRODUCTS[place]);
+    }
+    let [one, other] = [&as_steam, &as_water].map(|run| {
+        let water = &run.output.outlets[count].inventory;
+        basis.kilograms(water)[&WATER]
+    });
+    assert!((one - other).abs() < 1e-6, "{one} {other}");
+    let boils = joules(&basis, &basis.steam(KG_H, operation().tower.steam_k))
+        - joules(&basis, &liquid(KG_H));
+    let more = as_water.output.heat_into_unit_j - as_steam.output.heat_into_unit_j;
+    println!(
+        "also water_in_the_crude needs {:.3} GJ/h",
+        more as f64 / 1e9
+    );
+    assert!((i128::from(more) - boils).abs() < 10, "{more} {boils}");
 }
 
 /// Slices of a naphtha hold together what the whole does, and one outside of it holds nothing.

@@ -11,8 +11,8 @@ exchanger instead. The number is set on Gothenburg (first law) or on Suez (secon
 
 **FORL's own train.** An oil's heat grows with the temperature as NBS Miscellaneous Publication 97 has it, equation 5: for each gravity another size, and
 the same shape for all. So one temperature and one heat content fix a stream. This script takes from the file only what comes to the train: the crude from
-its tank, each hot stream as it leaves its tower, and how cold a tower wants its pumparound back. It counts through every exchanger, and compares both
-temperatures behind it with the file's.
+its tank, the water around the desalter, each hot stream as it leaves its tower, and how cold a tower wants its pumparound back. It counts through every
+exchanger and through the desalter, and compares all temperatures behind them with the file's. Water's heat grows evenly.
 """
 import collections
 import math
@@ -195,37 +195,62 @@ def check(path):
 # ------------------------------------------------------------------------------------------------------------------------------- FORL's own train
 # NBS Miscellaneous Publication 97, equation 5: (0.388 + 0.00045 t) / sqrt(d) Btu/(lb degF), t in degF. From 0 degC on, t in degC, without the size.
 LINE = (0.388 + 0.00045 * 32.0, 0.5 * 0.00045 * 1.8)
+# Liquid water, J/(kg K): between 0 and 126 degC on its boiling line, by IAPWS-IF97.
+WATER = 4200.0
 
 
 def shape(celsius):
     return (LINE[0] + LINE[1] * celsius) * celsius
 
 
-def back(heat):
-    return 2.0 * heat / (LINE[0] + math.sqrt(LINE[0] ** 2 + 4.0 * LINE[1] * heat))
+class Stream:
+    """An oil of this size with so many kg of liquid water in it: its heat above 0 degC in J, and the temperature at which it holds so much."""
+
+    def __init__(self, size, water=0.0):
+        self.line = size * LINE[0] + WATER * water, size * LINE[1]
+
+    def heat(self, celsius):
+        return (self.line[0] + self.line[1] * celsius) * celsius
+
+    def back(self, heat):
+        return 2.0 * heat / (self.line[0] + math.sqrt(self.line[0] ** 2 + 4.0 * self.line[1] * heat))
 
 
-def needs(hot, crude, enters, comes, heat, pieces=300):
-    """The transfer units that it takes to pass this heat, on the side whose temperature changes more. Sizes, temperatures in degC, J."""
-    top, low = shape(enters) - heat / hot, shape(comes)
-    left, warm = back(top), back(low + heat / crude)
+def needs(hot, cold, enters, comes, heat, pieces=300):
+    """The transfer units that it takes to pass this heat, on the side whose temperature changes more. Streams, temperatures in degC, J."""
+    top, low = hot.heat(enters) - heat, cold.heat(comes)
+    left, warm = hot.back(top), cold.back(low + heat)
     if left <= comes or warm >= enters:
         return math.inf
     middles = ((i + 0.5) / pieces * heat for i in range(pieces))
-    inverse = math.fsum(1.0 / (back(top + q / hot) - back(low + q / crude)) for q in middles) / pieces
+    inverse = math.fsum(1.0 / (hot.back(top + q) - cold.back(low + q)) for q in middles) / pieces
     return inverse * max(enters - left, warm - comes)
 
 
-def passes(hot, crude, enters, comes, units):
-    low, high = 0.0, min(hot, crude) * (shape(enters) - shape(comes))
+def passes(hot, cold, enters, comes, units):
+    low, high = 0.0, min(one.heat(enters) - one.heat(comes) for one in (hot, cold))
     for _ in range(60):
         middle = 0.5 * (low + high)
-        low, high = (middle, high) if needs(hot, crude, enters, comes, middle) < units else (low, middle)
+        low, high = (middle, high) if needs(hot, cold, enters, comes, middle) < units else (low, middle)
     return 0.5 * (low + high)
 
 
+def desalter(size, water, comes, wash, tap, stays, units):
+    """Crude that comes with `water` kg meets `wash` kg more, which the brine has warmed. Returns the crude behind it, the wash before it, and the brine
+    behind the exchanger, in degC."""
+    wet, both, valve, brine = Stream(size, water), Stream(size, water + wash), Stream(0.0, wash), Stream(0.0, water + wash - stays)
+    mixed = comes
+    for _ in range(30):
+        given = passes(brine, valve, mixed, tap, units)
+        warmed = valve.back(valve.heat(tap) + given)
+        before, mixed = mixed, both.back(wet.heat(comes) + valve.heat(warmed))
+        if abs(mixed - before) < 1e-9:
+            break
+    return mixed, warmed, brine.back(brine.heat(mixed) - given)
+
+
 def day(path):
-    wanted = ("temperature", "heat_content")
+    wanted = ("temperature", "heat_content", "water")
     inside, hours = {}, collections.defaultdict(dict)
     with open(path, encoding="utf-8") as file:
         for line in file:
@@ -241,25 +266,41 @@ def day(path):
     compared, worst, last = 0, (0.0, ""), []
     for time, state in sorted(hours.items()):
         celsius = lambda name: state[name, "temperature"] - 273.15
-        crude = state["PREHEAT/crude", "heat_content"] / shape(celsius("PREHEAT/crude"))
-        warm = celsius("PREHEAT/crude")
-        for i in range(1, count + 1):
-            place = f"PREHEAT/exchanger.{i}"
-            (_, hot), (behind, cooled) = into(place), out(place)
-            size = state[hot, "heat_content"] / shape(celsius(hot))
-            heat = passes(size, crude, celsius(hot), warm, units)
-            if hot.endswith(".hot"):
-                # A pumparound. What it may give is the heat between its draw and its return.
-                returns = hot.removesuffix(".hot") + ".cold"
-                heat = min(heat, state[hot, "heat_content"] - state[returns, "heat_content"])
-            warm = back(shape(warm) + heat / crude)
-            for name, found in ((behind, warm), (cooled, back(shape(celsius(hot)) - heat / size))):
+        water = lambda name: state[name, "water"]
+
+        def told(pairs):
+            nonlocal compared, worst
+            for name, found in pairs:
                 gap = abs(found - celsius(name))
                 gap = gap if gap == gap else float("inf")
                 compared += 1
                 worst = max(worst, (gap, f"{name} in hour {time // 3600}"))
+
+        outdoors, tap = celsius("PREHEAT/crude"), celsius("DESALTER/wash.1")
+        size = state["PREHEAT/crude", "heat_content"] - Stream(0.0, water("PREHEAT/crude")).heat(outdoors)
+        size /= shape(outdoors)
+        wash = [water(f"DESALTER/wash.{i}") for i in (1, 2)]
+        crude = Stream(size, water("PREHEAT/crude") + wash[0])
+        warm = crude.back(Stream(size, water("PREHEAT/crude")).heat(outdoors) + Stream(0.0, wash[0]).heat(tap))
+        told([("PREHEAT/crude.mixed", warm)])
+        for i in range(1, count + 1):
+            place = f"PREHEAT/exchanger.{i}"
+            (comes, hot), (behind, cooled) = into(place), out(place)
+            if comes == "PREHEAT/crude.desalted":
+                stays = water(comes)
+                warm, *others = desalter(size, water("PREHEAT/crude") + wash[0], warm, wash[1], tap, stays, units)
+                told(zip((comes, "DESALTER/wash.warm", "DESALTER/brine.cooled"), (warm, *others)))
+                crude = Stream(size, stays)
+            oil = Stream(state[hot, "heat_content"] / shape(celsius(hot)))
+            heat = passes(oil, crude, celsius(hot), warm, units)
+            if hot.endswith(".hot"):
+                # A pumparound. What it may give is the heat between its draw and its return.
+                returns = hot.removesuffix(".hot") + ".cold"
+                heat = min(heat, state[hot, "heat_content"] - state[returns, "heat_content"])
+            warm = crude.back(crude.heat(warm) + heat)
+            told([(behind, warm), (cooled, oil.back(oil.heat(celsius(hot)) - heat))])
         last.append(warm)
-    good = bool(count) and compared == 2 * count * len(hours) and worst[0] <= ALLOWED_K
+    good = bool(count) and compared == (2 * count + 4) * len(hours) and worst[0] <= ALLOWED_K
     print(f"{count} exchangers, {len(hours)} hours, {compared} temperatures, largest gap {worst[0]:.1e} K at {worst[1]}, {ALLOWED_K} allowed; "
           f"the heater's inlet {min(last):.2f} to {max(last):.2f} degC")
     return good

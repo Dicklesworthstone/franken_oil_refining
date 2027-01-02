@@ -34,8 +34,11 @@
 //!   `oil` of `TOWER/naphtha`, and `moved_in` less `moved_out`, is the weight of `TOWER.1`.
 //! - **Steam** that a tower's gas still holds is condensed in the refinery. All `water` of a tower's products together is the weight of `TOWER.7`.
 //! - **The preheat train.** The crude passes `PREHEAT/exchanger.1` to `.11` and the desalter before it comes to `TOWER/heater`. The header's `inside` lines
-//!   say which streams meet where: the crude is `PREHEAT/crude`, then `PREHEAT/crude.1` behind the first exchanger and so on, and a hot stream leaves its
-//!   exchanger with `.warm` behind its name. So every exchanger has four temperatures. The arrangement is FORL's own: `preheat.rs`.
+//!   say which streams meet where: the crude is `PREHEAT/crude`, `PREHEAT/crude.mixed` with water from its tank, then `PREHEAT/crude.1` behind the first
+//!   exchanger and so on, and a hot stream leaves its exchanger with `.warm` behind its name. So every exchanger has four temperatures. The arrangement is
+//!   FORL's own: `preheat.rs`.
+//! - **The desalter's water** has names of its own, with `DESALTER/` before them. `DESALTER/exchanger` warms the water at the valve with the brine. `salt` is
+//!   sodium chloride. What the desalter leaves in the crude is steam in `TOWER/feed.crude`: `desalter.rs`.
 //! - **What the crude does not take** goes into the coolers. `cooler.naphtha` stands at zero if the crude took all the heat of that pumparound.
 //!   `product-coolers` takes out what the tower's products still carry above 38 °C, and condenses the steam that leaves with the gas.
 //! - **The residue** of the crude tower goes hot to `VACUUM/heater`. The refinery's books know it only at 38 °C: they take its heat out of `TOWER` and put it
@@ -104,13 +107,15 @@ use forl_flowsheet::crude_tower::{CrudeRun, CrudeTowerKernel};
 use forl_flowsheet::gas_plant::kernel::GasPlantRun;
 use forl_flowsheet::heaters::CRUDE_STACK;
 use forl_flowsheet::network::ProcessStream;
+use forl_flowsheet::train::Carrier;
 use forl_flowsheet::width;
 use forl_thermo_bridge::water::Saturation;
 use forl_unitops::crude::cuts::{self, WATER_KG_M3};
 use refinery::{Basis, ExampleError, FEEDS as LOOP_FEEDS, Site, joints, plant};
 use rows::{JOINTS, Origin, Parts, Phases, Rows, feed_name, parts};
+use site::deaerator::MAKE_UP_K;
 use site::preheat::{self, BEFORE_THE_DESALTER, Leaves, Preheat, preheat};
-use site::{Hour, Whole, border, cooling, gas_machines, own_gas, pumps, tonnes};
+use site::{Hour, Whole, border, cooling, desalter, gas_machines, own_gas, pumps, tonnes};
 use std::fmt::Write;
 use tower::{Heats, Names, Stream, columns, heats_in, places, stage, streams, total};
 
@@ -175,6 +180,11 @@ const FLASHED: tower::Origin = (
     "figure:vacuum-column/lujan-after/flash_zone_temperature",
 );
 const OUTDOORS: Origin<'static> = (Some(0), "invented:30 °C");
+const TAP: Origin<'static> = (Some(0), "invented:15 °C");
+/// How much water comes with the crude, is put in and stays there. Shares of the crude's volume are printed, and no page prints these tonnes, nor the crude's
+/// together with its water.
+const WATERED: Origin<'static> = (Some(1), "model:forl_archetype::site::desalter");
+const SALT: Origin<'static> = (Some(1), "model:forl_unitops::desalter");
 const NO_LOSS: Origin<'static> = (Some(0), "invented:no heat is lost");
 const AS_IN_THE_RUN: Origin<'static> = (
     Some(0),
@@ -266,14 +276,18 @@ const VACUUM_TOWER: Names = Names {
 };
 
 /// What a scene may look for in vain.
-pub const UNKNOWN: [(&str, &str); 23] = [
+pub const UNKNOWN: [(&str, &str); 24] = [
     (
         "PREHEAT/exchanger",
         "the size, how many shells it has, and how dirty it is",
     ),
     (
         "PREHEAT/desalter",
-        "the size, the water that it takes and the heat that it loses",
+        "the size, the heat that it loses, its grid, and the salts of calcium and magnesium: the assays print only sodium",
+    ),
+    (
+        "DESALTER/exchanger",
+        "the size, how many shells it has, and how dirty it is",
     ),
     (
         "TOWER/tray",
@@ -404,6 +418,9 @@ fn through_the_train(names: &Names, heats: &Heats<'_>, train: &Preheat, all: &mu
     }
 }
 
+/// Where the brine warms the water that comes to the valve.
+const BY_THE_BRINE: &str = "DESALTER/exchanger";
+
 /// The crude on its way from the tank to its heater, and what each exchanger passes.
 fn preheated(
     rows: &mut Rows<'_>,
@@ -411,6 +428,8 @@ fn preheated(
     whole: &Whole<'_>,
     train: &Preheat,
 ) -> Vec<Stream> {
+    let washed = &train.washed;
+    let waters = &washed.waters;
     let count = preheat::ORDER.len();
     let mut places: Vec<_> = (1..=count)
         .map(|i| {
@@ -425,31 +444,104 @@ fn preheated(
         BEFORE_THE_DESALTER,
         ("PREHEAT/desalter".to_owned(), desalted),
     );
+    places.insert(
+        0,
+        ("PREHEAT/mixer".to_owned(), "PREHEAT/crude.mixed".to_owned()),
+    );
     let oil = &whole.tower.slices.kg_h;
-    let mut all = Vec::new();
-    let (mut name, mut from) = ("PREHEAT/crude".to_owned(), "-".to_owned());
-    let (mut kelvin, mut warmth) = (site::CRUDE_K, OUTDOORS);
-    let next = places.into_iter().zip(&train.warmed.behind_k);
-    let next = next.map(|((place, leaves), behind_k)| (place, Some((leaves, *behind_k))));
-    for (place, behind) in next.chain([("TOWER/heater".to_owned(), None)]) {
-        all.push(Stream {
+    let none = vec![0.0; oil.len()];
+    // Liquid water warms in the train by the train's own law.
+    let stream = |name: String, inside: [String; 2], oil: &Vec<f64>, water: f64, kelvin: f64| {
+        let warm = Carrier::water(water).joule_h(kelvin);
+        Stream {
             name,
             outside: None,
-            inside: [from, place.clone()],
+            inside,
             oil: oil.clone(),
-            water: 0.0,
-            joule: heats.oil(oil, kelvin, false),
+            water,
+            joule: heats.oil(oil, kelvin, false) + warm,
             gas_share: 0.0,
             kelvin,
             pascal: None,
-            flow: CRUDE_TOWER.flows[0],
-            warmth,
-        });
+            flow: WATERED,
+            warmth: TRAIN,
+        }
+    };
+    let mut all = Vec::new();
+    let (mut name, mut from) = ("PREHEAT/crude".to_owned(), "-".to_owned());
+    let (mut kelvin, mut water) = (site::CRUDE_K, waters.own);
+    let behind_k = std::iter::once(&train.mixed_k).chain(&train.warmed.behind_k);
+    let next = places.into_iter().zip(behind_k);
+    let next = next.map(|((place, leaves), behind_k)| (place, Some((leaves, *behind_k))));
+    for (place, behind) in next.chain([("TOWER/heater".to_owned(), None)]) {
+        all.push(stream(name, [from, place.clone()], oil, water, kelvin));
         let Some((leaves, behind_k)) = behind else {
             break;
         };
-        (name, from, kelvin, warmth) = (leaves, place, behind_k, TRAIN);
+        water = match place.as_str() {
+            "PREHEAT/mixer" => waters.arrives(),
+            "PREHEAT/desalter" => waters.carried,
+            _ => water,
+        };
+        (name, from, kelvin) = (leaves, place, behind_k);
     }
+    all[0].warmth = OUTDOORS;
+    let [first, second] = waters.wash;
+    let water = [
+        (
+            "wash.1",
+            ["-", "PREHEAT/mixer"],
+            first,
+            MAKE_UP_K,
+            WATERED,
+            TAP,
+        ),
+        (
+            "wash.2",
+            ["-", BY_THE_BRINE],
+            second,
+            MAKE_UP_K,
+            WATERED,
+            TAP,
+        ),
+        (
+            "wash.warm",
+            [BY_THE_BRINE, "PREHEAT/desalter"],
+            second,
+            washed.wash_k,
+            WATERED,
+            TRAIN,
+        ),
+        (
+            "brine",
+            ["PREHEAT/desalter", BY_THE_BRINE],
+            waters.brine(),
+            washed.kelvin,
+            SALT,
+            TRAIN,
+        ),
+        (
+            "brine.cooled",
+            [BY_THE_BRINE, "-"],
+            waters.brine(),
+            washed.brine_k,
+            SALT,
+            TRAIN,
+        ),
+    ];
+    all.extend(
+        water.map(|(name, inside, kg, kelvin, flow, warmth)| Stream {
+            flow,
+            warmth,
+            ..stream(
+                format!("DESALTER/{name}"),
+                inside.map(str::to_owned),
+                &none,
+                kg,
+                kelvin,
+            )
+        }),
+    );
     for stream in &all {
         inner(rows, stream);
     }
@@ -458,6 +550,15 @@ fn preheated(
         rows.row(&place, "heat_passed", passed.joule_h, "J", TRAIN);
     }
     rows.row("PREHEAT/desalter", "heat", 0.0, "J", NO_LOSS);
+    rows.row(BY_THE_BRINE, "heat_passed", washed.joule_h, "J", TRAIN);
+    let salt = desalter::salt(rows.basis, whole).expect("salt in the crude");
+    let names = ["PREHEAT/crude", "PREHEAT/crude.desalted", "DESALTER/brine"];
+    let kg = salt
+        .iter()
+        .flat_map(|salt| [salt.came, salt.stays, salt.leaves]);
+    for (name, kg) in names.into_iter().zip(kg) {
+        rows.row(name, "salt", kg, "kg", SALT);
+    }
     all
 }
 
@@ -476,7 +577,7 @@ fn inside(
     through_the_train(names, &heats, train, &mut all);
     // The feed comes out of the heater. What comes to it stands in the train, or in the other tower's bottom.
     all[0].inside[0] = format!("{unit}/heater");
-    if given.feed_steam_kg_h > 0.0 {
+    if unit == "VACUUM" {
         let steam = Stream {
             name: format!("{unit}/feed.steam"),
             outside: Some(["-", unit]),
@@ -493,6 +594,8 @@ fn inside(
         all.insert(1, steam);
     }
     if unit == "TOWER" {
+        // Its steam came as water, with the crude.
+        all[0].flow = WATERED;
         let residue = all.iter_mut().find(|s| s.name == "TOWER/residue").unwrap();
         residue.inside[1] = "VACUUM/heater".to_owned();
     }
@@ -573,6 +676,8 @@ fn feeds(rows: &mut Rows<'_>, whole: &Whole<'_>) {
         let (phases, warmth, flow) = match name {
             "crude" => (Phases::Known(site::CRUDE_K), OUTDOORS, CRUDE_TOWER.flows[0]),
             "tower steam" => (Phases::KnownGas(tower), steam, PARTING),
+            // What the desalter leaves in the crude, as warm as the books take the crude.
+            "crude water" => (Phases::Known(site::CRUDE_K), OUTDOORS, WATERED),
             "vacuum steam" => (Phases::KnownGas(vacuum), FLASHED, PARTING),
             "cracker air" => (
                 Phases::KnownGas(blown("air_temperature")),

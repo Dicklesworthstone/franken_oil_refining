@@ -34,6 +34,7 @@ use super::coils::{self, Before, Coil};
 use super::cold::{self, Cold, Head};
 use super::condensing::Condensed;
 use super::deaerator::{Deaerated, Water};
+use super::desalter::Washed;
 use super::gas_machines::{self, Pushed};
 use super::naphtha_treater::{self, Treated};
 use super::preheat::{self, Leaves, ORDER, Preheat, preheat};
@@ -258,6 +259,8 @@ const HOTTEST_FLUE_K: f64 = 2_000.0;
 pub struct OwnGas {
     /// The wash and the header.
     pub washed: FlowsheetResult,
+    /// The crude's desalter and its water.
+    pub desalter: Washed,
     /// The eleven heaters, the boilers and the burner under the sulfur plant's tail gas.
     pub burnt: FlowsheetResult,
     /// Everything that came to both, the refinery's own gases too.
@@ -862,7 +865,7 @@ pub fn run_with(
         &fired[0],
         steam.superheat_j() / HOUR_S,
         [steam.mains.steam[LOW].kelvin, hottest],
-        train.crude,
+        train.crude[1],
         train.warmed.kelvin,
     );
     let before = before.map_err(model)?;
@@ -870,6 +873,7 @@ pub fn run_with(
     feeds.extend(blown);
     Ok(OwnGas {
         washed,
+        desalter: train.washed,
         burnt,
         feeds,
         gas,

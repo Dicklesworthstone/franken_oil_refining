@@ -56,6 +56,9 @@ const CRUDE: [(&str, f64); 6] = [
     ("crude-2019-08", 522.3),
     ("crude-2019-10", 507.0),
 ];
+/// What the crude tower's heater and the vacuum tower's gave in the mean hour when this was stamped, J. The crude was not washed then. Since BD-112.1 a
+/// desalter takes heat away and leaves water in the crude, so both give more. The forecast stays as it was, and `Given::washed` has today's heat.
+const WHEN_STAMPED: [f64; 2] = [2.527_451_29e11, 6.718_202_06e10];
 /// The years in which both of the reformer's stacks were tested, and what was foretold for each. The last one was known and is only told.
 const REFORMER: [(&str, [f64; 2]); 3] = [
     ("2015", [45.65, 100.20]),
@@ -222,8 +225,11 @@ impl Day {
 
 /// What FORL's tubes take for each barrel, J.
 struct Given {
+    /// Both as they were stamped.
     crude: f64,
     vacuum: f64,
+    /// Both together, behind the desalter.
+    washed: f64,
     charge: f64,
     /// The first heater behind an exchanger that comes within 48 K, as Litvínov's plates were made for.
     charge_48: f64,
@@ -242,8 +248,9 @@ static GIVEN: LazyLock<Given> = LazyLock::new(|| {
     let spared = DAY.gas_j(closer) - DAY.gas_j(hot - APPROACH_K);
     let inter = [2, 3, 4].map(|i| heat(&format!("REFORMER/heater.{i}")));
     Given {
-        crude: heat("TOWER/heater") / crude,
-        vacuum: heat("VACUUM/heater") / crude,
+        crude: WHEN_STAMPED[0] / crude,
+        vacuum: WHEN_STAMPED[1] / crude,
+        washed: (heat("TOWER/heater") + heat("VACUUM/heater")) / crude,
         charge: charge / naphtha,
         charge_48: (charge - spared) / naphtha,
         inter: inter.iter().sum::<f64>() / naphtha,
@@ -365,11 +372,15 @@ fn the_crude_unit_burns_far_more_for_each_barrel_than_detroits() {
     let kg = plant("crude/leona", "specific_gravity") * WATER * BARREL_M3;
     let (copy, declared) = (tosco(), trecate_crude() * kg / 1e3);
     let mut misses = [const { Vec::new() }; 3];
+    let mut washed = Vec::new();
     for (case, stamped) in CRUDE {
         let test = Test::of(case);
         let found = test.foretold(crude_unit());
+        let now = test.foretold(GIVEN.washed);
+        washed.push(miss(now, test.heat));
         println!(
-            "number {case}:heat foretold {:.1} printed {:.0} million Btu an hour, miss {:+.1}",
+            "number {case}:heat now {:.1} foretold {:.1} printed {:.0} million Btu an hour, miss {:+.1}",
+            mmbtu(now),
             mmbtu(found),
             mmbtu(test.heat),
             miss(found, test.heat)
@@ -384,6 +395,12 @@ fn the_crude_unit_burns_far_more_for_each_barrel_than_detroits() {
     }
     let [ours, tosco, trecate] = misses.map(|all| rms(&all));
     println!("verdict crude-unit miss {ours:.1} allowed {ALLOWED}");
+    let washed = rms(&washed);
+    println!(
+        "number washed:crude-unit {:.1} thousand Btu burned a barrel where {:.1} were foretold, and it would miss by {washed:.1}",
+        thousand_btu(Test::of(CRUDE[1].0).foretold(GIVEN.washed) / Test::of(CRUDE[1].0).barrels_h),
+        thousand_btu(Test::of(CRUDE[1].0).foretold(crude_unit()) / Test::of(CRUDE[1].0).barrels_h)
+    );
     println!("verdict crude-unit-rivals forl {ours:.1} tosco {tosco:.1} trecate {trecate:.1}");
     println!(
         "number rivals:crude tosco {:.1} trecate {:.1} thousand Btu fired a barrel",
@@ -391,6 +408,8 @@ fn the_crude_unit_burns_far_more_for_each_barrel_than_detroits() {
         thousand_btu(declared)
     );
     assert!(ours > 6.0 * ALLOWED && ours > tosco && trecate > ours);
+    // Washing the crude costs heat, and takes FORL no nearer to Detroit.
+    assert!(washed > ours, "{washed} {ours}");
 }
 
 /// Judgments 2 and 3.
@@ -604,7 +623,7 @@ fn the_second_calculation_gives_every_heat_within_a_tenth_of_a_percent() {
     for (case, _) in CRUDE {
         add(
             &format!("{case}/fired"),
-            Test::of(case).foretold(crude_unit()),
+            Test::of(case).foretold(GIVEN.washed),
         );
     }
     for (year, _) in REFORMER {

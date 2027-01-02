@@ -16,7 +16,9 @@ use forl_flowsheet::crude_tower::{CrudeTowerKernel, Known};
 use forl_flowsheet::network::caloric::CaloricPhase;
 use forl_flowsheet::network::published::ModelError;
 use forl_flowsheet::network::{ComponentIx, ProcessStream, StreamInventory};
+use forl_flowsheet::train::Carrier;
 use forl_thermo_bridge::naphtha::Lump;
+use forl_unitops::crude::cuts::WATER_KG_M3;
 use forl_unitops::hydrotreater::{HdsKineticError, HydrotreaterError};
 use site::refinery::{self, Basis, H2, H2S, SULFUR_PPMW, Site, joints, kmol, plant};
 use site::{Whole, heavy, lump, sulfur_ppmw, tonnes};
@@ -41,9 +43,11 @@ fn the_crude_meets_the_coldest_stream_first() {
     let all = &train.warmed.exchangers;
     assert!(all.windows(2).all(|two| two[0].hot_in_k <= two[1].hot_in_k));
     let before = site::preheat::BEFORE_THE_DESALTER;
-    let there = plant::plant("train/gothenburg", "E-104/crude_in") + 273.15;
-    assert!(all[before - 2].crude_out_k < there && there <= all[before - 1].crude_out_k);
-    assert_eq!(train.warmed.behind_k[before], all[before - 1].crude_out_k);
+    let (colder, hotter) = all.split_at(before);
+    let washed = &train.washed;
+    assert_eq!(colder[0].crude_in_k, train.mixed_k);
+    assert_eq!(hotter[0].crude_in_k, washed.kelvin);
+    assert_eq!(train.warmed.behind_k[before], washed.kelvin);
 
     let mut passed = 0.0;
     for (one, (unit, name, _)) in all.iter().zip(site::preheat::ORDER) {
@@ -59,13 +63,23 @@ fn the_crude_meets_the_coldest_stream_first() {
             one.joule_h / 3.6e9,
         );
     }
-    // Every joule that the hot streams lost is in the crude, and its heater gives that much less.
-    let gained = train.crude.joule_h(train.warmed.kelvin) - train.crude.joule_h(site::CRUDE_K);
+    // Every joule that the hot streams lost is in the crude and its water.
+    let [wet, desalted] = train.crude;
+    let gained = wet.joule_h(colder[before - 1].crude_out_k) - wet.joule_h(train.mixed_k)
+        + desalted.joule_h(train.warmed.kelvin)
+        - desalted.joule_h(washed.kelvin);
     assert!((gained - passed).abs() < 0.5, "{gained} {passed}");
+    // The heater gives that much less, but for what the brine took along.
+    let water = |kg_h: f64, kelvin: f64| Carrier::water(kg_h).joule_h(kelvin);
+    let waters = washed.waters;
+    let lost = water(waters.brine(), washed.brine_k)
+        - water(waters.wash[0] + waters.wash[1], site::deaerator::MAKE_UP_K)
+        - water(waters.own - waters.carried, site::CRUDE_K);
     let [[given, cold], [residue, cold_residue]] = train.heaters;
+    println!("told the brine takes {:.2} MW along", lost / 3.6e9);
     assert!(
-        (cold - given - passed).abs() < 0.5,
-        "{cold} {given} {passed}"
+        (cold - given - (passed - lost)).abs() < 10.0,
+        "{cold} {given} {passed} {lost}"
     );
     assert!(residue > 0.0 && residue < cold_residue);
 
@@ -76,6 +90,61 @@ fn the_crude_meets_the_coldest_stream_first() {
             assert!(one.joule_h <= pumps[i].heat_j_h);
             assert!(one.hot_in_k - one.hot_out_k <= pumps[i].cooling_k + 1e-9);
         }
+    }
+}
+
+/// The desalter (BD-112.1). The salt is the crude's own. Its water is another refinery's, and so are the range in which it works and the share of the salt
+/// that it takes.
+#[test]
+fn water_takes_the_salt_out_of_the_crude() {
+    let (basis, whole) = settled();
+    let train = site::preheat::preheat(whole).unwrap();
+    let washed = train.washed;
+    let salt = site::desalter::salt(basis, whole).unwrap().unwrap();
+    let crude_m3_h = whole.tower.slices.m3_h();
+    let lb = |kg: f64| kg / crude_m3_h / site::desalter::LB_PER_1000_BBL;
+    println!(
+        "told desalter: crude {:.1} °C before and {:.1} behind, wash {:.1} t/h warmed to {:.1} °C, brine {:.1} t/h at {:.1} °C, salt {:.2} to {:.3} lb/1000 bbl",
+        train.warmed.behind_k[site::preheat::BEFORE_THE_DESALTER - 1] - 273.15,
+        washed.kelvin - 273.15,
+        washed.waters.wash[1] / 1e3,
+        washed.wash_k - 273.15,
+        washed.waters.brine() / 1e3,
+        washed.brine_k - 273.15,
+        lb(salt.came),
+        lb(salt.stays),
+    );
+    let printed = |quantity: &str| plant::plant(site::desalter::CASE, quantity);
+    let close = |a: f64, b: f64| (a / b - 1.0).abs() < 1e-5;
+    let [whole_salt, of_sodium] = site::desalter::SALT_KG;
+    let crude_kg_h: f64 = whole.tower.slices.kg_h.iter().sum();
+    let sodium = salt.came * of_sodium / whole_salt / crude_kg_h;
+    assert!(close(1e6 * sodium, plant::plant("crude/leona", "sodium")));
+    let kept = printed("salt_out_at_most") / printed("salt_in_design");
+    assert!(close(salt.stays / salt.came, kept));
+    assert!((salt.came - salt.stays - salt.leaves).abs() < 1e-9);
+
+    // Between two refineries' desalters. The one that lent its water works a few degrees hotter.
+    let others = [
+        ("train/gothenburg", "E-104/crude_in"),
+        ("crude-column/radu", "desalter_temperature"),
+    ];
+    let [colder, hotter] = others.map(|(case, quantity)| plant::plant(case, quantity) + 273.15);
+    assert!(colder < washed.kelvin && washed.kelvin < hotter);
+    let [low, _] = site::desalter::range("temperature").map(|celsius| celsius + 273.15);
+    assert!((0.0..6.0).contains(&(low - washed.kelvin)));
+
+    // What the crude keeps goes into the tower as steam, and no main sends it.
+    let tower = &whole.front.tower.inner().operation().tower;
+    assert_eq!(tower.feed_steam_kg_h, washed.waters.carried);
+    let waters = [
+        (washed.waters.own, "water_and_sediment_in_design"),
+        (washed.waters.wash.iter().sum(), "wash_water"),
+        (washed.waters.carried, "water_and_sediment_out"),
+    ];
+    for (kg_h, percent) in waters {
+        let share = kg_h / WATER_KG_M3 / crude_m3_h;
+        assert!(close(100.0 * share, printed(percent)), "{percent}");
     }
 }
 
@@ -310,10 +379,7 @@ fn traces_of_the_heavy_cuts_go_with_the_kerosene() {
     let [_, _, moved] = whole.tower.moved_kg;
     assert!(moved > 0.0 && moved < 1.0, "{moved}");
     let kernel = whole.front.tower.inner();
-    let inlets = [
-        whole.inlets("TOWER")[0].clone(),
-        whole.inlets("TOWER")[1].clone(),
-    ];
+    let inlets = whole.inlets("TOWER");
     let as_liquid = CrudeTowerKernel::new(
         &basis.card("crude-tower:l1"),
         site::crudes::crude(site::assay(basis), lump, heavy, Known::AsLiquid),

@@ -204,8 +204,9 @@ def settle(w, at):
     raise ValueError(f"{best:.1e} left")
 
 
-def solved(cuts):
-    """The plant's tower on Leona at the plant's cut points, and Leona's weight in each slice, kg/h."""
+def solved(cuts, wet=False):
+    """The plant's tower on Leona at the plant's cut points, and Leona's weight in each slice, kg/h. `wet`: with the water that a desalter leaves in the
+    crude, as much as a refinery in Southeast Asia prints for its own. The heater has made steam of it."""
     plant = tower.Tower(last=LAST)
     at = plant.solve()
     ends = np.array([0.0] + [c["high"] for c in cuts])
@@ -222,6 +223,9 @@ def solved(cuts):
         if here.any():
             gravity[here] *= cut.get("specific_gravity", 0.63) * np.sum(mass[here] / cube[here]) / np.sum(mass[here])
     molar = molar_mass(plant.boil, gravity)
+    with open(PLANT / "figures.tsv", encoding="utf-8") as file:
+        percent = [float(line.split("\t")[2]) for line in file if line.startswith("desalter/southeast-asia\twater_and_sediment_out\t")]
+    water = percent[0] / 100 * np.sum(mass / gravity) / 1000 if wet else 0.0  # t/h: a cubic meter of it weighs as much as the gravities count from
     first = plant.fed * plant.molar
     reached = below(np.array(CUT_POINTS))
     gone = sum(plant.g[f"{k}_flow"] for k in [*tower.SIDES, "residue"]) * 1000
@@ -231,7 +235,7 @@ def solved(cuts):
     x, step = 0.0, 0.25
     while x < 1.0:
         y = min(1.0, x + step)
-        w = tower.Tower(last=LAST)
+        w = tower.Tower(last=LAST, feed_steam=y * water)
         w.gravity = (1 - y) * plant.gravity + y * gravity
         w.molar = (1 - y) * plant.molar + y * molar
         w.fed = ((1 - y) * first + y * mass) / w.molar

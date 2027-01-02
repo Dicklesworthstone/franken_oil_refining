@@ -81,6 +81,7 @@ class Tower:
             feed_c=g["feed_temperature"], condenser_c=g["condenser_temperature"], top=g["top_pressure"], bottom=g["bottom_pressure"],
             main_steam=g["steam"], steam={k: duty.get(f"{k}_steam", 0.0) for k in SIDES}, steam_c=duty["steam_temperature"],
             duty={k: duty[f"{k}_pumparound"] for k in PUMPS}, cooling={k: g[f"{k}_pumparound_cooling"] for k in PUMPS},
+            feed_steam=0.0,  # t/h, as hot as the feed
         )
         o.update(change)
         self.o, self.g, self.efficiency, self.factor = o, g, efficiency, (liquid, latent)
@@ -115,6 +116,7 @@ class Tower:
         self.p = np.concatenate([p] + [np.full(SIX, p[sides[k][0]]) for k in self.stripped])
         self.steam = np.zeros(n)  # kmol/h that rises from each stage
         self.steam[1 : trays + 1] = o["main_steam"] * 1000 / WATER
+        self.steam[1 : feed + 1] += o["feed_steam"] * 1000 / WATER
         up = np.zeros((n, n))  # up[i, j]: the vapor of stage j comes to stage i
         fall = np.zeros((n, n))
         for j in range(1, trays + 1):
@@ -157,10 +159,12 @@ class Tower:
     def flash(self, t, p):
         k = vapor_pressure(np.array([[t]]), self.boil)[0][0] / p
         z = self.fed / self.fed.sum()
+        # Steam in the feed is a part that never condenses. `f`: the share of all vapor, steam included, in vapor and liquid.
+        blown = self.o["feed_steam"] * 1000 / WATER / self.fed.sum()
         lo, hi = 0.0, 1.0
         for _ in range(200):
             f = (lo + hi) / 2
-            lo, hi = (f, hi) if np.sum(z * (k - 1) / (1 + f * (k - 1))) > 0 else (lo, f)
+            lo, hi = (f, hi) if np.sum(z * (k - 1) / (1 + f * (k - 1))) + blown / f > 0 else (lo, f)
         vapor = f * k * z / (1 + f * (k - 1)) * self.fed.sum() * self.molar
         l, _, v, _ = self.heats(t)
         kg = self.fed * self.molar
@@ -215,6 +219,7 @@ class Tower:
         heat[self.feed] += self.fed_heat
         blown = steam(o["steam_c"] + ZERO)[0] * 1000
         heat[self.trays] += o["main_steam"] * blown
+        heat[self.feed] += o["feed_steam"] * 1000 * steam(o["feed_c"] + ZERO)[0]
         for name, s0 in self.first.items():
             heat[s0 + SIX - 1] += o["steam"][name] * blown
         for name, (_, back) in self.pumps.items():

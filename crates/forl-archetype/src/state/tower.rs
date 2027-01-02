@@ -1,13 +1,12 @@
 //! What a crude or vacuum tower holds at each of its places and what flows between them, for the files that a 3D scene draws:
 //! `crude_tower_state.rs` writes the tower of one paper with it, `crude_state.rs` of `forl-flowsheet` the two towers of a refinery.
 
-use forl_thermo_bridge::gas::GasData;
 use forl_thermo_bridge::water::Saturation;
 use forl_unitops::crude::cuts::{Cuts, WATER_KG_M3, heat, hot_density};
-use forl_unitops::crude::tower::{Fractionated, Tower};
+use forl_unitops::crude::steam::Steam;
+use forl_unitops::crude::tower::{Fractionated, Tower, WATER_KG_KMOL};
 
 const GAS_J_MOL_K: f64 = 8.314_462_618;
-const WATER_KG_KMOL: f64 = 18.015;
 
 /// Where a number comes from: a level and a source. No level: a source prints the number.
 pub type Origin = (Option<u8>, &'static str);
@@ -56,22 +55,18 @@ pub struct Stream {
 /// Heat contents above the liquids at 0 °C.
 pub struct Heats<'a> {
     cuts: &'a Cuts,
-    gas: GasData,
-    /// Steam that boils at the condenser's temperature, J/kg, and what the gas data say of steam as hot as that.
-    boiled: [f64; 2],
+    /// It boils at the condenser's temperature.
+    steam: Steam,
     /// Water at the condenser's temperature, J/kg.
     water: f64,
 }
 
 impl<'a> Heats<'a> {
     pub fn new(cuts: &'a Cuts, condenser_k: f64) -> Self {
-        let gas = GasData::gri30().expect("gas data");
         let at = Saturation::at_temperature(condenser_k).expect("a condenser");
-        let bare = steam(&gas, condenser_k);
         Self {
             cuts,
-            gas,
-            boiled: [at.vapor_j_kg, bare],
+            steam: Steam::boiling_at(condenser_k).expect("steam"),
             water: at.liquid_j_kg,
         }
     }
@@ -85,13 +80,8 @@ impl<'a> Heats<'a> {
     }
 
     pub fn steam(&self, kelvin: f64) -> f64 {
-        self.boiled[0] + steam(&self.gas, kelvin) - self.boiled[1]
+        self.steam.j_kg(kelvin).expect("steam in a tower")
     }
-}
-
-fn steam(gas: &GasData, kelvin: f64) -> f64 {
-    let kmol = gas.enthalpy_j(kelvin, &[("H2O", 1_000.0)]).expect("steam");
-    kmol / WATER_KG_KMOL
 }
 
 pub fn total(kg: &[f64]) -> f64 {

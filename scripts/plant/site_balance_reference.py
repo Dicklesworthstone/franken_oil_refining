@@ -14,6 +14,7 @@ What differs from FORL's way:
 - Gas from its pipe, air from outside and the smoke of every chimney get their heat from the records of `own_gas_reference.py`, at the temperature that stands
   beside them. Water that comes from outside or is let out follows IAPWS SR1-86, typed anew in `amine_reference.py`. The mains' steam is IF97, typed anew in
   `steam_turbine_reference.py`.
+- The brine's heat comes from the water and the temperatures of the desalter's streams.
 - Power, walls, motors and the tower are added up from the rows of the machines, the pumps, the fires and the units, and not from the border's own.
 - The feeds of both columns come out of `reformer_drum_reference.py` and `crude_refinery_reference.py`, with their own flash, from the streams before them. No
   number of FORL's columns or exchangers goes in. How much passes is found by halving, where FORL draws a line through two guesses.
@@ -43,6 +44,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import crude_refinery_reference as crude  # noqa: E402
 import gas_plant_unit_reference as gas_plant  # noqa: E402
 import own_gas_reference as own  # noqa: E402
+import preheat_train_reference as train  # noqa: E402
 import pumps_reference as pumps  # noqa: E402
 import reformer_drum_reference as reformate  # noqa: E402
 import steam_turbine_reference as turbine  # noqa: E402
@@ -77,7 +79,7 @@ WARMTH = {
 # Steam that comes from the boilers' mains: inside the border.
 STEAMS = {"feed.tower-steam": "TOWER", "feed.vacuum-steam": "VACUUM", "feed.cracker-steam": "CRACKER", "feed.natural-gas-and-steam": "SMR"}
 TOLD = {  # how the state file calls a stream that the border names otherwise
-    "in.crude": "feed.crude", "in.furnace-gas": "feed.furnace-gas", "in.naphtha-to-be-treated,-a-copy": "feed.NAPHTHATREATER-naphtha",
+    "in.crude": "feed.crude", "in.crude-water": "feed.crude-water", "in.furnace-gas": "feed.furnace-gas", "in.naphtha-to-be-treated,-a-copy": "feed.NAPHTHATREATER-naphtha",
 }
 
 
@@ -145,6 +147,10 @@ def border(day, heat, ends):
     out["fans"] = HOUR * fans
     out["power-left"] = HOUR * (parts - pushed - wires - fans - propane)
     out["cooling-tower"] = HOUR * math.fsum(day(place, "cooled") for place in ends["cooled"])
+    # The desalter's water passes no unit of the network. By the train's law a kilogram of it holds the same for each kelvin.
+    holds = lambda name, kg=None: train.WATER * (day(name, "water") if kg is None else kg) * (day(name, "temperature") - own.ZERO)
+    washed_out = day("PREHEAT/crude", "water") - day("PREHEAT/crude.desalted", "water")
+    out["brine"] = holds("DESALTER/brine.cooled") - holds("DESALTER/wash.1") - holds("DESALTER/wash.2") - holds("PREHEAT/crude", washed_out)
 
     # What the refinery's own gas brings beyond the 300 K at which the law of the fires counts it.
     fuel, oils = gas("FUELGAS.0"), day.some("FUELGAS.0", "oil_mass.")
@@ -427,6 +433,7 @@ def faults(path):
     ends_of = {
         "heavy reformate warms a feed": ("COOLING/HEAVYCOOLER", "cooled", rows["WARMTH/heavy-reformate-to-STABILIZER-feed", "heat_passed"] / HOUR),
         "diesel warms two feeds": ("COOLING/oils", "cooled", (rows["WARMTH/diesel-to-STABILIZER-feed", "heat_passed"] + rows["WARMTH/diesel-to-DEHEXANIZER-feed", "heat_passed"]) / HOUR),
+        "brine takes heat out": ("COOLING/oils", "cooled", border(own.Hour(rows), heat, ends)[1]["brine"] / HOUR),
         "kerosene warms a gas": ("COOLING/oils", "cooled", rows["WARMTH/kerosene-to-PSA-gas", "heat_passed"] / HOUR),
         "pumps warm what they lift": ("COOLING/PUMPS", "cooled", -rows["COOLING/PUMPS", "cooled"]),
         "propane takes the drum's work": ("COOLING/COLD", "cooled", -(rows["COLD/RECONTACT2", "cooled"] + rows["RECONTACT2", "heat"] / HOUR)),

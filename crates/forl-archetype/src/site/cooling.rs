@@ -150,11 +150,12 @@ pub fn others_w(whole: &Whole<'_>, own: &OwnGas) -> Result<[f64; TAKEN.len() - 1
     };
     let [dehexanizer, _, splitter] = own.steam.condensers;
     // The heater of the crude tower warms steam too, and that steam brings the heat into a unit (RC-33.89). What kerosene and diesel give to other feeds
-    // never comes to their coolers.
+    // never comes to their coolers, and what leaves with the brine of the desalter does not either.
     let oils = OILS.map(|unit| first(unit) + fires(unit));
     let warmth = &own.warmth;
     let elsewhere =
         own.steam.superheat_j() + HOUR_S * (warmth.given_w("diesel") + warmth.given_w("kerosene"));
+    let elsewhere = elsewhere + own.desalter.lost_j_h();
     let washed = &own.washed.units[&id("GASREGENERATOR")];
     let hourly = [
         oils.iter().sum::<f64>() - elsewhere,

@@ -10,12 +10,13 @@
 #   4  it must refuse the same day with the crude tower's heater giving 10 in 100 more in its first hour
 #   5  scripts/plant/check_state.py adds up every fire of the day, and finds the levels of docs/twin.md
 #   6  it must refuse the same day with one stack that loses 1 in 1000 more
-#   7  the test heaters_per_barrel holds the judgments fast. Every heat that it foretells must stand in the table
+#   7  the test heaters_per_barrel holds the judgments fast. Every heat that it finds for today's refinery must stand in the table. The crude unit's
+#      forecast is older than the desalter (BD-112.1), and the test itself holds it to what was stamped
 #   8  that comparison must refuse the same output with one heat wrong by 0.3 in 100
 #   9  the test plant_figures holds the table of printed figures to its form. That each figure stands on its page is checked by
 #      scripts/plant/check_figures.py, which needs the papers
 #  10  writes OUT/<host triple>/{second,state,test,figures}.txt and log.jsonl: a line for each check (ts, check, ok, seconds, counted), one for each
-#      stack (ts, stack, foretold, second, ok) and one for each verdict (ts, verdict, words)
+#      stack (ts, stack, found, second, ok) and one for each verdict (ts, verdict, words)
 #
 # Exit 0 only if every step passes, otherwise the number of the first step that failed. It passes if the calculations agree, not if the forecast is good:
 # that both forecasts miss Detroit is part of what the test holds fast.
@@ -114,23 +115,23 @@ with tempfile.TemporaryDirectory() as folder:
 
     def heats(lines):
         for line in lines:
-            crude = re.search(r"number (crude-[\d-]+):heat foretold (\S+) printed", line)
+            crude = re.search(r"number (crude-[\d-]+):heat now (\S+) foretold \S+ printed", line)
             pair = re.search(r"number reformer-(\d+):heat foretold (\S+) and (\S+) printed", line)
             told = [(crude[1], crude[2])] if crude else [(f"charge-{pair[1]}", pair[2]), (f"inter-{pair[1]}", pair[3])] if pair else []
             for stack, printed in told:
                 again = second[stack, "fired"] / MILLION_BTU
                 # As near as the last printed digit, and a tenth of a percent.
                 digit = 0.5 * 10.0 ** -len(printed.partition(".")[2])
-                yield {"stack": stack, "foretold": float(printed), "second": round(again, 3), "ok": abs(float(printed) - again) <= digit + 1e-3 * again}
+                yield {"stack": stack, "found": float(printed), "second": round(again, 3), "ok": abs(float(printed) - again) <= digit + 1e-3 * again}
 
     printed = done.stdout.splitlines()
     told = list(heats(printed))
     verdicts = [line.split("verdict ", 1)[1].split() for line in printed if "verdict " in line]
     good = done.returncode == 0 and len(told) == sum(quantity == "fired" for _, quantity in second) and all(one["ok"] for one in told)
     tell(7, "test", good, seconds, f"{len(told)} stacks, {len(verdicts)} verdicts", done.stderr)
-    at = next((i for i, line in enumerate(printed) if "number crude-2019-01:heat foretold " in line), None)
+    at = next((i for i, line in enumerate(printed) if "number crude-2019-01:heat now " in line), None)
     if at is not None:
-        printed[at] = re.sub(r"foretold (\S+)", lambda found: f"foretold {float(found[1]) * 1.003:.1f}", printed[at])
+        printed[at] = re.sub(r"now (\S+)", lambda found: f"now {float(found[1]) * 1.003:.1f}", printed[at])
     wrong = [one["stack"] for one in heats(printed) if not one["ok"]]
     tell(8, "test-fault", wrong == ["crude-2019-01"], 0.0, f"refused {wrong}")
 
@@ -141,7 +142,7 @@ with tempfile.TemporaryDirectory() as folder:
 log += [{"ts": now(), **one} for one in told]
 log += [{"ts": now(), "verdict": name, "words": " ".join(words)} for name, *words in verdicts]
 for one in told:
-    print(f"    {one['stack']}: foretold {one['foretold']}, again {one['second']} million Btu an hour")
+    print(f"    {one['stack']}: found {one['found']}, again {one['second']} million Btu an hour")
 print("\n".join("    " + " ".join(words) for words in verdicts))
 (out / "log.jsonl").write_text("".join(json.dumps(row) + "\n" for row in log))
 sys.exit(failed)

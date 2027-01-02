@@ -7,7 +7,8 @@
 //! [`UNITS`] is one number for all exchangers and was set on one refinery. `tests/preheat_train.rs` shows what it is worth: a first number, set on
 //! another refinery, failed there by 88 K, and this one misses the heater's inlet of a third by 19 K.
 //!
-//! Dirt that grows over months, pressure drop, heat lost to the air and oil that boils inside an exchanger are not in here.
+//! Water in the crude warms with it. Dirt that grows over months, pressure drop, heat lost to the air and oil that boils inside an exchanger are not in
+//! here.
 
 use forl_unitops::crude::cuts::{HEAT_RANGE_K, heat};
 use forl_unitops::network::tube::mean_difference;
@@ -23,6 +24,10 @@ const HALVINGS: usize = 60; // numbers: solver
 const ROUNDS: usize = 500; // numbers: solver
 /// The train has settled when no hot stream's outlet moves by more than this, K.
 const STILL_K: f64 = 1e-10; // numbers: solver
+
+/// Heat that a kilogram of liquid water takes for a kelvin, J. At 126 °C it then holds as much as the steam tables say, and at 230 °C 2 % less.
+/// numbers: published (IAPWS-IF97, water on its boiling line)
+const WATER_J_KG_K: f64 = 4_200.0;
 
 /// What a stream carries in an hour.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -56,6 +61,24 @@ impl Carrier {
             rate: slope(low),
             growth: (slope(high) - slope(low)) / (high - low),
             range_k: HEAT_RANGE_K,
+        }
+    }
+
+    /// Liquid water, kg/h.
+    pub fn water(kg_h: f64) -> Self {
+        Self {
+            rate: WATER_J_KG_K * kg_h,
+            growth: 0.0,
+            range_k: HEAT_RANGE_K,
+        }
+    }
+
+    /// The same stream with so much liquid water in it, kg/h.
+    #[must_use]
+    pub fn with_water(self, kg_h: f64) -> Self {
+        Self {
+            rate: self.rate + WATER_J_KG_K * kg_h,
+            ..self
         }
     }
 

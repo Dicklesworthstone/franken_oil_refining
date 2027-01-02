@@ -691,6 +691,16 @@ def trays(gap, header, state, inside, step, time, heat, wholes, arrives=()):
         gap("density", state[place, "vapor_density"] * volume / kilograms - 1.0, time, place)
 
 
+def washed_away(state):
+    """The heat that the desalter's water took along, J: what it holds as brine, less what it held as it came."""
+    held = lambda name: state[f"DESALTER/{name}", "heat_content"]
+    zero = 273.15
+    tap, crude = "DESALTER/wash.1", "PREHEAT/crude"
+    a_kelvin = held("wash.1") / state[tap, "water"] / (state[tap, "temperature"] - zero)
+    left = state[crude, "water"] - state["PREHEAT/crude.desalted", "water"]
+    return held("brine.cooled") - held("wash.1") - held("wash.2") - left * a_kelvin * (state[crude, "temperature"] - zero)
+
+
 def exchangers(gap, state, inside, time, whole):
     """Every exchanger of the preheat train. Returns the heat that each tower's hot streams gave there."""
     gave = collections.Counter()
@@ -786,6 +796,8 @@ def towers(header, table, inside, step):
             kept, taken = state[residue, "heat_kept"], sum(gave.values())
             spared, handed_on = (taken, kept) if unit == "TOWER" else (kept, 0.0)
             within += spared - gave[unit] - handed_on
+            # Nor do they know the water that only passes the desalter, and carries heat away.
+            within -= washed_away(state) if unit == "TOWER" else 0.0
             gaps.add("heats", (within - state[unit, "heat"]) / (state[f"{unit}/heater", "heat"] + spared), time, unit)
     yield from gaps.told()
 
@@ -828,6 +840,7 @@ def shed(gap, state, step):
     for name, (units, givers) in COOLED.items():
         gave = math.fsum(state[giver, "heat"] for giver in givers.split()) - math.fsum(state[unit, "heat"] for unit in units.split())
         gave -= math.fsum(state[f"WARMTH/{place}", "heat_passed"] for place in WARMS.get(name, ()))
+        gave -= washed_away(state) if name == "oils" else 0.0
         gap("cooling", (gave / step - state[f"COOLING/{name}", "cooled"]) / whole, name)
     for name, source in (("TURBINE", "from_condenser"), ("MACHINES", "from_coolers")):
         gap("cooling", (state["PUMPS/cooling-water", source] - state[f"COOLING/{name}", "cooled"]) / whole, name)
@@ -998,6 +1011,7 @@ def bordered(gap, state, step):
     gap("border", (of("gross_heat") + furnace) / burnt - 1, "what burns")
     gap("border", lines["out.cooling-tower"] / (state["COOLING", "cooled"] * step) - 1, "the tower")
     gap("border", lines["out.fans"] / (state["COOLING/fans", "power"] * step) - 1, "the fans")
+    gap("border", lines["out.brine"] / washed_away(state) - 1, "the brine")
     gap("border", (lines["out.power-left"] - state["TURBINE", "power_after_cold"] * step) / burnt, "power")
     motors = state["PUMPS", "power"] - math.fsum(value for (name, quantity), value in state.items() if name.startswith("PUMPS/") and quantity == "shaft_power")
     gap("border", lines["out.motors"] / (motors * step) - 1, "motors")
@@ -1184,7 +1198,7 @@ def fires(table, found, level):
         for one in burned[1:]:
             if any(abs(a - b) > CLOSE * burned[0][0] for a, b in zip(one, burned[0])):
                 off.append([time, "another fuel, or not burned in air"])
-        for place in sorted({place for place, quantity in state if quantity == "heat_passed" and not place.startswith(("PREHEAT/", "WARMTH/", "TOWER/", "FURNACE/"))}):
+        for place in sorted({place for place, quantity in state if quantity == "heat_passed" and not place.startswith(("PREHEAT/", "DESALTER/", "WARMTH/", "TOWER/", "FURNACE/"))}):
             at = lambda quantity: float(state.get((place, quantity)) or 0)
             ends = [at(f"{stream}_temperature") for stream in ("feed_in", "outlet_out", "feed_out", "outlet_in")]
             near = min(ends[1] - ends[0], ends[3] - ends[2])

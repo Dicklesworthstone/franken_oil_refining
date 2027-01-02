@@ -37,7 +37,7 @@ class Refinery:
 
     def __init__(self, above="law", cuts=None):
         self.cuts = cuts or leona.leona(above)
-        self.crude, self.mass = leona.solved(self.cuts)
+        self.crude, self.mass = leona.solved(self.cuts, wet=True)
         w = self.crude
         residue = w.l[leona.tower.TRAYS] * w.molar
         edges = np.append(w.edges[:-1], self.cuts[-1]["high"])

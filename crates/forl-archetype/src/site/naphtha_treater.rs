@@ -29,7 +29,7 @@ const PURE: &str = include_str!("../../../../tests/fixtures/plant/naphtha_hydroc
 /// feels it.
 pub const HYDROGEN: f64 = 100.0;
 /// Under this pressure the stripper's bottoms leave as hot as those in Kaduna, in the usual hour.
-pub const STRIPPER_PA: f64 = 1.5031e6;
+pub const STRIPPER_PA: f64 = 1.5032e6;
 /// The unit on the ledger.
 pub const TREATER: &str = "NAPHTHATREATER";
 pub const PRODUCTS: [(&str, &str, usize); 3] = [

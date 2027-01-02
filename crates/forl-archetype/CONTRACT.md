@@ -7,8 +7,11 @@ stood in example programs, which no command and no other crate could call.
 
 - `site`: the refinery in one hour. `site::run(&basis)` settles its usual hour. `site::usual_size` gives the plant as it is built, and `site::run_in` runs another
   hour of the same plant. `site::told` prints every quantity of every unit, for a refinery built for the hour that is asked. The modules below it are the parts of
-  the plant, one file to each: both towers, the gas plant, the preheat train, the naphtha's hydrotreater, its own fuel gas and steam, machines, pumps, cooling
+  the plant, one file to each: both towers, the gas plant, the preheat train with the desalter in it, the naphtha's hydrotreater, its own fuel gas and steam, machines, pumps, cooling
   water, and the balance over its border.
+- `site::desalter`: the water that washes the crude, what it does with the heat, and the salt on both sides (BD-112.1). The salt is the crude's own sodium. A crude whose
+  sodium nobody measured has no numbers for it (`None`), and is washed all the same. The water that stays in the crude is the third feed of the tower. What the brine takes along has a line of
+  its own at the border, `OwnGas::desalter`.
 - `state::state(&hours)`: a day as the table that the 3D scene draws, format `forl.plant-state`, version 1.
 - `year::table(cells)`: the usual hour in every hour of the weather of 2019.
 - `air::up`: what an hour sends up each chimney, counted molecule by molecule by `forl-emissions`. There is no flare in it.

@@ -1,281 +1,281 @@
 kind	place	quantity	unit	value
-feed	CRACKER.0	hydrogen	mol/h	296045.003997
-feed	CRACKER.0	methane	mol/h	270673.644787
-feed	CRACKER.0	ethane	mol/h	130210.323485
-feed	CRACKER.0	propane	mol/h	87843.471399
-feed	CRACKER.0	n-butane	mol/h	47697.268472
-feed	CRACKER.0	hydrogen sulfide	mol/h	45162.282998
-feed	CRACKER.0	propylene	mol/h	270341.432159
-feed	CRACKER.0	ethylene	mol/h	131199.888958
-feed	CRACKER.0	isobutane	mol/h	180453.228188
-feed	CRACKER.0	isobutene	mol/h	126057.066676
-feed	CRACKER.0	cis-2-butene	mol/h	39560.844736
-feed	CRACKER.0	trans-2-butene	mol/h	56379.953872
-feed	CRACKER.0	1-pentene	mol/h	2429.426875
-feed	COKER.1	hydrogen	mol/h	83437.961476
-feed	COKER.1	methane	mol/h	210905.685556
-feed	COKER.1	ethane	mol/h	54646.868481
-feed	COKER.1	propane	mol/h	50587.386823
-feed	COKER.1	n-butane	mol/h	32413.399705
-feed	COKER.1	n-pentane	mol/h	14614.133971
-feed	COKER.1	n-hexane	mol/h	18173.987118
-feed	COKER.1	hydrogen sulfide	mol/h	52074.02694
-feed	COKER.1	propylene	mol/h	88434.246594
-feed	CRACKER.1	gasoline	kg/h	97276.4157697132
-feed	CRACKER.2	cycle oils	kg/h	56484.48822346744
-stage	absorber.1	temperature	degC	45.096603
-stage	absorber.1	liquid_flow	t/h	88.632621
-stage	absorber.1	vapor_flow	t/h	26.022613
-stage	absorber.2	temperature	degC	43.068112
-stage	absorber.2	liquid_flow	t/h	192.276501
-stage	absorber.2	vapor_flow	t/h	29.279023
-stage	absorber.3	temperature	degC	45.216592
-stage	absorber.3	liquid_flow	t/h	194.590157
-stage	absorber.3	vapor_flow	t/h	35.646487
-stage	absorber.4	temperature	degC	46.457042
-stage	absorber.4	liquid_flow	t/h	195.951793
-stage	absorber.4	vapor_flow	t/h	37.960143
-stage	absorber.5	temperature	degC	47.200434
-stage	absorber.5	liquid_flow	t/h	196.844447
-stage	absorber.5	vapor_flow	t/h	39.321779
-stage	absorber.6	temperature	degC	47.384202
-stage	absorber.6	liquid_flow	t/h	197.298961
-stage	absorber.6	vapor_flow	t/h	40.214433
-stage	absorber.7	temperature	degC	46.470917
-stage	absorber.7	liquid_flow	t/h	197.120573
-stage	absorber.7	vapor_flow	t/h	40.668947
-stage	absorber.8	temperature	degC	42.358462
-stage	absorber.8	liquid_flow	t/h	199.743944
-stage	absorber.8	vapor_flow	t/h	40.490559
-stage	absorber.9	temperature	degC	43.714224
-stage	absorber.9	liquid_flow	t/h	201.230476
-stage	absorber.9	vapor_flow	t/h	43.113930
-stage	absorber.10	temperature	degC	44.665729
-stage	absorber.10	liquid_flow	t/h	202.299396
-stage	absorber.10	vapor_flow	t/h	44.600462
-stage	absorber.11	temperature	degC	45.307268
-stage	absorber.11	liquid_flow	t/h	203.077762
-stage	absorber.11	vapor_flow	t/h	45.669382
-stage	absorber.12	temperature	degC	45.563641
-stage	absorber.12	liquid_flow	t/h	203.559433
-stage	absorber.12	vapor_flow	t/h	46.447747
-stage	absorber.13	temperature	degC	45.064540
-stage	absorber.13	liquid_flow	t/h	203.651749
-stage	absorber.13	vapor_flow	t/h	46.929419
-stage	absorber.14	temperature	degC	42.341053
-stage	absorber.14	liquid_flow	t/h	206.356935
-stage	absorber.14	vapor_flow	t/h	47.021735
-stage	absorber.15	temperature	degC	43.643527
-stage	absorber.15	liquid_flow	t/h	207.818452
-stage	absorber.15	vapor_flow	t/h	49.726921
-stage	absorber.16	temperature	degC	44.611417
-stage	absorber.16	liquid_flow	t/h	208.883377
-stage	absorber.16	vapor_flow	t/h	51.188438
-stage	absorber.17	temperature	degC	45.478063
-stage	absorber.17	liquid_flow	t/h	209.817220
-stage	absorber.17	vapor_flow	t/h	52.253363
-stage	absorber.18	temperature	degC	46.382393
-stage	absorber.18	liquid_flow	t/h	210.836525
-stage	absorber.18	vapor_flow	t/h	53.187206
-stage	absorber.19	temperature	degC	47.261734
-stage	absorber.19	liquid_flow	t/h	212.195267
-stage	absorber.19	vapor_flow	t/h	54.206511
-stage	absorber.20	temperature	degC	47.132425
-stage	absorber.20	liquid_flow	t/h	214.613332
-stage	absorber.20	vapor_flow	t/h	55.565252
-stage	reabsorber.1	temperature	degC	52.756331
-stage	reabsorber.1	liquid_flow	t/h	26.040790
-stage	reabsorber.1	vapor_flow	t/h	21.838555
-stage	reabsorber.2	temperature	degC	57.989482
-stage	reabsorber.2	liquid_flow	t/h	26.470397
-stage	reabsorber.2	vapor_flow	t/h	23.277085
-stage	reabsorber.3	temperature	degC	59.945996
-stage	reabsorber.3	liquid_flow	t/h	26.659616
-stage	reabsorber.3	vapor_flow	t/h	23.706693
-stage	reabsorber.4	temperature	degC	60.561847
-stage	reabsorber.4	liquid_flow	t/h	26.800041
-stage	reabsorber.4	vapor_flow	t/h	23.895911
-stage	reabsorber.5	temperature	degC	60.292666
-stage	reabsorber.5	liquid_flow	t/h	26.995607
-stage	reabsorber.5	vapor_flow	t/h	24.036336
-stage	reabsorber.6	temperature	degC	58.918297
-stage	reabsorber.6	liquid_flow	t/h	27.408000
-stage	reabsorber.6	vapor_flow	t/h	24.231903
-stage	reabsorber.7	temperature	degC	55.322658
-stage	reabsorber.7	liquid_flow	t/h	28.786318
-stage	reabsorber.7	vapor_flow	t/h	24.644295
-stage	desorber.1	temperature	degC	51.047404
-stage	desorber.1	liquid_flow	t/h	265.893772
-stage	desorber.1	vapor_flow	t/h	13.392118
-stage	desorber.2	temperature	degC	54.564426
-stage	desorber.2	liquid_flow	t/h	272.446479
-stage	desorber.2	vapor_flow	t/h	32.429519
-stage	desorber.3	temperature	degC	55.937770
-stage	desorber.3	liquid_flow	t/h	275.030499
-stage	desorber.3	vapor_flow	t/h	38.982226
+feed	CRACKER.0	hydrogen	mol/h	296026.858255
+feed	CRACKER.0	methane	mol/h	270657.054154
+feed	CRACKER.0	ethane	mol/h	130202.342391
+feed	CRACKER.0	propane	mol/h	87838.087133
+feed	CRACKER.0	n-butane	mol/h	47694.344922
+feed	CRACKER.0	hydrogen sulfide	mol/h	45176.98897
+feed	CRACKER.0	propylene	mol/h	270324.861887
+feed	CRACKER.0	ethylene	mol/h	131191.84721
+feed	CRACKER.0	isobutane	mol/h	180442.167512
+feed	CRACKER.0	isobutene	mol/h	126049.340151
+feed	CRACKER.0	cis-2-butene	mol/h	39558.419899
+feed	CRACKER.0	trans-2-butene	mol/h	56376.498127
+feed	CRACKER.0	1-pentene	mol/h	2429.277966
+feed	COKER.1	hydrogen	mol/h	83440.981983
+feed	COKER.1	methane	mol/h	210913.320477
+feed	COKER.1	ethane	mol/h	54648.846733
+feed	COKER.1	propane	mol/h	50589.218119
+feed	COKER.1	n-butane	mol/h	32414.573091
+feed	COKER.1	n-pentane	mol/h	14614.663012
+feed	COKER.1	n-hexane	mol/h	18174.645028
+feed	COKER.1	hydrogen sulfide	mol/h	52076.016593
+feed	COKER.1	propylene	mol/h	88437.44797
+feed	CRACKER.1	gasoline	kg/h	97269.89121268476
+feed	CRACKER.2	cycle oils	kg/h	56480.69967653836
+stage	absorber.1	temperature	degC	45.096952
+stage	absorber.1	liquid_flow	t/h	88.635234
+stage	absorber.1	vapor_flow	t/h	26.022214
+stage	absorber.2	temperature	degC	43.068636
+stage	absorber.2	liquid_flow	t/h	192.272441
+stage	absorber.2	vapor_flow	t/h	29.278849
+stage	absorber.3	temperature	degC	45.217096
+stage	absorber.3	liquid_flow	t/h	194.586032
+stage	absorber.3	vapor_flow	t/h	35.646165
+stage	absorber.4	temperature	degC	46.457503
+stage	absorber.4	liquid_flow	t/h	195.947600
+stage	absorber.4	vapor_flow	t/h	37.959756
+stage	absorber.5	temperature	degC	47.200840
+stage	absorber.5	liquid_flow	t/h	196.840183
+stage	absorber.5	vapor_flow	t/h	39.321324
+stage	absorber.6	temperature	degC	47.384542
+stage	absorber.6	liquid_flow	t/h	197.294625
+stage	absorber.6	vapor_flow	t/h	40.213907
+stage	absorber.7	temperature	degC	46.471162
+stage	absorber.7	liquid_flow	t/h	197.116166
+stage	absorber.7	vapor_flow	t/h	40.668349
+stage	absorber.8	temperature	degC	42.358501
+stage	absorber.8	liquid_flow	t/h	199.739525
+stage	absorber.8	vapor_flow	t/h	40.489890
+stage	absorber.9	temperature	degC	43.714253
+stage	absorber.9	liquid_flow	t/h	201.226016
+stage	absorber.9	vapor_flow	t/h	43.113249
+stage	absorber.10	temperature	degC	44.665744
+stage	absorber.10	liquid_flow	t/h	202.294897
+stage	absorber.10	vapor_flow	t/h	44.599740
+stage	absorber.11	temperature	degC	45.307272
+stage	absorber.11	liquid_flow	t/h	203.073234
+stage	absorber.11	vapor_flow	t/h	45.668621
+stage	absorber.12	temperature	degC	45.563639
+stage	absorber.12	liquid_flow	t/h	203.554888
+stage	absorber.12	vapor_flow	t/h	46.446957
+stage	absorber.13	temperature	degC	45.064537
+stage	absorber.13	liquid_flow	t/h	203.647199
+stage	absorber.13	vapor_flow	t/h	46.928612
+stage	absorber.14	temperature	degC	42.341051
+stage	absorber.14	liquid_flow	t/h	206.352325
+stage	absorber.14	vapor_flow	t/h	47.020923
+stage	absorber.15	temperature	degC	43.643512
+stage	absorber.15	liquid_flow	t/h	207.813795
+stage	absorber.15	vapor_flow	t/h	49.726049
+stage	absorber.16	temperature	degC	44.611390
+stage	absorber.16	liquid_flow	t/h	208.878684
+stage	absorber.16	vapor_flow	t/h	51.187519
+stage	absorber.17	temperature	degC	45.478022
+stage	absorber.17	liquid_flow	t/h	209.812494
+stage	absorber.17	vapor_flow	t/h	52.252408
+stage	absorber.18	temperature	degC	46.382334
+stage	absorber.18	liquid_flow	t/h	210.831758
+stage	absorber.18	vapor_flow	t/h	53.186218
+stage	absorber.19	temperature	degC	47.261651
+stage	absorber.19	liquid_flow	t/h	212.190438
+stage	absorber.19	vapor_flow	t/h	54.205482
+stage	absorber.20	temperature	degC	47.132331
+stage	absorber.20	liquid_flow	t/h	214.608385
+stage	absorber.20	vapor_flow	t/h	55.564162
+stage	reabsorber.1	temperature	degC	52.756497
+stage	reabsorber.1	liquid_flow	t/h	26.040408
+stage	reabsorber.1	vapor_flow	t/h	21.838201
+stage	reabsorber.2	temperature	degC	57.989705
+stage	reabsorber.2	liquid_flow	t/h	26.470013
+stage	reabsorber.2	vapor_flow	t/h	23.276726
+stage	reabsorber.3	temperature	degC	59.946268
+stage	reabsorber.3	liquid_flow	t/h	26.659230
+stage	reabsorber.3	vapor_flow	t/h	23.706331
+stage	reabsorber.4	temperature	degC	60.562164
+stage	reabsorber.4	liquid_flow	t/h	26.799652
+stage	reabsorber.4	vapor_flow	t/h	23.895548
+stage	reabsorber.5	temperature	degC	60.293026
+stage	reabsorber.5	liquid_flow	t/h	26.995214
+stage	reabsorber.5	vapor_flow	t/h	24.035970
+stage	reabsorber.6	temperature	degC	58.918693
+stage	reabsorber.6	liquid_flow	t/h	27.407599
+stage	reabsorber.6	vapor_flow	t/h	24.231532
+stage	reabsorber.7	temperature	degC	55.323068
+stage	reabsorber.7	liquid_flow	t/h	28.785897
+stage	reabsorber.7	vapor_flow	t/h	24.643917
+stage	desorber.1	temperature	degC	51.047409
+stage	desorber.1	liquid_flow	t/h	265.886963
+stage	desorber.1	vapor_flow	t/h	13.391773
+stage	desorber.2	temperature	degC	54.564435
+stage	desorber.2	liquid_flow	t/h	272.439490
+stage	desorber.2	vapor_flow	t/h	32.428647
+stage	desorber.3	temperature	degC	55.937776
+stage	desorber.3	liquid_flow	t/h	275.023431
+stage	desorber.3	vapor_flow	t/h	38.981174
 stage	desorber.4	temperature	degC	56.618506
-stage	desorber.4	liquid_flow	t/h	276.278970
-stage	desorber.4	vapor_flow	t/h	41.566246
-stage	desorber.5	temperature	degC	57.068777
-stage	desorber.5	liquid_flow	t/h	277.079584
-stage	desorber.5	vapor_flow	t/h	42.814717
-stage	desorber.6	temperature	degC	57.439040
-stage	desorber.6	liquid_flow	t/h	277.723978
-stage	desorber.6	vapor_flow	t/h	43.615331
-stage	desorber.7	temperature	degC	57.788120
-stage	desorber.7	liquid_flow	t/h	278.323221
-stage	desorber.7	vapor_flow	t/h	44.259725
-stage	desorber.8	temperature	degC	58.151296
-stage	desorber.8	liquid_flow	t/h	278.940697
-stage	desorber.8	vapor_flow	t/h	44.858968
-stage	desorber.9	temperature	degC	58.562177
-stage	desorber.9	liquid_flow	t/h	279.635387
-stage	desorber.9	vapor_flow	t/h	45.476444
-stage	desorber.10	temperature	degC	59.060964
-stage	desorber.10	liquid_flow	t/h	280.478631
-stage	desorber.10	vapor_flow	t/h	46.171134
-stage	desorber.11	temperature	degC	59.698628
-stage	desorber.11	liquid_flow	t/h	281.563608
-stage	desorber.11	vapor_flow	t/h	47.014378
-stage	desorber.12	temperature	degC	60.538742
-stage	desorber.12	liquid_flow	t/h	283.011809
-stage	desorber.12	vapor_flow	t/h	48.099355
-stage	desorber.13	temperature	degC	61.655548
-stage	desorber.13	liquid_flow	t/h	284.974242
-stage	desorber.13	vapor_flow	t/h	49.547556
-stage	desorber.14	temperature	degC	63.126720
-stage	desorber.14	liquid_flow	t/h	287.622427
-stage	desorber.14	vapor_flow	t/h	51.509989
-stage	desorber.15	temperature	degC	65.026583
-stage	desorber.15	liquid_flow	t/h	291.130310
-stage	desorber.15	vapor_flow	t/h	54.158174
-stage	desorber.16	temperature	degC	67.451628
-stage	desorber.16	liquid_flow	t/h	295.677041
-stage	desorber.16	vapor_flow	t/h	57.666057
-stage	desorber.17	temperature	degC	70.676675
-stage	desorber.17	liquid_flow	t/h	301.560772
-stage	desorber.17	vapor_flow	t/h	62.212788
-stage	desorber.18	temperature	degC	75.716872
-stage	desorber.18	liquid_flow	t/h	309.547050
-stage	desorber.18	vapor_flow	t/h	68.096519
-stage	desorber.19	temperature	degC	86.152150
-stage	desorber.19	liquid_flow	t/h	320.786122
-stage	desorber.19	vapor_flow	t/h	76.082797
-stage	desorber.20	temperature	degC	114.737099
-stage	desorber.20	liquid_flow	t/h	233.464253
-stage	desorber.20	vapor_flow	t/h	87.321869
-stage	stabilizer.1	temperature	degC	42.316212
-stage	stabilizer.1	liquid_flow	t/h	148.638642
+stage	desorber.4	liquid_flow	t/h	276.271854
+stage	desorber.4	vapor_flow	t/h	41.565115
+stage	desorber.5	temperature	degC	57.068772
+stage	desorber.5	liquid_flow	t/h	277.072436
+stage	desorber.5	vapor_flow	t/h	42.813538
+stage	desorber.6	temperature	degC	57.439033
+stage	desorber.6	liquid_flow	t/h	277.716806
+stage	desorber.6	vapor_flow	t/h	43.614120
+stage	desorber.7	temperature	degC	57.788111
+stage	desorber.7	liquid_flow	t/h	278.316028
+stage	desorber.7	vapor_flow	t/h	44.258490
+stage	desorber.8	temperature	degC	58.151286
+stage	desorber.8	liquid_flow	t/h	278.933482
+stage	desorber.8	vapor_flow	t/h	44.857712
+stage	desorber.9	temperature	degC	58.562164
+stage	desorber.9	liquid_flow	t/h	279.628145
+stage	desorber.9	vapor_flow	t/h	45.475166
+stage	desorber.10	temperature	degC	59.060941
+stage	desorber.10	liquid_flow	t/h	280.471345
+stage	desorber.10	vapor_flow	t/h	46.169829
+stage	desorber.11	temperature	degC	59.698582
+stage	desorber.11	liquid_flow	t/h	281.556249
+stage	desorber.11	vapor_flow	t/h	47.013029
+stage	desorber.12	temperature	degC	60.538651
+stage	desorber.12	liquid_flow	t/h	283.004327
+stage	desorber.12	vapor_flow	t/h	48.097933
+stage	desorber.13	temperature	degC	61.655382
+stage	desorber.13	liquid_flow	t/h	284.966565
+stage	desorber.13	vapor_flow	t/h	49.546011
+stage	desorber.14	temperature	degC	63.126442
+stage	desorber.14	liquid_flow	t/h	287.614462
+stage	desorber.14	vapor_flow	t/h	51.508249
+stage	desorber.15	temperature	degC	65.026162
+stage	desorber.15	liquid_flow	t/h	291.121963
+stage	desorber.15	vapor_flow	t/h	54.156146
+stage	desorber.16	temperature	degC	67.451051
+stage	desorber.16	liquid_flow	t/h	295.668245
+stage	desorber.16	vapor_flow	t/h	57.663647
+stage	desorber.17	temperature	degC	70.675958
+stage	desorber.17	liquid_flow	t/h	301.551512
+stage	desorber.17	vapor_flow	t/h	62.209929
+stage	desorber.18	temperature	degC	75.716066
+stage	desorber.18	liquid_flow	t/h	309.537378
+stage	desorber.18	vapor_flow	t/h	68.093196
+stage	desorber.19	temperature	degC	86.151387
+stage	desorber.19	liquid_flow	t/h	320.776259
+stage	desorber.19	vapor_flow	t/h	76.079062
+stage	desorber.20	temperature	degC	114.736699
+stage	desorber.20	liquid_flow	t/h	233.458316
+stage	desorber.20	vapor_flow	t/h	87.317943
+stage	stabilizer.1	temperature	degC	42.315069
+stage	stabilizer.1	liquid_flow	t/h	148.631750
 stage	stabilizer.1	vapor_flow	t/h	0.000000
-stage	stabilizer.2	temperature	degC	59.961855
-stage	stabilizer.2	liquid_flow	t/h	103.887195
-stage	stabilizer.2	vapor_flow	t/h	148.638642
-stage	stabilizer.3	temperature	degC	69.521777
-stage	stabilizer.3	liquid_flow	t/h	106.689409
-stage	stabilizer.3	vapor_flow	t/h	154.464148
-stage	stabilizer.4	temperature	degC	75.103355
-stage	stabilizer.4	liquid_flow	t/h	107.174108
-stage	stabilizer.4	vapor_flow	t/h	157.266362
-stage	stabilizer.5	temperature	degC	79.324619
-stage	stabilizer.5	liquid_flow	t/h	106.653008
-stage	stabilizer.5	vapor_flow	t/h	157.751060
-stage	stabilizer.6	temperature	degC	83.275486
-stage	stabilizer.6	liquid_flow	t/h	105.817994
-stage	stabilizer.6	vapor_flow	t/h	157.229960
-stage	stabilizer.7	temperature	degC	87.324405
-stage	stabilizer.7	liquid_flow	t/h	104.695184
-stage	stabilizer.7	vapor_flow	t/h	156.394946
-stage	stabilizer.8	temperature	degC	91.787387
-stage	stabilizer.8	liquid_flow	t/h	102.281766
-stage	stabilizer.8	vapor_flow	t/h	155.272137
-stage	stabilizer.9	temperature	degC	97.875427
-stage	stabilizer.9	liquid_flow	t/h	93.495480
-stage	stabilizer.9	vapor_flow	t/h	152.858719
-stage	stabilizer.10	temperature	degC	111.694336
-stage	stabilizer.10	liquid_flow	t/h	353.890632
-stage	stabilizer.10	vapor_flow	t/h	144.072433
-stage	stabilizer.11	temperature	degC	120.765020
-stage	stabilizer.11	liquid_flow	t/h	375.608378
-stage	stabilizer.11	vapor_flow	t/h	171.003332
-stage	stabilizer.12	temperature	degC	127.238177
-stage	stabilizer.12	liquid_flow	t/h	391.867321
-stage	stabilizer.12	vapor_flow	t/h	192.721077
-stage	stabilizer.13	temperature	degC	132.092430
-stage	stabilizer.13	liquid_flow	t/h	404.290536
-stage	stabilizer.13	vapor_flow	t/h	208.980021
-stage	stabilizer.14	temperature	degC	135.965781
-stage	stabilizer.14	liquid_flow	t/h	414.267927
-stage	stabilizer.14	vapor_flow	t/h	221.403235
-stage	stabilizer.15	temperature	degC	139.249588
-stage	stabilizer.15	liquid_flow	t/h	422.576752
-stage	stabilizer.15	vapor_flow	t/h	231.380627
-stage	stabilizer.16	temperature	degC	142.273977
-stage	stabilizer.16	liquid_flow	t/h	429.585359
-stage	stabilizer.16	vapor_flow	t/h	239.689451
-stage	stabilizer.17	temperature	degC	145.494758
-stage	stabilizer.17	liquid_flow	t/h	435.351823
-stage	stabilizer.17	vapor_flow	t/h	246.698059
-stage	stabilizer.18	temperature	degC	149.798235
-stage	stabilizer.18	liquid_flow	t/h	439.013113
-stage	stabilizer.18	vapor_flow	t/h	252.464523
-stage	stabilizer.19	temperature	degC	157.384776
-stage	stabilizer.19	liquid_flow	t/h	434.797818
-stage	stabilizer.19	vapor_flow	t/h	256.125813
-stage	stabilizer.20	temperature	degC	175.471149
-stage	stabilizer.20	liquid_flow	t/h	182.887300
-stage	stabilizer.20	vapor_flow	t/h	251.910517
-drum	drum	gas_flow	t/h	57.983317
-drum	drum	liquid_flow	t/h	246.856370
-product	dry gas	hydrogen	mol/h	379482.965496
-product	dry gas	methane	mol/h	481579.330616
-product	dry gas	ethane	mol/h	164287.809043
-product	dry gas	propane	mol/h	1416.445339
-product	dry gas	n-butane	mol/h	860.590440
-product	dry gas	hydrogen sulfide	mol/h	46203.429674
-product	dry gas	propylene	mol/h	19718.085808
-product	dry gas	ethylene	mol/h	131111.158744
-product	dry gas	isobutane	mol/h	411.108393
-product	dry gas	isobutene	mol/h	477.585636
-product	dry gas	cis-2-butene	mol/h	628.369560
-product	dry gas	trans-2-butene	mol/h	542.702220
-product	dry gas	1-pentene	mol/h	186.125501
-product	dry gas	n-pentane	mol/h	885.428534
-product	dry gas	n-hexane	mol/h	42.605029
-product	dry gas	gasoline	kg/h	2003.041504
-product	dry gas	cycle oils	kg/h	12.496917
+stage	stabilizer.2	temperature	degC	59.961278
+stage	stabilizer.2	liquid_flow	t/h	103.882138
+stage	stabilizer.2	vapor_flow	t/h	148.631750
+stage	stabilizer.3	temperature	degC	69.521461
+stage	stabilizer.3	liquid_flow	t/h	106.684330
+stage	stabilizer.3	vapor_flow	t/h	154.457174
+stage	stabilizer.4	temperature	degC	75.103155
+stage	stabilizer.4	liquid_flow	t/h	107.169041
+stage	stabilizer.4	vapor_flow	t/h	157.259365
+stage	stabilizer.5	temperature	degC	79.324486
+stage	stabilizer.5	liquid_flow	t/h	106.647978
+stage	stabilizer.5	vapor_flow	t/h	157.744076
+stage	stabilizer.6	temperature	degC	83.275396
+stage	stabilizer.6	liquid_flow	t/h	105.813014
+stage	stabilizer.6	vapor_flow	t/h	157.223014
+stage	stabilizer.7	temperature	degC	87.324341
+stage	stabilizer.7	liquid_flow	t/h	104.690263
+stage	stabilizer.7	vapor_flow	t/h	156.388049
+stage	stabilizer.8	temperature	degC	91.787338
+stage	stabilizer.8	liquid_flow	t/h	102.276950
+stage	stabilizer.8	vapor_flow	t/h	155.265298
+stage	stabilizer.9	temperature	degC	97.875393
+stage	stabilizer.9	liquid_flow	t/h	93.491049
+stage	stabilizer.9	vapor_flow	t/h	152.851985
+stage	stabilizer.10	temperature	degC	111.694327
+stage	stabilizer.10	liquid_flow	t/h	353.880209
+stage	stabilizer.10	vapor_flow	t/h	144.066084
+stage	stabilizer.11	temperature	degC	120.765178
+stage	stabilizer.11	liquid_flow	t/h	375.597870
+stage	stabilizer.11	vapor_flow	t/h	170.996928
+stage	stabilizer.12	temperature	degC	127.238400
+stage	stabilizer.12	liquid_flow	t/h	391.856652
+stage	stabilizer.12	vapor_flow	t/h	192.714589
+stage	stabilizer.13	temperature	degC	132.092664
+stage	stabilizer.13	liquid_flow	t/h	404.279645
+stage	stabilizer.13	vapor_flow	t/h	208.973372
+stage	stabilizer.14	temperature	degC	135.966005
+stage	stabilizer.14	liquid_flow	t/h	414.256796
+stage	stabilizer.14	vapor_flow	t/h	221.396365
+stage	stabilizer.15	temperature	degC	139.249796
+stage	stabilizer.15	liquid_flow	t/h	422.565391
+stage	stabilizer.15	vapor_flow	t/h	231.373515
+stage	stabilizer.16	temperature	degC	142.274170
+stage	stabilizer.16	liquid_flow	t/h	429.573803
+stage	stabilizer.16	vapor_flow	t/h	239.682111
+stage	stabilizer.17	temperature	degC	145.494937
+stage	stabilizer.17	liquid_flow	t/h	435.340121
+stage	stabilizer.17	vapor_flow	t/h	246.690522
+stage	stabilizer.18	temperature	degC	149.798396
+stage	stabilizer.18	liquid_flow	t/h	439.001364
+stage	stabilizer.18	vapor_flow	t/h	252.456841
+stage	stabilizer.19	temperature	degC	157.384901
+stage	stabilizer.19	liquid_flow	t/h	434.786312
+stage	stabilizer.19	vapor_flow	t/h	256.118083
+stage	stabilizer.20	temperature	degC	175.471191
+stage	stabilizer.20	liquid_flow	t/h	182.883281
+stage	stabilizer.20	vapor_flow	t/h	251.903031
+drum	drum	gas_flow	t/h	57.982109
+drum	drum	liquid_flow	t/h	246.850089
+product	dry gas	hydrogen	mol/h	379467.840261
+product	dry gas	methane	mol/h	481570.374905
+product	dry gas	ethane	mol/h	164282.340559
+product	dry gas	propane	mol/h	1416.453944
+product	dry gas	n-butane	mol/h	860.616731
+product	dry gas	hydrogen sulfide	mol/h	46211.362807
+product	dry gas	propylene	mol/h	19717.470466
+product	dry gas	ethylene	mol/h	131103.118205
+product	dry gas	isobutane	mol/h	411.109631
+product	dry gas	isobutene	mol/h	477.584956
+product	dry gas	cis-2-butene	mol/h	628.361760
+product	dry gas	trans-2-butene	mol/h	542.697255
+product	dry gas	1-pentene	mol/h	186.124123
+product	dry gas	n-pentane	mol/h	885.510224
+product	dry gas	n-hexane	mol/h	42.609007
+product	dry gas	gasoline	kg/h	2002.999554
+product	dry gas	cycle oils	kg/h	12.496720
 product	LPG	hydrogen	mol/h	0.000000
 product	LPG	methane	mol/h	0.000000
-product	LPG	ethane	mol/h	20569.380118
-product	LPG	propane	mol/h	137009.759847
-product	LPG	n-butane	mol/h	76177.248815
-product	LPG	hydrogen sulfide	mol/h	51032.859982
-product	LPG	propylene	mol/h	339053.008469
-product	LPG	ethylene	mol/h	88.728475
-product	LPG	isobutane	mol/h	178973.127538
-product	LPG	isobutene	mol/h	124155.538329
-product	LPG	cis-2-butene	mol/h	36326.332821
-product	LPG	trans-2-butene	mol/h	53789.455639
-product	LPG	1-pentene	mol/h	104.892550
-product	LPG	n-pentane	mol/h	179.396045
-product	LPG	n-hexane	mol/h	0.197739
-product	LPG	gasoline	kg/h	1034.523892
+product	LPG	ethane	mol/h	20568.845757
+product	LPG	propane	mol/h	137006.198406
+product	LPG	n-butane	mol/h	76175.591851
+product	LPG	hydrogen sulfide	mol/h	51041.622470
+product	LPG	propylene	mol/h	339040.255094
+product	LPG	ethylene	mol/h	88.727265
+product	LPG	isobutane	mol/h	178962.142921
+product	LPG	isobutene	mol/h	124147.917863
+product	LPG	cis-2-butene	mol/h	36324.125015
+product	LPG	trans-2-butene	mol/h	53786.165168
+product	LPG	1-pentene	mol/h	104.889629
+product	LPG	n-pentane	mol/h	179.409530
+product	LPG	n-hexane	mol/h	0.197753
+product	LPG	gasoline	kg/h	1034.488115
 product	LPG	cycle oils	kg/h	0.000000
 product	gasoline	hydrogen	mol/h	0.000000
 product	gasoline	methane	mol/h	0.000000
 product	gasoline	ethane	mol/h	0.000633
-product	gasoline	propane	mol/h	4.654875
-product	gasoline	n-butane	mol/h	3072.828725
-product	gasoline	hydrogen sulfide	mol/h	0.020185
-product	gasoline	propylene	mol/h	4.585856
+product	gasoline	propane	mol/h	4.654743
+product	gasoline	n-butane	mol/h	3072.709234
+product	gasoline	hydrogen sulfide	mol/h	0.020189
+product	gasoline	propylene	mol/h	4.585678
 product	gasoline	ethylene	mol/h	0.000000
-product	gasoline	isobutane	mol/h	1068.991718
-product	gasoline	isobutene	mol/h	1423.942359
-product	gasoline	cis-2-butene	mol/h	2606.142250
-product	gasoline	trans-2-butene	mol/h	2047.795882
-product	gasoline	1-pentene	mol/h	2138.408874
-product	gasoline	n-pentane	mol/h	13549.310103
-product	gasoline	n-hexane	mol/h	18131.181319
-product	gasoline	gasoline	kg/h	94238.850404
+product	gasoline	isobutane	mol/h	1068.914421
+product	gasoline	isobutene	mol/h	1423.836979
+product	gasoline	cis-2-butene	mol/h	2605.933019
+product	gasoline	trans-2-butene	mol/h	2047.635572
+product	gasoline	1-pentene	mol/h	2138.264265
+product	gasoline	n-pentane	mol/h	13549.743969
+product	gasoline	n-hexane	mol/h	18131.835235
+product	gasoline	gasoline	kg/h	94232.403574
 product	gasoline	cycle oils	kg/h	0.000000
 product	cycle oils	hydrogen	mol/h	0.000000
 product	cycle oils	methane	mol/h	0.000000
@@ -293,14 +293,14 @@ product	cycle oils	1-pentene	mol/h	0.000000
 product	cycle oils	n-pentane	mol/h	0.000000
 product	cycle oils	n-hexane	mol/h	0.000000
 product	cycle oils	gasoline	kg/h	0.000000
-product	cycle oils	cycle oils	kg/h	56471.991306
-heat	desorber reboiler	heat	MW	12.953034
-heat	stabilizer reboiler	heat	MW	22.618699
-heat	condenser	heat	MW	-14.407348
-heat	side cooler 1	heat	MW	-0.773173
-heat	side cooler 2	heat	MW	-0.627659
-heat	whole plant	heat	MW	-4.537841
-told	stabilizer	feed_temperature	degC	99.586281
-told	stabilizer	reflux	kg/kg	1.938861
-told	gasoline	goes_round	t/h	85.376212
-told	cycle oils	washes	t/h	24.602260
+product	cycle oils	cycle oils	kg/h	56468.202957
+heat	desorber reboiler	heat	MW	12.952630
+heat	stabilizer reboiler	heat	MW	22.618016
+heat	condenser	heat	MW	-14.406771
+heat	side cooler 1	heat	MW	-0.773185
+heat	side cooler 2	heat	MW	-0.627645
+heat	whole plant	heat	MW	-4.537727
+told	stabilizer	feed_temperature	degC	99.585840
+told	stabilizer	reflux	kg/kg	1.938836
+told	gasoline	goes_round	t/h	85.378599
+told	cycle oils	washes	t/h	24.601883

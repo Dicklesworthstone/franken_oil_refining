@@ -16,7 +16,7 @@ use forl_qty::det;
 use forl_thermo_bridge::gas::GasData;
 use forl_thermo_bridge::water::Saturation;
 
-const WATER_KG_KMOL: f64 = 18.015; // numbers: exact
+pub const WATER_KG_KMOL: f64 = 18.015; // numbers: exact
 const ROUNDS: usize = 200;
 /// Largest part of any balance that may be left.
 const TOLERANCE: f64 = 1e-11; // numbers: solver

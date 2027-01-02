@@ -418,10 +418,12 @@ def crude_heater(day, above, joules, cold, hot):
     before = hot + NEAREST
     left = above(before) - joules
     behind = brentq(lambda t: above(t) - left, 300, before, xtol=1e-9)
-    # An oil's heat grows alike at every gravity.
+    # An oil's heat grows alike at every gravity, and that of the water that the desalter left in it grows evenly.
     comes, holds = day("PREHEAT/crude.11", "temperature"), day("PREHEAT/crude.11", "heat_content")
+    water = 4200.0 * day("PREHEAT/crude.11", "water")
+    oil = holds - water * (comes - 273.15)
     warms = left - above(comes + NEAREST)
-    leaves = brentq(lambda t: holds * (law(t, 0.9) / law(comes, 0.9) - 1) - warms, comes, 700, xtol=1e-9)
+    leaves = brentq(lambda t: oil * (law(t, 0.9) / law(comes, 0.9) - 1) + water * (t - comes) - warms, comes, 700, xtol=1e-9)
     assert behind >= cold + NEAREST and behind >= leaves + NEAREST and warms > 0, (behind, leaves)
     coil = {"heat_passed": joules, "flue_gas_before": before, "flue_gas_behind": behind, "temperature_before": cold, "temperature_warmed": hot}
     tubes = {"heat_passed": warms, "flue_gas_before": behind, "flue_gas_behind": comes + NEAREST, "temperature_before": comes, "temperature_warmed": leaves}

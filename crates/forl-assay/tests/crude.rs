@@ -200,6 +200,28 @@ fn what_is_no_crude_is_refused() {
     assert_eq!(gravity(-1.0).unwrap_err(), CrudeError::OutsideRange);
 }
 
+/// Sodium mixes by weight. Nobody knows it of a mixture if nobody measured it in one of the crudes.
+#[test]
+fn a_mixture_holds_the_sodium_of_its_crudes() {
+    let [light, heavy] = two();
+    assert_eq!(light.sodium_ppm(), None);
+    let unknown = Crude::mixed("both", &[(&light, 0.75), (&heavy, 0.25)]).unwrap();
+    let [light, salty] = [(light, 4.0), (heavy.clone(), 24.0)].map(|(c, ppm)| c.with_sodium(ppm));
+    let [light, salty] = [light.unwrap(), salty.unwrap()];
+    let mixed = Crude::mixed("both", &[(&light, 0.75), (&salty, 0.25)]).unwrap();
+    assert_eq!(mixed.sodium_ppm(), Some(9.0));
+    assert_eq!(mixed.cuts(), unknown.cuts());
+    for (share, known) in [(0.75, None), (1.0, Some(4.0))] {
+        let parts = [(&light, share), (&heavy, 1.0 - share)];
+        let mixed = Crude::mixed("both", &parts).unwrap();
+        assert_eq!(mixed.sodium_ppm(), known);
+    }
+    for wrong in [-1.0, 1e6, f64::NAN] {
+        let refused = light.clone().with_sodium(wrong);
+        assert_eq!(refused, Err(CrudeError::OutsideRange));
+    }
+}
+
 #[test]
 fn a_mixture_runs_as_its_cuts_do() {
     let [light, heavy] = two();

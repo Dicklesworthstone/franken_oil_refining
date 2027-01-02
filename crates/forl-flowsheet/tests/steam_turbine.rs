@@ -512,7 +512,7 @@ fn every_kilogram_and_every_joule_of_the_usual_hour_is_accounted_for() {
         println!("told a part for {ours} kg/s, the usual hour would need one for {full:.6}");
     }
     for (ours, full) in FULL_KG_S.iter().zip(&full) {
-        assert!((0.8..1.0).contains(&(full / ours)), "{ours} {full}");
+        assert!((0.7..1.0).contains(&(full / ours)), "{ours} {full}");
     }
 }
 

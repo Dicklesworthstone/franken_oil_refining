@@ -272,7 +272,12 @@ fn assay(crude: &str) -> Arc<Assay> {
         }
     });
     let whole = plant(&format!("crude/{crude}"), "specific_gravity");
-    Arc::new(Assay::new(crude, whole, cuts.collect(), curve).expect("an assay"))
+    let made = Assay::new(crude, whole, cuts.collect(), curve);
+    let sodium = plant(&format!("crude/{crude}"), "sodium");
+    Arc::new(
+        made.and_then(|one| one.with_sodium(sodium))
+            .expect("an assay"),
+    )
 }
 
 /// The crude of the twin.

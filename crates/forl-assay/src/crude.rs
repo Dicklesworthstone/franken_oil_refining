@@ -43,6 +43,7 @@ pub struct Crude {
     gravity: f64,
     cuts: Vec<Cut>,
     curve: Vec<[f64; 2]>,
+    sodium_ppm: Option<f64>,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -135,7 +136,24 @@ impl Crude {
             gravity,
             cuts,
             curve,
+            sodium_ppm: None,
         })
+    }
+
+    /// Sodium in a million parts of the whole crude, by weight. It comes with the water of the field, and nearly all of it is salt.
+    pub fn with_sodium(self, ppm: f64) -> Result<Self, CrudeError> {
+        if !(0.0..1e6).contains(&ppm) {
+            return Err(CrudeError::OutsideRange);
+        }
+        Ok(Self {
+            sodium_ppm: Some(ppm),
+            ..self
+        })
+    }
+
+    /// Nothing where nobody measured it, in one crude of a mixture or in the whole.
+    pub fn sodium_ppm(&self) -> Option<f64> {
+        self.sodium_ppm
     }
 
     pub fn name(&self) -> &str {
@@ -185,7 +203,11 @@ impl Crude {
             return Err(CrudeError::Unlike { cut });
         }
         let volume: f64 = there.iter().map(|(crude, s)| s / crude.gravity).sum();
-        Self::new(name, 1.0 / volume, cuts, mixed_curve(&there))
+        let sodium = there.iter().map(|(crude, s)| Some(s * crude.sodium_ppm?));
+        Ok(Self {
+            sodium_ppm: sodium.sum(),
+            ..Self::new(name, 1.0 / volume, cuts, mixed_curve(&there))?
+        })
     }
 }
 

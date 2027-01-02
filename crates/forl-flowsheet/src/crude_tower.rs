@@ -98,15 +98,27 @@ pub struct CrudeOperation {
     pub pascal: f64,
     /// The component that is water.
     pub water: ComponentIx,
+    /// The steam in the feed comes as water, in an inlet of its own, and the tower's heater boils it. Otherwise it is a part of the steam.
+    pub feed_water: bool,
     /// The length of the accounting interval, which turns its amounts into flows.
     pub interval: SimDurationNs,
 }
 
 impl CrudeOperation {
-    /// All steam that the tower takes, kg/h.
+    /// All that comes to the tower as steam, kg/h.
     pub fn steam_kg_h(&self) -> f64 {
         let sides = self.tower.sides.iter().map(|side| side.steam_kg_h);
-        self.tower.steam_kg_h + self.tower.feed_steam_kg_h + sides.sum::<f64>()
+        let with_oil = self.tower.feed_steam_kg_h - self.water_kg_h();
+        self.tower.steam_kg_h + with_oil + sides.sum::<f64>()
+    }
+
+    /// All that comes as water, kg/h.
+    pub fn water_kg_h(&self) -> f64 {
+        if self.feed_water {
+            self.tower.feed_steam_kg_h
+        } else {
+            0.0
+        }
     }
 }
 
@@ -235,7 +247,7 @@ impl<'a> CrudeTowerKernel<'a> {
         let spec = KernelSpec {
             card,
             rung: Rung::L1,
-            inlet_count: 2,
+            inlet_count: 2 + usize::from(operation.feed_water),
             // Gas, naphtha, residue and water beside the side products.
             outlet_count: t.sides.len() + 4,
             holdup_count: 0,
@@ -332,11 +344,12 @@ impl<'a> CrudeTowerKernel<'a> {
         Ok((slices, kilograms))
     }
 
-    /// The steam must be water and nothing else, and as much as the tower was given.
-    fn check_steam(
+    /// Steam and water must be water and nothing else, and as much as the tower was given.
+    fn check_water(
         &self,
         layout: &ComponentLayout,
-        steam: &StreamInventory,
+        (variable, steam): (&'static str, &StreamInventory),
+        wanted: f64,
     ) -> Result<(), ModelError> {
         let mut kilograms = 0.0;
         for (ix, femtograms) in steam.cut_masses_fg(layout, self.weights)? {
@@ -347,13 +360,13 @@ impl<'a> CrudeTowerKernel<'a> {
             }
         }
         let hours = self.operation.interval.0 as f64 / 3.6e12; // numbers: exact
-        let (found, wanted) = (kilograms / hours, self.operation.steam_kg_h());
+        let found = kilograms / hours;
         let supported = [wanted * (1.0 - STEAM), wanted * (1.0 + STEAM)];
         if (supported[0]..=supported[1]).contains(&found) {
             Ok(())
         } else {
             Err(ModelError::OutsideRange {
-                variable: "steam_kg_h",
+                variable,
                 value: found,
                 supported,
             })
@@ -376,7 +389,12 @@ impl<'a> CrudeTowerKernel<'a> {
             }
         }
         let [oil, steam] = [&inputs[0].inventory, &inputs[1].inventory];
-        self.check_steam(layout, steam)?;
+        self.check_water(layout, ("steam_kg_h", steam), o.steam_kg_h())?;
+        let mut water = steam.clone();
+        if let Some(liquid) = inputs.get(2).map(|stream| &stream.inventory) {
+            self.check_water(layout, ("water_kg_h", liquid), o.water_kg_h())?;
+            water = StreamInventory::mix(layout, &[water, liquid.clone()])?;
+        }
         let (slices, kilograms) = self.slices(layout, oil)?;
         let found = o.tower.fractionate(&slices).map_err(refusal)?;
 
@@ -448,7 +466,7 @@ impl<'a> CrudeTowerKernel<'a> {
                 leaves(inventory, o.cooled_k, CaloricPhase::Liquid)?;
             }
         }
-        leaves(steam.clone(), o.cooled_k, CaloricPhase::Liquid)?;
+        leaves(water, o.cooled_k, CaloricPhase::Liquid)?;
 
         let mut heat = 0_i128;
         for stream in &outlets {

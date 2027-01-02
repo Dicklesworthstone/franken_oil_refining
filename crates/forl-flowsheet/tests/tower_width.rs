@@ -26,7 +26,7 @@ mod vacuum;
 
 use flooding::{Load, net_share};
 use forl_flowsheet::width::{LOAD_T_H_M2, RANGE_T_H, SizeError, size};
-use forl_unitops::crude::cuts::Cuts;
+use forl_unitops::crude::cuts::{Cuts, WATER_KG_M3};
 use forl_unitops::crude::tower::{Fractionated, Tower};
 use plant::plant;
 use std::collections::BTreeMap;
@@ -81,12 +81,14 @@ static OURS: LazyLock<Vec<Load>> = LazyLock::new(|| {
     loads(&cuts, &tower, &tower.fractionate(&cuts).unwrap())
 });
 
-/// Those of the tower on Leona crude.
+/// Those of the tower on Leona crude, with the water that the desalter leaves in it.
 static LEONA: LazyLock<Vec<Load>> = LazyLock::new(|| {
-    let (cuts, tower) = (
+    let (cuts, mut tower) = (
         crudes::slices(crudes::leona()),
         crudes::tower(crudes::leona()),
     );
+    let left = plant("desalter/southeast-asia", "water_and_sediment_out") / 100.0;
+    tower.feed_steam_kg_h = left * WATER_KG_M3 * cuts.m3_h();
     loads(&cuts, &tower, &tower.fractionate(&cuts).unwrap())
 });
 

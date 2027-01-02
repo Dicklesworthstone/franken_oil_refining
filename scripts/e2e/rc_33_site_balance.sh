@@ -138,7 +138,7 @@ with tempfile.TemporaryDirectory() as folder, concurrent.futures.ThreadPoolExecu
         tell(6, f"{name}-fault", done.returncode == 1 and found != "accepted", took, found, done.stdout + done.stderr)
     done, took = planted.result()
     (out / "faults.txt").write_text(done.stdout)
-    tell(7, "ends", done.returncode == 0 and "17 faults, 0 not seen" in done.stdout, took, last(done), done.stdout + done.stderr)
+    tell(7, "ends", done.returncode == 0 and "18 faults, 0 not seen" in done.stdout, took, last(done), done.stdout + done.stderr)
     done, took = other.result()
     (out / "beside.txt").write_text(done.stdout)
     tell(8, "beside", done.returncode == 0 and done.stdout.count("told ") == 5, took, f"{done.stdout.count('told ')} waters", done.stdout + done.stderr)

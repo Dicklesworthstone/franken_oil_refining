@@ -475,7 +475,7 @@ done
     assert!(
         lines[11].starts_with("{\"day\":1,")
             && lines[11].ends_with(
-                "\"hours_run\":24,\"set\":\"1000/950/1000\",\"diesel_sulfur_ppm\":1788,\"refused\":[]}"
+                "\"hours_run\":24,\"set\":\"1000/950/1000\",\"diesel_sulfur_ppm\":1787,\"refused\":[]}"
             ),
         "{heard}"
     );
@@ -881,7 +881,7 @@ fn a_player_of_a_sealed_month_hears_the_book_until_the_lab_speaks() {
         first[1]
     );
     assert!(
-        first[2].contains("\"diesel_sulfur_ppm\":1861"),
+        first[2].contains("\"diesel_sulfur_ppm\":1860"),
         "{}",
         first[2]
     );

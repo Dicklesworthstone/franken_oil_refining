@@ -15,7 +15,7 @@ state and columns), reformer_reference.py (reactors) and reformer_drum_reference
 hydrotreater's bed.
 
 The bed gets hydrogen alone. In the refinery its gas also brings a few percent of methane and of what the purifiers let through, which this calculation
-leaves out.
+leaves out. The crude brings the water that the refinery's desalter leaves in it (BD-112.1).
 """
 import csv
 import math
@@ -65,7 +65,7 @@ class Tower:
 
     def __init__(self, cuts=None):
         cuts = cuts or leona.leona()
-        self.tower, mass = leona.solved(cuts)
+        self.tower, mass = leona.solved(cuts, wet=True)
         w = self.tower
         self.parts = leona.lumps(cuts, np.append(w.edges[:-1], cuts[-1]["high"]))
         self.cuts = {f"cut_{i}": cut for i, cut in enumerate(cuts) if i > 3}

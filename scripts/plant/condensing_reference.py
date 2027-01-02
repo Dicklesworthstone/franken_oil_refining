@@ -41,7 +41,7 @@ HOUR = 3600.0
 DESIGN = plain(turbine.SAID["turbine/taranto-tap", "condenser_pressure"]) * 100  # Pa
 # As the rule has it: of a pressure, of a power and of any other number, and K.
 CLOSE = {"pressure": 2e-3, "power": 1e-3, "share": 2e-3, "K": 0.01}
-TUBES = 888
+TUBES = 889
 own = lambda quantity: service.said("poland-200", quantity)
 OUTER, INNER, LENGTH, PASSES = own("outer_diameter") / 1000, own("inner_diameter") / 1000, own("length") / 1000, int(own("passes"))
 JOULES = pumps.water_j_kg(pumps.WARM) - pumps.water_j_kg(pumps.COLD)

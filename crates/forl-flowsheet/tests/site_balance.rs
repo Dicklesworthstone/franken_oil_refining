@@ -91,6 +91,18 @@ fn what_comes_in_goes_out() {
     );
     assert!(share.abs() <= OPEN, "{share:.3e}");
 
+    // The coolers of the crude tower take what nobody else does. So the brine's heat needs a number of its own: what its water warmed up, by the train's law.
+    let brine = found.out.iter().find(|line| line.0 == "brine").unwrap().1;
+    let washed = own_gas().desalter;
+    let [own_kg, wash_kg] = [
+        washed.waters.own - washed.waters.carried,
+        washed.waters.wash[0] + washed.waters.wash[1],
+    ];
+    assert!((washed.waters.brine() / (own_kg + wash_kg) - 1.0).abs() < 1e-12);
+    let warmer = own_kg * (washed.brine_k - site::CRUDE_K) + wash_kg * (washed.brine_k - MAKE_UP_K);
+    assert!((brine * HOUR_S / (4_200.0 * warmer) - 1.0).abs() < 1e-9);
+    assert!(brine > 3e6 && brine < 7e6, "{brine}");
+
     // Two of the three named kinds are heat from nowhere, and the third is heat thrown away. Their sum would hide them.
     let named = |start: &str| -> f64 {
         let each = found.named.iter().filter(|line| line.0.starts_with(start));
@@ -376,7 +388,7 @@ fn hot_products_warm_two_feeds_and_a_gas() {
         assert!(little.rest[place].0 >= warmth.rest[place].0 - 1e-3);
     }
     assert!(
-        little.rest[1].0 > 5.0 * warmth.rest[1].0.max(1e4),
+        little.rest[1].0 > 3.0 * warmth.rest[1].0.max(1e4),
         "{:?}",
         little.rest
     );

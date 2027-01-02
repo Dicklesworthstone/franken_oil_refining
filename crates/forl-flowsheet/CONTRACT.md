@@ -492,7 +492,7 @@ FrankenSim's water. The water is followed in ten steps along each pass, each wit
 
 `crates/forl-archetype/src/site/condensing.rs` puts such a condenser behind the last part of the refinery's turbine, and `crates/forl-archetype/src/site/own_gas.rs` hands out its steam with it. No reader of that steam meets a fixed pressure any more.
 
-- **What it promises.** `run` finds the pressure at which the turbine's last part and the condenser agree: what the steam brings is power, heat for the water, and what the condensate keeps. `TUBES`, 888 in a pass, is the fewest that keep 5,000 Pa when the last part is full, and a test finds that number again.
+- **What it promises.** `run` finds the pressure at which the turbine's last part and the condenser agree: what the steam brings is power, heat for the water, and what the condensate keeps. `TUBES`, 889 in a pass, is the fewest that keep 5,000 Pa when the last part is full, and a test finds that number again.
   Each kilogram of water takes the heat that warms it from 16 to 27 °C, so the flow follows the heat.
 - **`examples/weather_year.rs`** runs the usual hour through the reports of an airport for every hour of 2019 (`tests/fixtures/plant/refinery_year_weather.tsv`). Tower, condenser and turbine are found together. An hour is answered, answered without the fans' power (frost, or less air than the pilot tower had), refused by name, or has no complete report. `Usual::hour` gives one, and the program prints all in about two minutes.
 - **What it does not promise.** Nothing measured stands beside the refinery's condenser. Products do not get warmer with the water, no other load is asked for over the year, and air and dirt are missing.
@@ -726,7 +726,7 @@ before it begins (110).
 `crude_tower::CrudeTowerKernel` runs `forl_unitops::crude::tower` on a stream of the network. `Crude` says in which slices of the boiling curve each component lies, as fixed shares.
 The tower gets the weight of every slice from what flows in, and each component leaves with the products in the proportion in which its slices do.
 
-- **Ports.** Inlets: the crude, and all steam in one stream. Outlets: gas, naphtha, the side products from the top, the residue, and water.
+- **Ports.** Inlets: the crude, all steam in one stream, and, if `CrudeOperation::feed_water` says so, the water that comes with the crude and boils in its heater. Outlets: gas, naphtha, the side products from the top, the residue, and water.
 - **What it promises.** Every element leaves to the last count: the product that takes most of a component also takes what rounding leaves over. The products are those of the library's
   tower. The unit's heat is what its outlets carry less what its inlets brought, on the caller's reference.
 - **What it does not promise.** It adds no knowledge about crude. The tower has been held against one plant (level 3) with that plant's crude; with another crude nothing was found to
@@ -736,7 +736,7 @@ The tower gets the weight of every slice from what flows in, and each component 
   and the gas is dry.
 - **A second tower behind it.** `residue` gives the residue of a run as the `Crude` of the next tower: how much of each component is still in each slice. From the light end, slices are joined until together they weigh a
   millionth of the residue, and what is joined boils like the heaviest of them. The kernel does not notice when another run brings a residue that boils otherwise: whoever changes the first tower builds the second anew.
-- **What it refuses.** 106: a component that `Crude` does not name, a trace, anything but water in the steam, steam that differs from what the tower is set for, and a crude with
+- **What it refuses.** 106: a component that `Crude` does not name, a trace, anything but water in the steam or in the crude's water, steam or water that differs from what the tower is set for, and a crude with
   nothing in one of the slices. 902, by `ModelError`: shares that are negative or do not add up to one, a component named twice, water among the crude's components, and a tower that
   cannot exist. 107: a tower that does not converge.
 
@@ -853,6 +853,7 @@ Published numbers but for that one: gases from GRI-Mech 3.0 through FrankenSim a
 `train` warms crude with hot streams before its heater. `warm(crude_k, parts, units)` takes the parts of the crude's way in order: branches side by side, each a list of exchangers, or a vessel in which the
 crude's temperature changes by a given number of kelvin. A hot stream comes in at a temperature, or as it leaves another exchanger, before or behind.
 
+- `Carrier::water` and `Carrier::with_water` give a stream liquid water, which holds 4,200 J for each kilogram and kelvin. None of it boils here.
 - **What it promises.** Each exchanger is in counterflow and has `units` transfer units, counted on the side whose temperature changes more. The heat is a whole number of joules, taken from one stream and given to
   the other. No stream passes the other's inlet. An exchanger passes at most `most_j_h`, which a pumparound's tower sets.
 - **What it does not promise.** `UNITS` is one number for all exchangers, set on one refinery. It missed the heater's inlet of another by 19 K, where 15 were allowed. Level 1. Nothing boils in an exchanger, and nothing
@@ -1037,7 +1038,7 @@ output has not changed by a byte. `Basis::with_oils` gives the network its heavy
 
 - **What it promises.** Every element of the whole site leaves to the last count, and the heat of all units adds up to what the products carry less what the feeds brought, to the joule. Sizes follow the
   plants' own space velocities.
-- **The preheat train** (`crates/forl-archetype/src/site/preheat.rs`) works inside the heat of both towers. The network's books take in every product at 38 °C and know nothing of it. Diesel and kerosene warm other feeds behind it (RC-33.89, below).
+- **The preheat train** (`crates/forl-archetype/src/site/preheat.rs`) works inside the heat of both towers. The network's books take in every product at 38 °C and know nothing of it. They know of the desalter in it only the water that stays in the crude. Diesel and kerosene warm other feeds behind it (RC-33.89, below).
 - **What it does not promise.** Nothing has held the whole against a plant: level 1. The hydrotreater runs on an oil with less sulfur than its law was set on. `docs/twin.md` says what else is assumed.
 - **What an hour can change.** `Hour` has a factor on the flow of the kerosene, of the diesel and of the tower's gas oil, and a run of the cracker. The default is the usual hour. What is not drawn of a side
   product goes to the vacuum tower with the residue, so less of it means more for the coker and the cracker. Reactors and circuits keep the sizes of the usual hour. One factor at a time, the refinery ran with

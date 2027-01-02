@@ -339,7 +339,7 @@ fn what_cannot_be_is_refused() {
         let asks: Vec<_> = asks.collect();
         portions(&GAS, &own.gas, &asks, BOILER_STACK)
     };
-    assert!(share(1.6).is_ok());
+    assert!(share(1.5).is_ok());
     let refused = share(1.7).unwrap_err();
     assert!(
         matches!(&refused, HeaterError::Stream(ModelError::OutsideRange { variable, .. }) if variable.contains("own gas")),

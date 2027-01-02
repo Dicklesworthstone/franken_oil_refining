@@ -3105,6 +3105,7 @@ naphtha/leona-3	aromatics	31.04	wt%	measured	corpoven-1997	-
 crude/leona	specific_gravity	0.91	-	measured	corpoven-1997	-
 crude/leona	sulfur	1.52	wt%	measured	corpoven-1997	-
 crude/leona	nitrogen	3,205	ppm	measured	corpoven-1997	-
+crude/leona	sodium	5.3	ppm	measured	corpoven-1997	-
 crude/leona-0	cut_to	68	degF	measured	corpoven-1997	-
 crude/leona-0	yield	0.51	wt%	measured	corpoven-1997	-
 naphtha/leona-1	yield	4.22	wt%	measured	corpoven-1997	-
@@ -6037,6 +6038,7 @@ compressor/doughty	suction_to	750	kPa	operating range	doughty-compressors	-
 crude/merey	specific_gravity	0.9679	-	measured	corpoven-1997	-
 crude/merey	sulfur	2.74	wt%	measured	corpoven-1997	-
 crude/merey	nitrogen	5,068	ppm	measured	corpoven-1997	-
+crude/merey	sodium	25	ppm	measured	corpoven-1997	-
 crude/merey	carbon_residue	11.21	wt%	measured	corpoven-1997	-
 crude/merey	vanadium	303	ppm	measured	corpoven-1997	-
 crude/merey	nickel	84	ppm	measured	corpoven-1997	-
@@ -6543,6 +6545,7 @@ crude/leona-9	viscosity_140F	81.5	cSt	measured	corpoven-1997	-
 crude/leona-9	viscosity_210F	76.5	cSt	measured	corpoven-1997	-
 crude/leona-10	viscosity_210F	8,786	cSt	measured	corpoven-1997	-
 residue/leona-650	viscosity_210F	93	cSt	measured	corpoven-1997	-
+residue/leona-650	sodium	6.3	ppm	measured	corpoven-1997	-
 residue/leona-756	viscosity_210F	318	cSt	measured	corpoven-1997	-
 residue/leona-862	viscosity_210F	1,276	cSt	measured	corpoven-1997	-
 crude/merey-4	viscosity_100F	1.79	cSt	measured	corpoven-1997	-
@@ -6726,6 +6729,7 @@ blend/burgas-thinned/vtb-c-diesel-2	viscosity_80C	137.88	mm2/s	derived by the au
 blend/burgas-thinned/vtb-c-diesel-3	viscosity_80C	58.80	mm2/s	derived by the authors	stratiev-2023-cutters	image 14
 blend/burgas-thinned/vtb-c-diesel-4	viscosity_80C	28.70	mm2/s	derived by the authors	stratiev-2023-cutters	image 14
 residue/merey-650	viscosity_210F	588.4	cSt	measured	corpoven-1997	-
+residue/merey-650	sodium	30	ppm	measured	corpoven-1997	-
 limit/burgas-mixtures/vtb-a-lco	share_needed	21.2	%	derived by the authors	stratiev-2023-cutters	15
 limit/burgas-mixtures/vtb-b-lco	share_needed	22.8	%	derived by the authors	stratiev-2023-cutters	15
 limit/burgas-mixtures/vtb-c-lco	share_needed	26.1	%	derived by the authors	stratiev-2023-cutters	15

@@ -410,6 +410,14 @@ impl Basis {
         }
     }
 
+    /// The weights of these books and of elements that they lack, grams per mole.
+    pub fn weights_with(&self, others: &[(u8, f64)]) -> AtomicWeights {
+        let all = GRAMS.into_iter().chain(METALS);
+        let all = all.chain(others.iter().copied());
+        let rows: Vec<_> = all.map(|(z, g)| (z, (g * 1e6).round() as i64)).collect();
+        AtomicWeights::new(self.weights.revision(), &rows).expect("other elements")
+    }
+
     /// Kilomoles of molecules, to the micromole.
     pub fn molecules(
         &self,

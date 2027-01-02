@@ -666,7 +666,9 @@ fn every_joule_has_a_taker() {
     assert!(gap.abs() < 1e-9, "{gap:e}");
     // One fire warms steam as well. What hot products give to feeds stays inside (RC-33.89).
     let process: f64 = heats[..12].iter().chain(&heats[16..18]).sum::<f64>() * HOUR_S;
-    let gap = given + steam - own.steam.superheat_j() - units - behind - process - colder;
+    // The desalter's brine leaves warmer than its water came, and no unit of the network sees that water (BD-112.1).
+    let brine = own.desalter.lost_j_h();
+    let gap = given + steam - own.steam.superheat_j() - units - behind - process - colder - brine;
     assert!(gap.abs() < 1e-6 * process, "{gap:e}");
     let passed: f64 = own.warmth.passed.iter().map(|one| one.heat_w).sum();
     let rest: f64 = own.warmth.rest.iter().map(|one| one.0).sum();

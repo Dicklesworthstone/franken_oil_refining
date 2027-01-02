@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+# BD-112.1 end to end: water takes the salt out of a crude, hot streams warm it, dirt grows on their exchangers, and a furnace burns what they no longer
+# give. First on invented cards, then in the twin, where a printed assay says how much sodium comes.
+# The tests that carry the criteria pass, each by its name, wherever they stand.
+#
+# Usage: scripts/e2e/bd_112_1_desalter_preheat.sh [OUT]. OUT is evidence/BD-112.1 if nothing is said. For budget, exit codes and files see named_tests.py.
+set -euo pipefail
+cd "$(dirname "$0")/../.."
+exec python3 -I scripts/e2e/named_tests.py BD-112.1 bd_112_1_desalter_preheat "${1:-evidence/BD-112.1}" <<'TABLE'
+forl-unitops bd_112_1 the_same_chlorine_leaves_with_the_water_as_salt_and_stays_in_the_oil_otherwise the_furnace_burns_what_dirty_exchangers_no_longer_give ten_cool_years_leave_an_exchanger_as_it_was
+forl-unitops bd_112_desalter inorganic_salts_and_oil_soluble_chlorine_have_distinct_closed_routes water_carryover_and_oil_undercarry_are_independent_including_endpoints salt_weights_respect_the_exact_cap_even_on_a_coarse_or_maximum_denominator odd_trace_counts_and_signed_water_carries_close_at_the_stored_grains
+forl-unitops desalter_limits an_efficiency_of_zero_moves_no_salt_and_reports_no_clip a_negative_factor_is_refused_before_it_can_reach_the_clip the_upper_limit_itself_is_not_a_clip_and_anything_above_it_is
+forl-unitops bd_112_fouling each_form_obeys_its_card_exponents_temperature_and_removal_law clean_floor_survives_ten_years_and_negative_rates_reduce_fouled_stock card_identity_covers_the_declared_form_and_every_exponent
+forl-unitops fouling_planted_faults an_integrator_without_a_floor_makes_a_clean_exchanger_negative_within_two_days
+forl-unitops citations fouling_forms_follow_the_printed_equations
+forl-unitops bd_112_preheat equal_capacities_have_exact_ntu_limit_and_fouling_increases_fuel network_order_updates_cit_and_conserves_the_returning_hot_streams
+forl-unitops bd_112_heater recovered_duty_raises_cit_and_reduces_fuel_with_latent_heat_counted_once
+forl-thermo-bridge bd_056_energy furnace_duty_uses_total_enthalpy_difference_and_latent_heat_once
+forl-flowsheet crude_network water_in_the_crude_has_an_inlet_of_its_own
+forl-flowsheet crude_refinery the_crude_meets_the_coldest_stream_first water_takes_the_salt_out_of_the_crude every_element_and_every_joule_of_the_whole_site_closes a_second_calculation_finds_the_same_refinery
+forl-flowsheet site_balance what_comes_in_goes_out a_second_calculation_finds_the_same
+TABLE

@@ -61,6 +61,7 @@ pub mod cooling;
 pub mod crude;
 pub mod crudes;
 pub mod deaerator;
+pub mod desalter;
 pub mod gas_machines;
 pub mod gas_plant;
 pub mod isomerization;
@@ -156,9 +157,10 @@ pub const LINKS: [(&str, usize, &str, usize, bool); 17] = [
     ("DIESELS", 0, "HYDROTREATER", 0, false),
 ];
 
-pub const FEEDS: [(&str, &str, usize); 5] = [
+pub const FEEDS: [(&str, &str, usize); 6] = [
     ("crude", "TOWER", 0),
     ("tower steam", "TOWER", 1),
+    ("crude water", "TOWER", 2),
     ("vacuum steam", "VACUUM", 1),
     ("cracker air", "CRACKER", 1),
     ("cracker steam", "CRACKER", 2),
@@ -414,6 +416,12 @@ fn steam(basis: &Basis, tower: &CrudeOperation) -> ProcessStream {
     )
 }
 
+/// An hour of the water that the desalter leaves in the crude. It comes as warm as the crude does in these books, which know no train.
+fn crude_water(basis: &Basis, tower: &CrudeOperation) -> ProcessStream {
+    let water = basis.molecules([(WATER, tower.water_kg_h() / WATER_KG)]);
+    basis.stream(water, CRUDE_K, tower.pascal, CaloricPhase::Liquid)
+}
+
 /// An hour of the crude, at a share of its usual flow.
 fn crude_oil(basis: &Basis, pascal: f64, share: f64) -> ProcessStream {
     let rows = crudes::amounts(assay(basis), share, lump, heavy);
@@ -433,12 +441,13 @@ fn crude_oil(basis: &Basis, pascal: f64, share: f64) -> ProcessStream {
     }
 }
 
-fn operation(tower: Tower) -> CrudeOperation {
+fn operation(tower: Tower, feed_water: bool) -> CrudeOperation {
     CrudeOperation {
         tower,
         cooled_k: joints::COOLED_K,
         pascal: 1e5,
         water: WATER,
+        feed_water,
         interval: HOUR,
     }
 }
@@ -629,8 +638,8 @@ const GAS_OIL_SIDE: usize = 3;
 
 pub fn towers_at(basis: &Basis, hour: Hour) -> Result<Towers<'_>, ModelError> {
     let (layout, weights, caloric) = (&basis.layout, &basis.weights, &basis.caloric);
-    let kernel = |card, crude, tower| {
-        CrudeTowerKernel::new(&basis.unit(card), crude, operation(tower), weights, caloric)
+    let kernel = |card, crude, operation| {
+        CrudeTowerKernel::new(&basis.unit(card), crude, operation, weights, caloric)
     };
     let oil = assay(basis);
     crudes::known(oil).map_err(|error| match error {
@@ -646,14 +655,22 @@ pub fn towers_at(basis: &Basis, hour: Hour) -> Result<Towers<'_>, ModelError> {
         _ => ModelError::InvalidOperation,
     })?;
     let heavy = crudes::crude(oil, lump, heavy, Known::AsHeavy);
-    let mut tower = crudes::at_load(crudes::tower(oil), hour.crude);
+    let mut tower = crudes::tower(oil);
+    // What the desalter leaves in the crude boils in the heater.
+    tower.feed_steam_kg_h = desalter::Waters::of(crudes::slices(oil).m3_h()).carried;
+    let mut tower = crudes::at_load(tower, hour.crude);
     tower.sides[KEROSENE_SIDE].product_kg_h *= hour.kerosene;
     tower.sides[DIESEL_SIDE].product_kg_h *= hour.diesel;
     tower.sides[GAS_OIL_SIDE].product_kg_h *= hour.gas_oil;
-    let first = kernel("card:cdu:l1:trays-from-a-boiling-curve@1.0.0", heavy, tower)?;
+    let first = kernel(
+        "card:cdu:l1:trays-from-a-boiling-curve@1.0.0",
+        heavy,
+        operation(tower, true),
+    )?;
     let inlets = [
         crude_oil(basis, first.operation().pascal, hour.crude),
         steam(basis, first.operation()),
+        crude_water(basis, first.operation()),
     ];
     let run = first.evaluate_with_report(layout, &inlets, &[])?;
     let residue = first.residue(&run, Known::AsHeavy)?;
@@ -661,7 +678,7 @@ pub fn towers_at(basis: &Basis, hour: Hour) -> Result<Towers<'_>, ModelError> {
     let second = kernel(
         "card:vdu:l1:trays-from-a-boiling-curve@1.0.0",
         residue,
-        tower,
+        operation(tower, false),
     )?;
     let below = [
         run.output.outlets[6].clone(),
@@ -672,13 +689,14 @@ pub fn towers_at(basis: &Basis, hour: Hour) -> Result<Towers<'_>, ModelError> {
     let gas_oils = [2, 3].map(|i: usize| vacuum.output.outlets[i].inventory.clone());
     let gas_oils = StreamInventory::mix(layout, &gas_oils)?;
     let (cracker, [air, cracker_steam]) = cracker(basis, &gas_oils, hour.run)?;
-    let [crude, tower_steam] = inlets;
+    let [crude, tower_steam, tower_water] = inlets;
     let [_, vacuum_steam] = below;
     Ok(Towers {
         kernels: [first, second],
         feeds: BTreeMap::from([
             (port("TOWER", 0), crude),
             (port("TOWER", 1), tower_steam),
+            (port("TOWER", 2), tower_water),
             (port("VACUUM", 1), vacuum_steam),
             (port("CRACKER", 1), air),
             (port("CRACKER", 2), cracker_steam),
@@ -1291,6 +1309,7 @@ pub fn report(basis: &Basis, whole: &Whole<'_>) -> Vec<refinery::Line> {
         seconds: 0.0,
     }];
     lines.push(preheat::line(whole).expect("a train between towers that have been solved"));
+    lines.push(desalter::line(basis, whole));
     lines.push(vacuum_line(basis, whole));
     lines.push(coker_line(basis, whole));
     lines.push(cracker_line(basis, whole));

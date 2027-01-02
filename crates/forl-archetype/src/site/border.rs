@@ -6,7 +6,7 @@
 //! - **Each line comes from its own streams or its own law,** and none from what the others leave over.
 //! - **In:** the crude, natural gas from its pipe, air from outside, and make-up water for the boilers.
 //! - **Out:** every product, every chimney's smoke, water that condensed in a unit, what the boilers let out, the heat that the cooling tower takes, what
-//!   walls and motors lose, the work of the tower's fans, and the power that is left. In an hour in which power has to be bought that line is below zero.
+//!   the desalter's brine holds beyond what its water brought along (no unit of the network sees that water), what walls and motors lose, the work of the tower's fans, and the power that is left. In an hour in which power has to be bought that line is below zero.
 //! - **Beside them** stand the places where FORL still gives or loses heat, and each has its name: two records of steam that differ, air that comes warmer into
 //!   two units than it is outside, and the warmth of the fuel, which the law of the fires leaves out. They have different signs, so nobody may read their sum alone.
 //!
@@ -205,6 +205,7 @@ pub fn run(
         ("walls of the fires", fires_j / HOUR_S),
         ("walls of the furnace", WALLS * furnace_j / HOUR_S),
         ("cooling tower", cooled.heat_w()),
+        ("brine", own.desalter.lost_j_h() / HOUR_S),
         ("motors", wires_w - shafts_w),
         ("fans", cooled.fans_w),
         ("power left", left_w),

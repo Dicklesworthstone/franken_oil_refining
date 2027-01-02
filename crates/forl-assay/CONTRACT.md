@@ -250,6 +250,7 @@ BD-144's, which reads `available()` from the stamp.
 `crude::Crude` is a crude as a refinery takes it: cuts that boil one after another, each with weight, gravity, what it holds and, if it is a naphtha, its paraffins, naphthenes and aromatics, and a boiling curve by weight. `Crude::mixed` makes one crude of several by their shares of the weight.
 
 - Weights, volumes and everything the cuts hold add up. So the mixture is ideal: no volume is lost, and no asphaltenes fall out. `compat` screens for the second.
+- `Crude::with_sodium` gives a crude the sodium that its page prints for the whole of it. A mixture holds what its crudes held, and none is known if one of them has none.
 - A crude with the share of one comes out to the last digit as it went in, and the order of the crudes does not matter.
 - Crudes that were cut at other temperatures, or of which other things are known, are refused (105, `Unlike`, with the number of the first such cut). So are cuts that overlap or do not add up to 100. Shares below zero or that do not add up to one are refused without a code.
 

@@ -82,7 +82,7 @@ with tempfile.TemporaryDirectory() as folder, concurrent.futures.ThreadPoolExecu
 
     done, seconds = run(["cargo", "test", "--locked", "-p", "forl-assay", "--test", "crude", "--test", "crude_blends", "--", "--nocapture", "--test-threads=1"])
     (out / "assay.txt").write_text(done.stdout)
-    tell(1, "test-assay", done.returncode == 0 and passed(done.stdout) == 7, seconds, f"{passed(done.stdout)} tests", done.stderr)
+    tell(1, "test-assay", done.returncode == 0 and passed(done.stdout) == 8, seconds, f"{passed(done.stdout)} tests", done.stderr)
 
     done, seconds = run(script("crude_blends", "--check"))
     (out / "blends.txt").write_text(done.stdout)
