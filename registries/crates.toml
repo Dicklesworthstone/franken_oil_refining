@@ -490,7 +490,8 @@ tier = "K3"
 codename = "Tieout"
 first = "M1"
 kloc_m6 = "12-16"
-deps = ["forl-stream", "forl-balance", "forl-claim"]
+# §60.3 erratum E-M1-22 (2027-01-02, LEAD_INTEGRATION_LOG): elementary functions and digests.
+deps = ["forl-types", "forl-qty", "forl-stream", "forl-balance", "forl-claim"]
 same_layer = [
     { to = "forl-stream", declared = "K3->K1" },
     { to = "forl-balance", declared = "K3->K2" },

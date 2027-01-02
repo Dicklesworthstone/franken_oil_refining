@@ -1,0 +1,12 @@
+{
+  "what": "GB-24 of the plan, section 20.12: a month at a mill, in dry metric tons. What the trucks brought is what the mill took and what the stockpile grew by.",
+  "budget": 1000,
+  "meters": [
+    { "name": "trucks", "value": 1000000, "sd": 30000 },
+    { "name": "mill", "value": 960000, "sd": 9600 },
+    { "name": "stockpile", "value": 25000, "sd": 15000 }
+  ],
+  "balances": [
+    { "name": "the mine's month", "terms": { "trucks": 1, "mill": -1, "stockpile": -1 } }
+  ]
+}

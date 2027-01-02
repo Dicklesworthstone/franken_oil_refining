@@ -147,6 +147,8 @@ xtask: FORL workspace lints and tools (plan §60.5; WK0 subcommands from BD-021)
                                                       a row in registries/goals.toml whose beads and gates exist, and
                                                       claims no more than its beads and gate runs show; --table prints
                                                       the status table alone (RC-14)
+  xtask lint lifts [--root DIR]                       the head of each file that was lifted from a sister repository names it as
+                                                      registries/lifts.toml does, and no other file says so (L-7, BD-176.1)
   xtask archive verify --machine-id-source SRC --copy-machine DIGEST [--root DIR] [--registries DIR]
                        [--mount STORE_ID=DIR ...] [--revision SHA] [--out FILE] [--append-to FILE] [--gates FILE]
                                                       the second-machine re-hash of the WK0 archive's durable copies
@@ -210,6 +212,7 @@ pub const IMPLEMENTED: &[(&[&str], &str)] = &[
     (&["check-caps"], "L-3"),
     (&["check-claims"], "L-6"),
     (&["check-claims"], "INV-RET-01"),
+    (&["lint", "lifts"], "L-7"),
     (&["check-libm"], "L-8"),
     (&["check-forl-claims"], "L-GATE, L-PRED, §65.4 lint 6"),
     (&["check-scope"], "L-9"),
@@ -270,6 +273,7 @@ pub fn run(args: &[String]) -> i32 {
         ["lint", "gates", ..] => gates_cmd::lint_gates(&args[2..]),
         ["lint", "docs", ..] => lint_docs(&args[2..]),
         ["lint", "goals", ..] => lint_goals(&args[2..]),
+        ["lint", "lifts", ..] => lint_lifts(&args[2..]),
         ["archive", "verify", ..] => archive_verify_cmd(&args[2..]),
         ["check", "one-asupersync", ..] => check_one(&args[2..]),
         ["check-deps", ..] => check_deps_cmd(&args[1..]),
@@ -344,6 +348,18 @@ fn lint_unsafe(args: &[String]) -> i32 {
         eprintln!("{} {}:{} {}: {}", f.krate, f.file, f.line, f.rule, f.detail);
     }
     print_json(&report.to_json());
+    report.exit_code()
+}
+
+fn lint_lifts(args: &[String]) -> i32 {
+    let report = crate::lifts::lint(&root_of(args));
+    let all = [&report.unreadable, &report.unparseable, &report.findings];
+    for f in all.into_iter().flatten() {
+        eprintln!("{} {}: {}", f.rule, f.file, f.detail);
+    }
+    let mut said = report.to_json();
+    said["lint"] = json!("lifts (L-7)");
+    print_json(&said);
     report.exit_code()
 }
 

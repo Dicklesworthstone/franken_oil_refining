@@ -110,6 +110,7 @@ registries!(
     schemas::Goals,
     schemas::HumanActs,
     schemas::HumanBudget,
+    schemas::Lifts,
     schemas::LocBudget,
     schemas::Milestones,
     schemas::OpenData02Rows,

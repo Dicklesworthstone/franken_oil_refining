@@ -1,0 +1,1113 @@
+# What FORL took over from a sister repository, and what it changed in it (ADR-022, lint L-7, BD-176.1).
+#
+# Each `lift` names a whole file. `swap` turns the file as it was into the file as it is here, `rename` does the same in every file that does not say
+# `renames = false`, a line that reads like one of `added` is FORL's own, and `tests` is where the file's own tests went. A test of the crate takes all of it
+# back and compares the digest: whatever else changes, here or there, fails. Each `part` names a file that took over only some of another, as its header says.
+
+schema_version = 1
+
+[[rename]]
+upstream = 'fmine_evidence::{Refusal, RefusalCode}'
+here = 'crate::codes::{Refusal, RefusalCode}'
+
+[[rename]]
+upstream = 'fmine_numerics::reconciliation'
+here = 'crate::reconciliation'
+
+[[rename]]
+upstream = 'fmine_numerics::cholesky_solve'
+here = 'crate::ldlt::cholesky_solve'
+
+[[rename]]
+upstream = 'fmine_flow::graph'
+here = 'crate::graph'
+
+[[rename]]
+upstream = 'fmine_flow::FlowGraph'
+here = 'crate::graph::FlowGraph'
+
+[[rename]]
+upstream = 'fmine_flow::FlowError'
+here = 'crate::flow_error::FlowError'
+
+[[rename]]
+upstream = 'fmine_core::'
+here = 'crate::base::'
+
+# The digest type is the workspace's own.
+[[rename]]
+upstream = 'Digest32('
+here = 'Digest32::from_bytes('
+
+[[rename]]
+upstream = 'blake3_hash(&enc.finish()).to_hex()'
+here = 'blake3_hash(&enc.finish()).to_string()'
+
+[[rename]]
+upstream = '_sha.to_hex()'
+here = '_sha.to_string()'
+
+[[rename]]
+upstream = '_blake3.to_hex()'
+here = '_blake3.to_string()'
+
+# Every attribute that lets a lint pass says why.
+[[rename]]
+upstream = '#[allow(clippy::too_many_arguments)]'
+here = '#[allow(clippy::too_many_arguments, reason = "mining wrote it so")]'
+
+[[lift]]
+file = 'crates/forl-recon/src/linear.rs'
+origin = 'fmine-recon@a99a6eccb5'
+path = 'crates/fmine-recon/src/linear.rs'
+licence = 'MIT with the OpenAI/Anthropic rider'
+digest = 'blake3:7619d5acc0e2b25a8526087fc9343c1f81ec51589a7dac28f752fd800a18ba27'
+changed = ["the paths of crates", "a request carries a declared budget of work, and the result says what it came to"]
+
+[[lift.swap]]
+upstream = '''
+                format!("duplicate unmeasured variable '{}'", key.canonical_id()),
+            ));
+        }
+    }
+
+    let PreparedCovariance {
+        variables: measured_variables,
+'''
+here = '''
+                format!("duplicate unmeasured variable '{}'", key.canonical_id()),
+            ));
+        }
+    }
+
+    let balances = request
+        .graph
+        .interior_nodes()
+        .into_iter()
+        .filter(|node| {
+            let into = request.graph.incoming_streams(&node.id).into_iter();
+            into.chain(request.graph.outgoing_streams(&node.id))
+                .any(|s| stream_carries_channel(s, &request.channel))
+        })
+        .count();
+    let solve = Budget::admit(
+        request.budget,
+        request.measured.len() + latent_set.len(),
+        balances,
+        1,
+    )?;
+
+    let PreparedCovariance {
+        variables: measured_variables,
+'''
+
+[[lift.swap]]
+upstream = '''
+        off_diagonal_covariances: request.off_diagonal_covariances.clone(),
+        constraints,
+    })
+}
+'''
+here = '''
+        off_diagonal_covariances: request.off_diagonal_covariances.clone(),
+        constraints,
+        budget: request.budget,
+    })
+}
+'''
+
+[[lift.swap]]
+upstream = '''
+        normalized_adjustments: sol.normalized_adjustments,
+        high_posterior_correlations,
+        digest_hex,
+    })
+}
+
+// ====='''
+here = '''
+        normalized_adjustments: sol.normalized_adjustments,
+        high_posterior_correlations,
+        digest_hex,
+        solve,
+    })
+}
+
+// ====='''
+
+[[lift.swap]]
+upstream = '''
+        normalized_adjustments: sol.normalized_adjustments,
+        high_posterior_correlations,
+        digest_hex,
+    })
+}
+
+fn validate_flow_measurement_keys(
+'''
+here = '''
+        normalized_adjustments: sol.normalized_adjustments,
+        high_posterior_correlations,
+        digest_hex,
+        solve,
+    })
+}
+
+fn validate_flow_measurement_keys(
+'''
+
+[[lift.swap]]
+upstream = '''
+            detail: "at least one linear conservation constraint is required".to_string(),
+        });
+    }
+    let PreparedCovariance {
+'''
+here = '''
+            detail: "at least one linear conservation constraint is required".to_string(),
+        });
+    }
+    let solve = Budget::admit(
+        request.budget,
+        request.measurements.len(),
+        request.constraints.len(),
+        1,
+    )?;
+    let PreparedCovariance {
+'''
+
+[[lift.swap]]
+upstream = '''
+    /// BLAKE3 determinism digest.
+    pub digest_hex: String,
+}
+'''
+here = '''
+    /// BLAKE3 determinism digest.
+    pub digest_hex: String,
+    /// How large the problem was, what its solution cost, and who solved it.
+    pub solve: SolveRecord,
+}
+'''
+
+[[lift.swap]]
+upstream = '''
+    /// Replay-stable BLAKE3 hex digest over variables, estimates, posterior covariance, and chi-square (`PO-TOUCH-6`).
+    pub digest_hex: String,
+}
+'''
+here = '''
+    /// Replay-stable BLAKE3 hex digest over variables, estimates, posterior covariance, and chi-square (`PO-TOUCH-6`).
+    pub digest_hex: String,
+    /// How large the problem was, what its solution cost, and who solved it.
+    pub solve: SolveRecord,
+}
+'''
+
+[[lift.swap]]
+upstream = '''
+    /// If `true`, negative raw stream measurements are refused.
+    pub enforce_non_negative_streams: bool,
+}
+'''
+here = '''
+    /// If `true`, negative raw stream measurements are refused.
+    pub enforce_non_negative_streams: bool,
+    /// How much arithmetic may be spent. Without a declaration nothing is solved (919), and a larger problem is refused whole (903).
+    pub budget: Option<Budget>,
+}
+'''
+
+[[lift.swap]]
+upstream = '''
+    /// Independent linear balance equations `A x = b`.
+    pub constraints: Vec<NamedLinearConstraint>,
+}
+'''
+here = '''
+    /// Independent linear balance equations `A x = b`.
+    pub constraints: Vec<NamedLinearConstraint>,
+    /// How much arithmetic may be spent. Without a declaration nothing is solved (919), and a larger problem is refused whole (903).
+    pub budget: Option<Budget>,
+}
+'''
+
+[[lift.swap]]
+upstream = '''
+    /// If `true`, negative raw stream measurements are refused (inventory deltas may be negative).
+    pub enforce_non_negative_streams: bool,
+}
+'''
+here = '''
+    /// If `true`, negative raw stream measurements are refused (inventory deltas may be negative).
+    pub enforce_non_negative_streams: bool,
+    /// How much arithmetic may be spent. Without a declaration nothing is solved (919), and a larger problem is refused whole (903).
+    pub budget: Option<Budget>,
+}
+'''
+
+[[lift.swap]]
+upstream = '''
+use crate::error::ReconError;
+'''
+here = '''
+use crate::budget::{Budget, SolveRecord};
+use crate::error::ReconError;
+'''
+
+[[lift.swap]]
+upstream = '''
+fn stream_carries_channel(
+    stream: &crate::graph::FlowStream,
+    channel: &ExtensiveChannel,
+) -> bool {
+'''
+here = '''
+fn stream_carries_channel(stream: &crate::graph::FlowStream, channel: &ExtensiveChannel) -> bool {
+'''
+
+[[lift]]
+file = 'crates/forl-recon/src/gross_error.rs'
+origin = 'fmine-recon@a99a6eccb5'
+path = 'crates/fmine-recon/src/gross_error.rs'
+licence = 'MIT with the OpenAI/Anthropic rider'
+digest = 'blake3:6fc4fb199f552acdcd08422f6867c9ff26aa7efe03d9686bd343cd32d057bf91'
+changed = ["the paths of crates"]
+
+[[lift]]
+file = 'crates/forl-recon/src/bilinear.rs'
+origin = 'fmine-recon@a99a6eccb5'
+path = 'crates/fmine-recon/src/bilinear.rs'
+licence = 'MIT with the OpenAI/Anthropic rider'
+digest = 'blake3:dc4c5e69c0f3987c0a81d15f522cfa724ad96cf490f41b983acac48b18fe5cb8'
+changed = ["the paths of crates", "a request carries a declared budget of work, and the result says what it came to"]
+
+[[lift.swap]]
+upstream = '''
+        backtracks: nl.backtracks,
+        digest_hex,
+    })
+}
+'''
+here = '''
+        backtracks: nl.backtracks,
+        digest_hex,
+        solve: SolveRecord {
+            constraints: m_red,
+            ..solve
+        },
+    })
+}
+'''
+
+[[lift.swap]]
+upstream = '''
+    let n_red = n_meas_mass + n_metal;
+    let p_obs = n_red;
+
+'''
+here = '''
+    let n_red = n_meas_mass + n_metal;
+    let p_obs = n_red;
+    // Each round solves the whole problem once, and the last one is the answer.
+    let solve = Budget::admit(
+        request.budget,
+        p_obs,
+        interior_nodes.len() * (1 + elements.len()),
+        request.max_iterations.saturating_add(1),
+    )?;
+
+'''
+
+[[lift.swap]]
+upstream = '''
+    /// Replay-stable BLAKE3 hex digest (`PO-TOUCH-6`).
+    pub digest_hex: String,
+}
+'''
+here = '''
+    /// Replay-stable BLAKE3 hex digest (`PO-TOUCH-6`).
+    pub digest_hex: String,
+    /// How large the problem was, what its solution cost, and who solved it.
+    pub solve: SolveRecord,
+}
+'''
+
+[[lift.swap]]
+upstream = '''
+    /// Relative closure tolerance on every mass & metal balance (default `1e-9`).
+    pub relative_closure_tolerance: f64,
+}
+'''
+here = '''
+    /// Relative closure tolerance on every mass & metal balance (default `1e-9`).
+    pub relative_closure_tolerance: f64,
+    /// How much arithmetic may be spent. Without a declaration nothing is solved (919), and a larger problem is refused whole (903).
+    pub budget: Option<Budget>,
+}
+'''
+
+[[lift.swap]]
+upstream = '''
+use crate::error::ReconError;
+'''
+here = '''
+use crate::budget::{Budget, SolveRecord};
+use crate::error::ReconError;
+'''
+
+[[lift]]
+file = 'crates/forl-recon/src/stats.rs'
+origin = 'fmine-recon@a99a6eccb5'
+path = 'crates/fmine-recon/src/stats.rs'
+licence = 'MIT with the OpenAI/Anthropic rider'
+digest = 'blake3:ef9a86a1c4bbae2912860e134a90030a53f400abaeadea7804748f1c435bb90e'
+changed = ["the paths of crates"]
+
+[[lift]]
+file = 'crates/forl-recon/src/error.rs'
+origin = 'fmine-recon@a99a6eccb5'
+path = 'crates/fmine-recon/src/error.rs'
+licence = 'MIT with the OpenAI/Anthropic rider'
+digest = 'blake3:01875d16b20534f8141b2140bb9604f5fd49d4b489fdc353d94843f68f354e56'
+changed = ["the paths of crates; `codes.rs` holds the codes behind the names"]
+
+[[lift]]
+file = 'crates/forl-recon/src/bias.rs'
+origin = 'fmine-recon@a99a6eccb5'
+path = 'crates/fmine-recon/src/bias.rs'
+licence = 'MIT with the OpenAI/Anthropic rider'
+digest = 'blake3:ce5f9c45a05dc943034e8b8adf94467263a05d4210cee88f8082e4e00f7e208a'
+changed = ["the paths of crates"]
+
+[[lift.swap]]
+upstream = '''
+use fmine_claim::refclass::RefClassId;
+use crate::base::codec::Encoder;
+use crate::base::det;
+use crate::base::hash::blake3_hash;
+use crate::base::rand::{PhiloxStream, RngKey};
+'''
+here = '''
+use crate::base::codec::Encoder;
+use crate::base::det;
+use crate::base::hash::blake3_hash;
+use crate::base::rand::{PhiloxStream, RngKey};
+use crate::base::refclass::RefClassId;
+'''
+
+[[lift]]
+file = 'crates/forl-recon/src/identifiability.rs'
+origin = 'fmine-recon@a99a6eccb5'
+path = 'crates/fmine-recon/src/identifiability.rs'
+licence = 'MIT with the OpenAI/Anthropic rider'
+digest = 'blake3:dfb0108e52604235fa1b2adab42fccb084c866170fa62943e07dcd175b4c6bc6'
+changed = ["the paths of crates"]
+
+[[lift]]
+file = 'crates/forl-recon/src/certificate.rs'
+origin = 'fmine-recon@a99a6eccb5'
+path = 'crates/fmine-recon/src/certificate.rs'
+licence = 'MIT with the OpenAI/Anthropic rider'
+digest = 'blake3:373f9edaa0bfc6fefaebbd4bde740485f08f357e2d9dd701d9fca2ff32baacdc'
+changed = ["the paths of crates", "no envelope of mining's offline verifier", "two messages without a needless `to_string`", "FORL's flags that deny authority in place of mining's four"]
+
+[[lift.swap]]
+upstream = '''
+/// By `INV-002`, all four non-claim flags (`reserve_disclosure_claim`, `execution_authorized`,
+/// `geotechnical_signoff`, `regulatory_compliance_claim`) are unconditionally `false`; no method
+/// or wire encoding can set them to `true`.
+'''
+here = '''
+/// By `INV-002`, a certificate gives nobody any authority, and no method or wire encoding can make
+/// it do so.
+'''
+
+[[lift.swap]]
+upstream = '''
+    /// `INV-002`: always `false`.
+    #[must_use]
+    pub const fn reserve_disclosure_claim(&self) -> bool {
+        false
+    }
+
+    /// `INV-002`: always `false`.
+    #[must_use]
+    pub const fn execution_authorized(&self) -> bool {
+        false
+    }
+
+    /// `INV-002`: always `false`.
+    #[must_use]
+    pub const fn geotechnical_signoff(&self) -> bool {
+        false
+    }
+
+    /// `INV-002`: always `false`.
+    #[must_use]
+    pub const fn regulatory_compliance_claim(&self) -> bool {
+        false
+    }
+'''
+here = '''
+    /// `INV-002`: all of them are `false`.
+    #[must_use]
+    pub const fn authority(&self) -> forl_types::NoAuthorityFlags {
+        forl_types::NoAuthorityFlags::new()
+    }
+'''
+
+[[lift.swap]]
+upstream = '''
+                    "payload SHA-256 mismatch: stored {}, actual {}",
+                    stored_sha.to_string(),
+                    actual_sha.to_string()
+'''
+here = '''
+                    "payload SHA-256 mismatch: stored {}, actual {}",
+                    stored_sha, actual_sha
+'''
+
+[[lift.swap]]
+upstream = '''
+                    "replay BLAKE3 mismatch: stored {}, actual {}",
+                    stored_blake3.to_string(),
+                    actual_blake3.to_string()
+'''
+here = '''
+                    "replay BLAKE3 mismatch: stored {}, actual {}",
+                    stored_blake3, actual_blake3
+'''
+
+[[lift.swap]]
+upstream = '''
+        let stored_sha =
+            Digest32(
+                outer
+                    .get_fixed::<32>()
+                    .map_err(|e| ReconError::CertificateTampered {
+                        detail: format!("RCRT payload_sha256 read failed: {e}"),
+                    })?,
+            );
+        let stored_blake3 =
+            Digest32(
+                outer
+                    .get_fixed::<32>()
+                    .map_err(|e| ReconError::CertificateTampered {
+                        detail: format!("RCRT replay_digest_blake3 read failed: {e}"),
+                    })?,
+            );
+'''
+here = '''
+        let stored_sha = Digest32::from_bytes(outer.get_fixed::<32>().map_err(|e| {
+            ReconError::CertificateTampered {
+                detail: format!("RCRT payload_sha256 read failed: {e}"),
+            }
+        })?);
+        let stored_blake3 = Digest32::from_bytes(outer.get_fixed::<32>().map_err(|e| {
+            ReconError::CertificateTampered {
+                detail: format!("RCRT replay_digest_blake3 read failed: {e}"),
+            }
+        })?);
+'''
+
+[[lift.swap]]
+upstream = '''
+            let digest =
+                Digest32(
+                    dec.get_fixed::<32>()
+                        .map_err(|e| ReconError::CertificateTampered {
+                            detail: format!("input digest decode failed: {e}"),
+                        })?,
+                );
+'''
+here = '''
+            let digest = Digest32::from_bytes(dec.get_fixed::<32>().map_err(|e| {
+                ReconError::CertificateTampered {
+                    detail: format!("input digest decode failed: {e}"),
+                }
+            })?);
+'''
+
+[[lift.swap]]
+upstream = '''
+
+    /// Wraps this certificate's verified `payload_sha256` and input closure inside a canonical
+    /// `FMT-CERT-1` [`Certificate`] (`BD-096`) verifiable offline by `fmine-verify cert` (`BD-156`).
+    pub fn to_fmt_cert_1(&self) -> Result<Certificate, ReconError> {
+        Certificate::build(
+            RECON_CERT_SUBJECT_KIND,
+            self.code_revision.clone(),
+            self.determinism_class,
+            self.seed_root,
+            self.inputs.clone(),
+            self.payload_sha256,
+            self.ledger_anchor.clone(),
+        )
+        .map_err(|e| ReconError::invalid("certificate.fmt_cert_1", e.to_string()))
+    }
+}
+
+fn encode_qty_list('''
+here = '''
+}
+
+fn encode_qty_list('''
+
+[[lift.swap]]
+upstream = '''
+use crate::base::cert::{Certificate, DeterminismClass, InputDigest};
+'''
+here = '''
+use crate::base::cert::{DeterminismClass, InputDigest};
+'''
+
+[[lift]]
+file = 'crates/forl-recon/src/reconciliation.rs'
+origin = 'fmine-numerics@a99a6eccb5'
+path = 'crates/fmine-numerics/src/reconciliation.rs'
+licence = 'MIT with the OpenAI/Anthropic rider'
+digest = 'blake3:72a1df9fc138819b5ba0dad477f0f2798a7bf021a5111ec1c425a50bba58939f'
+changed = ["the paths of crates", "its own factorization", "a declared budget of work in place of the 128 observations and 64 constraints"]
+
+[[lift.swap]]
+upstream = '''
+#[cfg(test)]
+mod tests;
+'''
+here = '''
+#[cfg(test)]
+#[path = "../tests/unit/reconciliation.rs"]
+mod tests;
+'''
+
+[[lift.swap]]
+upstream = '''
+    if n == 0
+        || n > MAX_OBSERVATIONS
+        || m == 0
+        || m > MAX_CONSTRAINTS
+        || m > n
+'''
+here = '''
+    if n == 0
+        || m == 0
+        || m > n
+'''
+
+[[lift.swap]]
+upstream = '''
+    if !(1..=MAX_OBSERVATIONS).contains(&input_count)
+        || !(1..=MAX_OBSERVATIONS).contains(&output_count)
+'''
+here = '''
+    if input_count == 0
+        || output_count == 0
+'''
+
+[[lift.swap]]
+upstream = '''
+        let solution = self
+            .factor
+            .solve(&normalized)
+            .map_err(|e| refuse(e.to_string()))?;
+'''
+here = '''
+        let solution = self.factor.solve(&normalized);
+'''
+
+[[lift.swap]]
+upstream = '''
+        let csr = coo.assemble();
+        let symbolic = SymbolicLdlt::analyze(&csr, DirectOrdering::Natural)
+            .map_err(|e| refuse(format!("linear reconciliation: {e}")))?;
+        let factor = symbolic
+            .factor(
+                &csr,
+                &LdltOptions {
+                    max_factor_bytes: Some(16 * 1024 * 1024),
+                    ..LdltOptions::default()
+                },
+            )
+            .map_err(|e| refuse(format!("linear reconciliation: {e}")))?;
+        if factor.inertia().positive != n || factor.inertia().negative != 0 {
+            return Err(refuse(
+                "linear reconciliation: covariance is not positive definite or constraints are dependent",
+            ));
+        }
+'''
+here = '''
+        let Some(factor) = Ldlt::of(&equilibrated, n) else {
+            return Err(refuse(
+                "linear reconciliation: covariance is not positive definite or constraints are dependent",
+            ));
+        };
+'''
+
+[[lift.swap]]
+upstream = '''
+                coo.push(i, j, normalized)
+                    .map_err(|e| refuse(e.to_string()))?;
+'''
+here = '''
+                equilibrated[i * n + j] = normalized;
+'''
+
+[[lift.swap]]
+upstream = '''
+        let mut coo = Coo::new(n, n).map_err(|e| refuse(e.to_string()))?;
+'''
+here = '''
+        let mut equilibrated = vec![0.0; n * n];
+'''
+
+[[lift.swap]]
+upstream = '''
+    factor: LdltFactor,
+'''
+here = '''
+    factor: Ldlt,
+'''
+
+[[lift.swap]]
+upstream = '''
+pub const MAX_OBSERVATIONS: usize = 128;
+pub const MAX_CONSTRAINTS: usize = 64;
+const RELATIVE_AUDIT: f64 = 2.0e-10;
+'''
+here = '''
+const RELATIVE_AUDIT: f64 = 2.0e-10;
+'''
+
+[[lift.swap]]
+upstream = '''
+use crate::sparse::{
+    Coo,
+    direct::{DirectOrdering, LdltFactor, LdltOptions, SymbolicLdlt},
+};
+use crate::codes::{Refusal, RefusalCode};
+'''
+here = '''
+use crate::codes::{Refusal, RefusalCode};
+use crate::ldlt::Ldlt;
+'''
+
+[[lift.swap]]
+upstream = '''
+/// The bounded complete-data problem needs 1..=128 observations and 1..=64
+/// independent constraints. Singular'''
+here = '/// The constraints have to be independent, and the caller answers for the size. Singular'
+
+[[lift.swap]]
+upstream = '''
+/// output_count × input_count. Both counts must be in 1..=128. The original
+'''
+here = '''
+/// output_count × input_count. Neither count may be 0. The original
+'''
+
+[[lift]]
+file = 'crates/forl-recon/src/reconciliation/partial.rs'
+origin = 'fmine-numerics@a99a6eccb5'
+path = 'crates/fmine-numerics/src/reconciliation/partial.rs'
+licence = 'MIT with the OpenAI/Anthropic rider'
+digest = 'blake3:5723a6f752f0c7daa683295fe6551deeefe149a5fc910cad86e0001f330cb9d7'
+changed = ["the paths of crates", "a declared budget of work in place of the 128 observations and 64 constraints"]
+
+[[lift.swap]]
+upstream = '''
+#[cfg(test)]
+mod tests;
+'''
+here = '''
+#[cfg(test)]
+#[path = "../../tests/unit/partial.rs"]
+mod tests;
+'''
+
+[[lift.swap]]
+upstream = '''
+        || m == 0
+        || n > MAX_OBSERVATIONS
+        || p > MAX_OBSERVATIONS - n
+        || m > MAX_CONSTRAINTS
+        || m > n
+'''
+here = '''
+        || m == 0
+        || m > n
+'''
+
+[[lift.swap]]
+upstream = '''
+use super::{
+    MAX_CONSTRAINTS, MAX_OBSERVATIONS, Result, ScaledSpd, audit, covariance_congruence, dot,
+    finite, refuse,
+};
+'''
+here = '''
+use super::{Result, ScaledSpd, audit, covariance_congruence, dot, finite, refuse};
+'''
+
+[[lift.swap]]
+upstream = '/// Bounds: 1<=p<=m<=min(n,64), n+p<=128. V and C'
+here = '/// Bounds: 1<=p<=m<=n. V and C'
+
+[[lift]]
+file = 'crates/forl-recon/src/reconciliation/nonlinear.rs'
+origin = 'fmine-numerics@a99a6eccb5'
+path = 'crates/fmine-numerics/src/reconciliation/nonlinear.rs'
+licence = 'MIT with the OpenAI/Anthropic rider'
+digest = 'blake3:5b177c07415c4f467df53f2cbbbb8f85c9d3a95c5a47543353b8d68ff66f2e15'
+changed = ["the paths of crates", "a declared budget of work in place of the 128 observations and 64 constraints", "its tests stand apart"]
+tests = 'crates/forl-recon/tests/unit/nonlinear.rs'
+
+[[lift.swap]]
+upstream = '''
+    if !(1..=MAX_OBSERVATIONS).contains(&n)
+        || !(n..=MAX_OBSERVATIONS).contains(&p)
+        || !(1..=MAX_CONSTRAINTS.min(n)).contains(&m)
+'''
+here = '''
+    if n == 0
+        || p < n
+        || !(1..=n).contains(&m)
+'''
+
+[[lift.swap]]
+upstream = '''
+use super::{MAX_CONSTRAINTS, MAX_OBSERVATIONS, ScaledSpd, covariance_congruence, dot};
+'''
+here = '''
+use super::{ScaledSpd, covariance_congruence, dot};
+'''
+
+[[lift]]
+file = 'crates/forl-recon/src/graph.rs'
+origin = 'fmine-flow@a99a6eccb5'
+path = 'crates/fmine-flow/src/graph.rs'
+licence = 'MIT with the OpenAI/Anthropic rider'
+digest = 'blake3:1728759e331f67434a14b9b42c69c9df0b720836f00f81047abca91fb9cd7b7d'
+changed = ["the paths of crates", "its tests stand apart"]
+tests = 'crates/forl-recon/tests/unit/graph.rs'
+
+[[lift.swap]]
+upstream = 'assert_eq!(err.to_refusal().code, "FMINE-REF-102");'
+here = 'assert_eq!(err.to_refusal().code, "FORL-REF-201");'
+
+[[lift.swap]]
+upstream = '''
+use crate::FlowError;
+'''
+here = '''
+use crate::flow_error::FlowError;
+'''
+
+[[lift]]
+file = 'crates/forl-recon/src/base/codec.rs'
+origin = 'fmine-core@a99a6eccb5'
+path = 'crates/fmine-core/src/codec.rs'
+licence = 'MIT with the OpenAI/Anthropic rider'
+digest = 'blake3:c00f21ed3284311e8a77b48af787a34106efabe4ad957f90be2769cfbe74e8e7'
+changed = ["its tests stand apart"]
+tests = 'crates/forl-recon/tests/unit/codec.rs'
+
+[[lift]]
+file = 'crates/forl-recon/src/base/rand.rs'
+origin = 'fmine-core@a99a6eccb5'
+path = 'crates/fmine-core/src/rand.rs'
+licence = 'MIT with the OpenAI/Anthropic rider'
+digest = 'blake3:66b4162e5996717812d23032317d650d8188347557ecf7131badbb0023118160'
+changed = ["the paths of crates", "its tests stand apart"]
+tests = 'crates/forl-recon/tests/unit/rand.rs'
+
+[[lift.swap]]
+upstream = '''
+use crate::det;
+use crate::hash::blake3_hash;
+'''
+here = '''
+use crate::base::det;
+use crate::base::hash::blake3_hash;
+'''
+
+[[lift]]
+file = 'crates/forl-recon/src/base/anchor.rs'
+origin = 'fmine-core@a99a6eccb5'
+path = 'crates/fmine-core/src/anchor.rs'
+licence = 'MIT with the OpenAI/Anthropic rider'
+digest = 'blake3:19da2044b90480594f2af3322094e1ba5bd568b0b244b76bf505e77de83c4617'
+changed = ["the paths of crates", "its tests stand apart", "no identifier of mining's own kind"]
+tests = 'crates/forl-recon/tests/unit/anchor.rs'
+
+[[lift.swap]]
+upstream = '''
+        assert_eq!(v1, decoded);
+        assert!(v1.anchor_id().to_string().starts_with("anc_"));
+'''
+here = '''
+        assert_eq!(v1, decoded);
+'''
+
+[[lift.swap]]
+upstream = '''
+    /// Compute the canonical `anc_...` [`ObjectId`] of this anchor.
+    #[must_use]
+    pub fn anchor_id(&self) -> ObjectId {
+        ObjectId::from_canonical_bytes(PrefixKind::Anchor, &self.to_bytes())
+    }
+
+    /// Compute the 32-byte BLAKE3 digest'''
+here = '    /// Compute the 32-byte BLAKE3 digest'
+
+[[lift.swap]]
+upstream = '''
+use crate::codec::{CodecError, Decoder, Encoder};
+use crate::hash::{Digest32, blake3_hash};
+use crate::id::{ObjectId, PrefixKind};
+'''
+here = '''
+use crate::base::codec::{CodecError, Decoder, Encoder};
+use crate::base::hash::{Digest32, blake3_hash};
+'''
+
+[[lift]]
+file = 'crates/forl-recon/tests/unit/reconciliation.rs'
+origin = 'fmine-numerics@a99a6eccb5'
+path = 'crates/fmine-numerics/src/reconciliation/tests.rs'
+licence = 'MIT with the OpenAI/Anthropic rider'
+digest = 'blake3:57157fb1ecf2e126f00386d30089cbe741413806dbcbc5269dc8f2108f808c11'
+changed = ["nothing asks for the 128 observations any more"]
+
+[[lift.swap]]
+upstream = '''
+    assert!(propagate_linear_covariance(&[], &[], 129, 1).is_err());
+    assert!(propagate_linear_covariance(&[], &[], 1, 129).is_err());
+    assert!(propagate_linear_covariance(&[1.0], &[1.0], 2, 1).is_err());
+'''
+here = '''
+    assert!(propagate_linear_covariance(&[1.0], &[1.0], 2, 1).is_err());
+'''
+
+[[lift.swap]]
+upstream = '''
+            &[0.0]
+        )
+        .is_err()
+    );
+    assert!(reconcile_linear(&vec![1.0; MAX_OBSERVATIONS + 1], &[], &[], &[0.0]).is_err());
+}
+'''
+here = '''
+            &[0.0]
+        )
+        .is_err()
+    );
+}
+'''
+
+[[lift]]
+file = 'crates/forl-recon/tests/unit/partial.rs'
+origin = 'fmine-numerics@a99a6eccb5'
+path = 'crates/fmine-numerics/src/reconciliation/partial/tests.rs'
+licence = 'MIT with the OpenAI/Anthropic rider'
+digest = 'blake3:3267111b220b076cb2639ebfdc7a22383abd7238596ec6b22859bb28cd3de11f'
+changed = ["FORL's codes"]
+
+[[lift.swap]]
+upstream = '''
+        .code,
+        "FMINE-REF-207"
+'''
+here = '''
+        .code,
+        "FORL-REF-107"
+'''
+
+[[lift.swap]]
+upstream = '''
+            .code,
+            "FMINE-REF-207"
+'''
+here = '''
+            .code,
+            "FORL-REF-107"
+'''
+
+[[lift.swap]]
+upstream = '''
+        "FMINE-REF-104"
+'''
+here = '''
+        "FORL-REF-205"
+'''
+
+[[lift.swap]]
+upstream = 'assert_eq!(e.code, "FMINE-REF-104");'
+here = 'assert_eq!(e.code, "FORL-REF-205");'
+
+[[lift]]
+file = 'crates/forl-recon/tests/bd_176_1_upstream.rs'
+origin = 'fmine-recon@a99a6eccb5'
+path = 'crates/fmine-recon/tests/recon_known_answers.rs'
+licence = 'MIT with the OpenAI/Anthropic rider'
+digest = 'blake3:d5197af17cd0d902aac87c499abe2b47547b3996305d3b8f766927b5f0df2289'
+changed = ["the paths of crates", "each request declares a budget", "no envelope of mining's offline verifier", "FORL's flags that deny authority in place of mining's four"]
+renames = false
+added = ['budget: AMPLE,']
+
+[[lift.swap]]
+upstream = '''
+    assert!(!cert_a.reserve_disclosure_claim());
+    assert!(!cert_a.execution_authorized());
+    assert!(!cert_a.geotechnical_signoff());
+    assert!(!cert_a.regulatory_compliance_claim());
+'''
+here = '''
+    assert!(!cert_a.authority().execution_authorized());
+    assert!(!cert_a.authority().regulatory_compliance_claim());
+'''
+
+[[lift.swap]]
+upstream = '''
+    // FMT-CERT-1 conversion round-trip.
+    let fmt_cert = cert_a.to_fmt_cert_1().expect("to FMT-CERT-1");
+    assert_eq!(fmt_cert.output_digest, cert_a.payload_sha256);
+    let fmt_bytes = fmt_cert.to_bytes().expect("FMT-CERT-1 encode");
+    let fmt_decoded =
+        fmine_core::cert::Certificate::from_bytes(&fmt_bytes).expect("FMT-CERT-1 decode");
+    assert_eq!(fmt_decoded, fmt_cert);
+
+    // Single-bit tamper refuses'''
+here = '    // Single-bit tamper refuses'
+
+[[lift.swap]]
+upstream = '''
+fn build_concentrator_graph() -> Result<FlowGraph, fmine_flow::FlowError> {
+'''
+here = '''
+fn build_concentrator_graph() -> Result<FlowGraph, FlowError> {
+'''
+
+[[lift.swap]]
+upstream = '''
+fn build_rougher_cleaner_graph() -> Result<FlowGraph, fmine_flow::FlowError> {
+'''
+here = '''
+fn build_rougher_cleaner_graph() -> Result<FlowGraph, FlowError> {
+'''
+
+[[lift.swap]]
+upstream = '''
+    require_identifiable_attribution,
+};
+
+'''
+here = '''
+    require_identifiable_attribution,
+};
+
+const AMPLE: Option<Budget> = Some(Budget {
+    multiplications: 1_000_000_000,
+});
+
+'''
+
+[[lift.swap]]
+upstream = '''
+use fmine_recon::linear::{
+'''
+here = '''
+use forl_recon::linear::{
+'''
+
+[[lift.swap]]
+upstream = '''
+use fmine_recon::identifiability::{
+'''
+here = '''
+use forl_recon::identifiability::{
+'''
+
+[[lift.swap]]
+upstream = '''
+use fmine_recon::gross_error::{
+'''
+here = '''
+use forl_recon::codes::RefusalCode;
+use forl_recon::flow_error::FlowError;
+use forl_recon::graph::{FlowGraph, FlowNode, FlowStream, NodeClass, StockpileMixingModel};
+use forl_recon::gross_error::{
+'''
+
+[[lift.swap]]
+upstream = '''
+use fmine_recon::certificate::{
+'''
+here = '''
+use forl_recon::budget::Budget;
+use forl_recon::certificate::{
+'''
+
+[[lift.swap]]
+upstream = '''
+use fmine_recon::bilinear::{
+'''
+here = '''
+use forl_recon::bilinear::{
+'''
+
+[[lift.swap]]
+upstream = '''
+use fmine_claim::refclass::RefClassId;
+use fmine_core::cert::{DeterminismClass, InputDigest};
+use fmine_core::det;
+use fmine_core::hash::sha256;
+use fmine_core::rand::{PhiloxStream, RngKey};
+use fmine_evidence::RefusalCode;
+use fmine_flow::graph::{FlowGraph, FlowNode, FlowStream, NodeClass, StockpileMixingModel};
+use fmine_recon::bias::{
+'''
+here = '''
+use forl_recon::base::cert::{DeterminismClass, InputDigest};
+use forl_recon::base::det;
+use forl_recon::base::hash::sha256;
+use forl_recon::base::rand::{PhiloxStream, RngKey};
+use forl_recon::base::refclass::RefClassId;
+use forl_recon::bias::{
+'''
+
+[[part]]
+file = 'crates/forl-recon/src/flow_error.rs'
+origin = 'fmine-flow@a99a6eccb5'
+path = 'crates/fmine-flow/src/lib.rs'
+licence = 'MIT with the OpenAI/Anthropic rider'
+what = 'the four errors that a graph can make'
+
+[[part]]
+file = 'crates/forl-recon/src/base/det.rs'
+origin = 'fmine-core@a99a6eccb5'
+path = 'crates/fmine-core/src/det.rs'
+licence = 'MIT with the OpenAI/Anthropic rider'
+what = 'the normal law and its inverse'
+
+[[part]]
+file = 'crates/forl-recon/src/base/hash.rs'
+origin = 'fmine-core@a99a6eccb5'
+path = 'crates/fmine-core/src/hash.rs'
+licence = 'MIT with the OpenAI/Anthropic rider'
+what = 'SHA-256'
+
+[[part]]
+file = 'crates/forl-recon/src/base/cert.rs'
+origin = 'fmine-core@a99a6eccb5'
+path = 'crates/fmine-core/src/cert.rs'
+licence = 'MIT with the OpenAI/Anthropic rider'
+what = 'the class of determinism and the digest of an input'
+
+[[part]]
+file = 'crates/forl-recon/src/base/refclass.rs'
+origin = 'fmine-claim@a99a6eccb5'
+path = 'crates/fmine-claim/src/refclass.rs'
+licence = 'MIT with the OpenAI/Anthropic rider'
+what = 'the name of a reference class'

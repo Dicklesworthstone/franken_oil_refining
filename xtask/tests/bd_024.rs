@@ -1098,14 +1098,17 @@ fn lint_roster_owner_closed_without_command() {
     );
     // BD-025 closed with check-deps present: clean.
     assert!(roster::roster_findings(ROSTER, &status, IMPLEMENTED).is_empty());
-    // An unnamed command (`None` argv) can never be present: its owner closing is a finding.
+    // BD-176.1 closed with lint lifts present: clean too.
     status.insert("BD-176.1".into(), "closed".into());
+    assert!(roster::roster_findings(ROSTER, &status, IMPLEMENTED).is_empty());
+    // An unnamed command (`None` argv) can never be present: its owner closing is a finding.
+    status.insert("BD-043".into(), "closed".into());
     let f = roster::roster_findings(ROSTER, &status, IMPLEMENTED);
     assert_eq!(
         rules(&f),
         BTreeSet::from([(
             "roster/owner-closed-command-absent".to_string(),
-            "L-7".to_string()
+            "L-4 §56.1".to_string()
         )])
     );
 }

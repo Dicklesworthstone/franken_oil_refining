@@ -38,6 +38,7 @@ const LINTS: &[(&str, &[&str])] = &[
     ("gates", &["lint", "gates"]),
     ("docs", &["lint", "docs"]),
     ("goals", &["lint", "goals"]),
+    ("lifts", &["lint", "lifts"]),
     ("caps", &["check-caps"]),
     ("claims", &["check-claims"]),
     ("libm", &["check-libm"]),

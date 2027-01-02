@@ -19,7 +19,7 @@
 use forl_registry::owner_lint::{self, Inputs, Kind};
 use forl_registry::schemas::{
     Aliases, ArchiveSnapshots, AtomicWeightTable, Calendars, ClosePolicy, Crates, DecisionClasses,
-    DepsAllowlist, GateRuns, Gates, Goals, HumanActs, HumanBudget, LocBudget, Milestones,
+    DepsAllowlist, GateRuns, Gates, Goals, HumanActs, HumanBudget, Lifts, LocBudget, Milestones,
     OpenData02Rows, Oracles, OwnerRulings, PremiseAttribution, Priority, Refusals, SnapshotStatus,
     Sources, Tenants, TestMethodTable, UnitCardTable, Units,
 };
@@ -249,6 +249,7 @@ fn canonical_rendering_round_trips_and_key_order_does_not_matter() {
             "priority" => same_rows::<Priority>(bytes, rev.as_bytes()),
             "refusals" => same_rows::<Refusals>(bytes, rev.as_bytes()),
             "sources" => same_rows::<Sources>(bytes, rev.as_bytes()),
+            "lifts" => same_rows::<Lifts>(bytes, rev.as_bytes()),
             "test_methods" => same_rows::<TestMethodTable>(bytes, rev.as_bytes()),
             "unit_cards" => same_rows::<UnitCardTable>(bytes, rev.as_bytes()),
             "units" => same_rows::<Units>(bytes, rev.as_bytes()),

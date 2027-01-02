@@ -31,6 +31,7 @@ members = [
     "crates/forl-opt",
     "crates/forl-plan",
     "crates/forl-qty",
+    "crates/forl-recon",
     "crates/forl-stream",
     "crates/forl-tankage",
     "crates/forl-thermo-bridge",
@@ -65,6 +66,7 @@ forl-arena = { path = "crates/forl-arena" }
 forl-assay = { path = "crates/forl-assay" }
 asupersync = { version = "=0.7.0", default-features = false }
 forl-qty = { path = "crates/forl-qty" }
+forl-recon = { path = "crates/forl-recon" }
 forl-claim = { path = "crates/forl-claim" }
 forl-gym-contract = { path = "crates/forl-gym-contract" }
 forl-lab = { path = "crates/forl-lab" }

@@ -838,6 +838,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "forl-recon"
+version = "0.0.0"
+dependencies = [
+ "forl-qty",
+ "forl-types",
+ "serde_json",
+ "toml",
+]
+
+[[package]]
 name = "forl-registry"
 version = "0.0.0"
 dependencies = [

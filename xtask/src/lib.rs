@@ -65,6 +65,7 @@ pub mod fsleaf;
 pub mod gate_lint;
 pub mod goal_lint;
 pub mod lexer;
+pub mod lifts;
 pub mod loc;
 pub mod milestone;
 pub mod one_id;

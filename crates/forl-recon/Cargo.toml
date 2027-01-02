@@ -1,0 +1,20 @@
+[package]
+name = "forl-recon"
+description = "Data reconciliation: least squares over balances, tests for gross errors, and what the measurements cannot tell apart"
+version.workspace = true
+edition.workspace = true
+license-file.workspace = true
+publish.workspace = true
+repository.workspace = true
+
+[dependencies]
+forl-qty.workspace = true
+forl-types.workspace = true
+
+[dev-dependencies]
+# Test-only: reads registries/lifts.toml, and the example's file of measurements.
+serde_json.workspace = true
+toml.workspace = true
+
+[lints]
+workspace = true
