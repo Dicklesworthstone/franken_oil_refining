@@ -68,6 +68,11 @@ pub use refusal::*;
 mod refusal_catalogue_generated;
 
 #[cfg(feature = "domain-types")]
+mod json_fields;
+#[cfg(feature = "domain-types")]
+pub use json_fields::*;
+
+#[cfg(feature = "domain-types")]
 mod refusal_payload;
 #[cfg(feature = "domain-types")]
 pub use refusal_payload::*;

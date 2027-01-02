@@ -241,6 +241,7 @@ families = [
   { name = "world_index", paths = ["src/world_index.rs"], forbid_imports = ["refusals"] },
   { name = "ingest_capture", paths = ["src/ingest_capture.rs"], forbid_imports = ["refusals"] },
   { name = "forecast_entry", paths = ["src/forecast_entry.rs"], forbid_imports = ["refusals", "time"] },
+  { name = "json_fields", paths = ["src/json_fields.rs"] },
   { name = "refusals", paths = ["src/refusal.rs", "src/refusal_adapters.rs", "src/refusal_catalogue_generated.rs", "src/refusal_payload.rs"] },
 ]
 ```

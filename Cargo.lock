@@ -861,6 +861,7 @@ dependencies = [
 name = "forl-rulebook"
 version = "0.0.0"
 dependencies = [
+ "forl-qty",
  "forl-types",
 ]
 

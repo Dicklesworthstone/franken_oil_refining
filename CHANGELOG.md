@@ -4259,6 +4259,17 @@ There is still no register of grants: the caller brings them, and the script's g
 - **The same judge has to find ten planted faults.** Some of them shift both ways alike, pass every round trip and show only against the expected instants.
 - **`scripts/e2e/bd_291_time_gate.sh` writes the record of the run for `G-TIME-01`.**
 
+## 160) Which published rule governs a refinery on a day, as it was known then (BD-139.1)
+
+- **`forl-rulebook`'s `gazette` answers for one subject, one day and one moment of decision.** `edition_at` names the edition that governs a parameter, and `obligations_at` lists what binds the subject.
+- **`packs/us-2026.json` holds 51 dated editions:** the summer vapour pressure limits with the EPA's fifteen letters of 2026, the shipping waiver, the clean fuel credit before and after the law of July 2025, and FERC's index from July 2026. Each names its publication, its paragraph, and who read it there.
+- **Nobody learns a rule before it was announced.** Who asks earlier gets the rule of that time. Who names a later edition outright is refused with 510.
+- **Waivers, stays, vacaturs and exemptions are dated acts of their own.** No edition is rewritten, and a decision of an earlier day keeps its answer.
+- **The ceiling of a pipeline's rate follows the index each 1 July.** A year without an index is refused.
+- **Worlds beyond today can have made-up rule changes,** which say that they are made up.
+
+Three things are second-hand and say so: FERC's index, the text of the shipping law, and the shipping waiver's first 150 days. The credit's yearly adjustment, diesel and the numbers of ASTM D4814 are not in the pack.
+
 ## Representative commits
 
 - [`d9b2636`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/d9b2636f20dd5d55b7abd3f12fab70e5593848a0):

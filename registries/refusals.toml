@@ -704,10 +704,10 @@ key = "lookahead_violation"
 class = "Evidence"
 exit = 3
 owner = "forl-observe"
-raised_by = [{ crate = "forl-observe", phase = "M1" }, { crate = "forl-claim", phase = "M0" }, { crate = "forl-calib", phase = "M2" }, { crate = "forl-ingest", phase = "M0" }]
+raised_by = [{ crate = "forl-observe", phase = "M1" }, { crate = "forl-claim", phase = "M0" }, { crate = "forl-calib", phase = "M2" }, { crate = "forl-ingest", phase = "M0" }, { crate = "forl-rulebook", phase = "M1" }]
 status = "Active"
 fix = { kind = "Reanchor" }
-plan_text = "§60.9: | 510 | lookahead_violation; subcases `observation`, `assay`, `rule_edition`, `gym_read`, `registration` (cutoff equality, late or already released under INV-RET-06; also a study field, such as a KILL-RET-LEDGER segment table or a §64.5 threshold, committed at or after the admitted time of the first registration or data it governs, P1 G12-I11) | Evidence | **3** | forl-observe; forl-claim (`registration`, M0, through forl-ingest's `forecast_ledger`); forl-calib (`registration` for a late segment table, at readout, M2); forl-ingest (`vintage_not_observed`, M0); forl-world (`observation`, M1; E-WK0-03) | `FREF-REF-108`, `FORL-OBS-301`; aliases 708, 811 |\nImplementation mapping (provisional): Reanchor to information admissible at the decision cutoff, following the explicit vintage_not_observed and scenario-tree remedies."
+plan_text = "§60.9: | 510 | lookahead_violation; subcases `observation`, `assay`, `rule_edition`, `gym_read`, `registration` (cutoff equality, late or already released under INV-RET-06; also a study field, such as a KILL-RET-LEDGER segment table or a §64.5 threshold, committed at or after the admitted time of the first registration or data it governs, P1 G12-I11) | Evidence | **3** | forl-observe; forl-claim (`registration`, M0, through forl-ingest's `forecast_ledger`); forl-calib (`registration` for a late segment table, at readout, M2); forl-ingest (`vintage_not_observed`, M0); forl-world (`observation`, M1; E-WK0-03); forl-rulebook (`rule_edition`, M1; E-M1-06) | `FREF-REF-108`, `FORL-OBS-301`; aliases 708, 811 |\nImplementation mapping (provisional): Reanchor to information admissible at the decision cutoff, following the explicit vintage_not_observed and scenario-tree remedies."
 exit_exception = "§60.9 explicitly assigns lookahead_violation exit 3."
 
 [[refusal]]
@@ -2038,7 +2038,7 @@ plan_text = "§60.9: | `check_licence_no_fit` | 509 derived_redistribution_prohi
 code = 510
 key = "assay"
 raised_by = [{ crate = "forl-observe", phase = "M1" }]
-plan_text = "§60.9: | 510 | lookahead_violation; subcases `observation`, `assay`, `rule_edition`, `gym_read`, `registration` (cutoff equality, late or already released under INV-RET-06; also a study field, such as a KILL-RET-LEDGER segment table or a §64.5 threshold, committed at or after the admitted time of the first registration or data it governs, P1 G12-I11) | Evidence | **3** | forl-observe; forl-claim (`registration`, M0, through forl-ingest's `forecast_ledger`); forl-calib (`registration` for a late segment table, at readout, M2); forl-ingest (`vintage_not_observed`, M0); forl-world (`observation`, M1; E-WK0-03) | `FREF-REF-108`, `FORL-OBS-301`; aliases 708, 811 |"
+plan_text = "§60.9: | 510 | lookahead_violation; subcases `observation`, `assay`, `rule_edition`, `gym_read`, `registration` (cutoff equality, late or already released under INV-RET-06; also a study field, such as a KILL-RET-LEDGER segment table or a §64.5 threshold, committed at or after the admitted time of the first registration or data it governs, P1 G12-I11) | Evidence | **3** | forl-observe; forl-claim (`registration`, M0, through forl-ingest's `forecast_ledger`); forl-calib (`registration` for a late segment table, at readout, M2); forl-ingest (`vintage_not_observed`, M0); forl-world (`observation`, M1; E-WK0-03); forl-rulebook (`rule_edition`, M1; E-M1-06) | `FREF-REF-108`, `FORL-OBS-301`; aliases 708, 811 |"
 
 [[subcase]]
 code = 510
@@ -2051,13 +2051,13 @@ plan_text = "§60.9: | `exercise_on_unrevealed_info` | 510 lookahead_violation |
 code = 510
 key = "gym_read"
 raised_by = [{ crate = "forl-observe", phase = "M1" }]
-plan_text = "§60.9: | 510 | lookahead_violation; subcases `observation`, `assay`, `rule_edition`, `gym_read`, `registration` (cutoff equality, late or already released under INV-RET-06; also a study field, such as a KILL-RET-LEDGER segment table or a §64.5 threshold, committed at or after the admitted time of the first registration or data it governs, P1 G12-I11) | Evidence | **3** | forl-observe; forl-claim (`registration`, M0, through forl-ingest's `forecast_ledger`); forl-calib (`registration` for a late segment table, at readout, M2); forl-ingest (`vintage_not_observed`, M0); forl-world (`observation`, M1; E-WK0-03) | `FREF-REF-108`, `FORL-OBS-301`; aliases 708, 811 |"
+plan_text = "§60.9: | 510 | lookahead_violation; subcases `observation`, `assay`, `rule_edition`, `gym_read`, `registration` (cutoff equality, late or already released under INV-RET-06; also a study field, such as a KILL-RET-LEDGER segment table or a §64.5 threshold, committed at or after the admitted time of the first registration or data it governs, P1 G12-I11) | Evidence | **3** | forl-observe; forl-claim (`registration`, M0, through forl-ingest's `forecast_ledger`); forl-calib (`registration` for a late segment table, at readout, M2); forl-ingest (`vintage_not_observed`, M0); forl-world (`observation`, M1; E-WK0-03); forl-rulebook (`rule_edition`, M1; E-M1-06) | `FREF-REF-108`, `FORL-OBS-301`; aliases 708, 811 |"
 
 [[subcase]]
 code = 510
 key = "observation"
 raised_by = [{ crate = "forl-observe", phase = "M1" }, { crate = "forl-ingest", phase = "M0" }, { crate = "forl-world", phase = "M1" }]
-plan_text = "§60.9: | 510 | lookahead_violation; subcases `observation`, `assay`, `rule_edition`, `gym_read`, `registration` (cutoff equality, late or already released under INV-RET-06; also a study field, such as a KILL-RET-LEDGER segment table or a §64.5 threshold, committed at or after the admitted time of the first registration or data it governs, P1 G12-I11) | Evidence | **3** | forl-observe; forl-claim (`registration`, M0, through forl-ingest's `forecast_ledger`); forl-calib (`registration` for a late segment table, at readout, M2); forl-ingest (`vintage_not_observed`, M0); forl-world (`observation`, M1; E-WK0-03) | `FREF-REF-108`, `FORL-OBS-301`; aliases 708, 811 |"
+plan_text = "§60.9: | 510 | lookahead_violation; subcases `observation`, `assay`, `rule_edition`, `gym_read`, `registration` (cutoff equality, late or already released under INV-RET-06; also a study field, such as a KILL-RET-LEDGER segment table or a §64.5 threshold, committed at or after the admitted time of the first registration or data it governs, P1 G12-I11) | Evidence | **3** | forl-observe; forl-claim (`registration`, M0, through forl-ingest's `forecast_ledger`); forl-calib (`registration` for a late segment table, at readout, M2); forl-ingest (`vintage_not_observed`, M0); forl-world (`observation`, M1; E-WK0-03); forl-rulebook (`rule_edition`, M1; E-M1-06) | `FREF-REF-108`, `FORL-OBS-301`; aliases 708, 811 |"
 
 [[subcase]]
 code = 510
@@ -2070,13 +2070,13 @@ plan_text = "§60.9: | `prediction_receipt_late` | 510 lookahead_violation | Evi
 code = 510
 key = "registration"
 raised_by = [{ crate = "forl-claim", phase = "M0" }, { crate = "forl-calib", phase = "M2" }]
-plan_text = "§60.9: | 510 | lookahead_violation; subcases `observation`, `assay`, `rule_edition`, `gym_read`, `registration` (cutoff equality, late or already released under INV-RET-06; also a study field, such as a KILL-RET-LEDGER segment table or a §64.5 threshold, committed at or after the admitted time of the first registration or data it governs, P1 G12-I11) | Evidence | **3** | forl-observe; forl-claim (`registration`, M0, through forl-ingest's `forecast_ledger`); forl-calib (`registration` for a late segment table, at readout, M2); forl-ingest (`vintage_not_observed`, M0); forl-world (`observation`, M1; E-WK0-03) | `FREF-REF-108`, `FORL-OBS-301`; aliases 708, 811 |"
+plan_text = "§60.9: | 510 | lookahead_violation; subcases `observation`, `assay`, `rule_edition`, `gym_read`, `registration` (cutoff equality, late or already released under INV-RET-06; also a study field, such as a KILL-RET-LEDGER segment table or a §64.5 threshold, committed at or after the admitted time of the first registration or data it governs, P1 G12-I11) | Evidence | **3** | forl-observe; forl-claim (`registration`, M0, through forl-ingest's `forecast_ledger`); forl-calib (`registration` for a late segment table, at readout, M2); forl-ingest (`vintage_not_observed`, M0); forl-world (`observation`, M1; E-WK0-03); forl-rulebook (`rule_edition`, M1; E-M1-06) | `FREF-REF-108`, `FORL-OBS-301`; aliases 708, 811 |"
 
 [[subcase]]
 code = 510
 key = "rule_edition"
-raised_by = [{ crate = "forl-observe", phase = "M1" }]
-plan_text = "§60.9: | 510 | lookahead_violation; subcases `observation`, `assay`, `rule_edition`, `gym_read`, `registration` (cutoff equality, late or already released under INV-RET-06; also a study field, such as a KILL-RET-LEDGER segment table or a §64.5 threshold, committed at or after the admitted time of the first registration or data it governs, P1 G12-I11) | Evidence | **3** | forl-observe; forl-claim (`registration`, M0, through forl-ingest's `forecast_ledger`); forl-calib (`registration` for a late segment table, at readout, M2); forl-ingest (`vintage_not_observed`, M0); forl-world (`observation`, M1; E-WK0-03) | `FREF-REF-108`, `FORL-OBS-301`; aliases 708, 811 |"
+raised_by = [{ crate = "forl-observe", phase = "M1" }, { crate = "forl-rulebook", phase = "M1" }]
+plan_text = "§60.9: | 510 | lookahead_violation; subcases `observation`, `assay`, `rule_edition`, `gym_read`, `registration` (cutoff equality, late or already released under INV-RET-06; also a study field, such as a KILL-RET-LEDGER segment table or a §64.5 threshold, committed at or after the admitted time of the first registration or data it governs, P1 G12-I11) | Evidence | **3** | forl-observe; forl-claim (`registration`, M0, through forl-ingest's `forecast_ledger`); forl-calib (`registration` for a late segment table, at readout, M2); forl-ingest (`vintage_not_observed`, M0); forl-world (`observation`, M1; E-WK0-03); forl-rulebook (`rule_edition`, M1; E-M1-06) | `FREF-REF-108`, `FORL-OBS-301`; aliases 708, 811 |"
 
 [[subcase]]
 code = 510

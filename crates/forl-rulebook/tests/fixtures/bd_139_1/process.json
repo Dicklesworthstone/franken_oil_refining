@@ -1,0 +1,7 @@
+{"schema": "forl.rule-process.v1", "name": "made-up-blend", "from": "RED-BLEND-US-20260101-1", "start": "eleven",
+ "every_days": 180, "lead": [{"days": 60, "weight": 3}, {"days": 90, "weight": 1}], "in_force_after_days": 60,
+ "dropped_per_10000": 2000, "stayed_per_10000": 3000, "states": [
+  {"name": "ten", "value": {"kind": "limit", "quantity": "blended-share", "at_least": "10.00", "unit": "pct", "over": "year"}, "next": {"ten": 1, "eleven": 1}},
+  {"name": "eleven", "value": {"kind": "limit", "quantity": "blended-share", "at_least": "11.00", "unit": "pct", "over": "year"}, "next": {"ten": 1, "eleven": 2, "fifteen": 1}},
+  {"name": "fifteen", "value": {"kind": "limit", "quantity": "blended-share", "at_least": "15.00", "unit": "pct", "over": "year"}, "next": {"eleven": 1}}
+ ]}

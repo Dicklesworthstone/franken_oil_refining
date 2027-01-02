@@ -1205,8 +1205,8 @@ each a `RuleEdition` with its source:
 | GHGRP reconsideration proposed, not final | 2025-09-16 | C078 VER |
 | GHGRP RY2025 reporting deadline | 2027-03-10 | B6 T7 |
 | Title V clarification | 2026-09 (content [U]) | DR:383 |
-| Jones Act national-defense waiver and extensions: more than 300 foreign-flag voyages, about 16 MMbbl of Gulf fuels to the West Coast and about 16 MMbbl of US crude to East Coast refiners; MARAD pre-voyage surveys from 2026-08-17 | 2026-03-17 → 2026-11-15 | DR:274; DR-G G-04 [U: DHS and MARAD records] |
-| EPA national emergency fuel waivers (CAA §211(c)(4)(C)): boutique SIP fuels suspended, E15 allowed nationwide at a uniform 10.0 psi RVP, renewed about every 20 days; winter-gasoline transition advanced to 2026-09-01 | 2026-03-25 → 2026-10-20 | DR-G G-03 [U: EPA fuel-waivers page and governors' letters] |
+| Jones Act national-defense waiver and extensions: more than 300 foreign-flag voyages, about 16 MMbbl of Gulf fuels to the West Coast and about 16 MMbbl of US crude to East Coast refiners; MARAD pre-voyage surveys from 2026-08-17 | 2026-03-17 → 2027-02-14; second extension from 2026-08-17, third from 2026-11-16 | DR:274; DR-G G-04; CBP CSMS 69519766 and 70435180, read 2026-12-30 [U: the waiver of March and its first extension] |
+| EPA national emergency fuel waivers (CAA §211(c)(4)(C)): boutique SIP fuels suspended, 9.0 psi RVP nationwide and 10.0 psi with 9 to 15 percent ethanol, renewed about every 20 days; winter-gasoline transition advanced to 2026-09-01 | 2026-03-25 → 2026-09-17 nationwide; then Texas → 2026-10-01, California → 2026-10-31, Arizona → 2027-01-15 | DR-G G-03; EPA's fuel-waivers page and its letters of 2026-03-25 to 2026-12-21, read 2026-12-30 |
 | 45V: construction beginning after 2027 ineligible | — | B6 T7; deep research |
 
 A proposal is a `Proposed` edition with `announced_at` at publication; it moves no parameter until a `Final`
