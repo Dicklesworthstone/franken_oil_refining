@@ -16,6 +16,7 @@ import sys
 import time
 import tomllib
 import unittest
+from unittest import mock
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 TOOL = os.path.join(ROOT, "scripts", "archive", "forl_archive.py")
@@ -301,6 +302,8 @@ class RowRules(unittest.TestCase):
     """The rows that `forl-registry`'s parser is held to as well (xtask/tests/bd_032.rs, archive_row_rules): one record names the bytes
     and the verdict, and each side judges the same bytes."""
 
+    # A row may name a store of its own, which stands on the machine that captured it. The rows are judged here, not the stores.
+    @mock.patch.object(fa, "valid_intake", lambda path, create: os.path.realpath(path))
     def test_published_rows_have_the_recorded_verdict(self):
         with open(os.path.join(ROOT, "tests", "fixtures", "bd_032", "bd002_crosscheck.jsonl"), encoding="utf-8") as fh:
             head, *records = [json.loads(line) for line in fh]

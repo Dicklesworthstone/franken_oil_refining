@@ -73,7 +73,7 @@ send_wrong = sys.argv[1] == "wrong"
 cmd = sys.argv[2:]
 master, slave = pty.openpty()
 proc = subprocess.Popen(cmd, stdin=slave, stdout=slave, stderr=slave, close_fds=True)
-os.close(slave)
+# Our copy of its end stays open. macOS throws away what nobody has read yet when the last one is closed.
 
 buf = b""
 responded = False
@@ -111,6 +111,7 @@ while time.time() < deadline:
         break
 
 os.close(master)
+os.close(slave)
 rc = proc.wait(timeout=300)
 sys.stdout.buffer.write(buf)
 sys.exit(rc)
@@ -899,7 +900,10 @@ fn a_person_reads_what_they_sign_before_they_confirm_it() {
     *args.last_mut().unwrap() = &other;
     let (rc, screen) = run_in_pty(&args, false);
     assert_eq!(rc, 2, "{screen}");
-    assert!(screen.contains("role must be") && !screen.contains('\u{1b}'));
+    assert!(
+        screen.contains("role must be") && !screen.contains('\u{1b}'),
+        "{screen:?}"
+    );
     assert!(!PathBuf::from(other).exists() && PathBuf::from(key).exists());
     let _ = fs::remove_dir_all(&dir);
 }

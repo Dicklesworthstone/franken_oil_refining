@@ -33,27 +33,23 @@ def at_a_terminal(command):
     """What the screen shows, how often the program asked, how it ended, and what it said beside the tables."""
     ours, theirs = pty.openpty()
     game = subprocess.Popen(command, stdin=theirs, stdout=theirs, stderr=subprocess.PIPE)
-    os.close(theirs)
+    # Our copy of the game's end stays open. macOS throws away what nobody has read yet when the last one is closed.
     shown, asked, last = "", 0, time.monotonic()
     while time.monotonic() < last + SECONDS:
+        ended = game.poll() is not None
         if not select.select([ours], [], [], 0.5)[0]:
-            if game.poll() is not None:
+            if ended:
                 break
             continue
-        try:
-            part = os.read(ours, 65536)
-        except OSError:  # Linux says so when the program has gone.
-            part = b""
-        if not part:
-            break
         last = time.monotonic()
-        shown += part.decode(errors="replace").replace("\r\n", "\n")
+        shown += os.read(ours, 65536).decode(errors="replace").replace("\r\n", "\n")
         if shown.endswith("\n> "):
             if asked < len(MOVES):
                 os.write(ours, f"{MOVES[asked]}\n".encode())
             asked += 1
     # Closing the terminal ends whoever still sits at it, and a program that has ended keeps its code.
     os.close(ours)
+    os.close(theirs)
     try:
         code = game.wait(timeout=5)
     except subprocess.TimeoutExpired:

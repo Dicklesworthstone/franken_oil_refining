@@ -267,7 +267,9 @@ class TestBD011(unittest.TestCase):
         self.assertEqual(c.check()[0], 0)
 
     def test_split_only_at_earlier_path_is_partial(self):
-        c = Case("unresolved", link=False, earlier={"2026-09": xlsx(SPLIT)})
+        # The link gives no month, so the capture looks back from today: three months (`--months-back 3`).
+        last_month = dt.date.today().replace(day=1) - dt.timedelta(days=1)
+        c = Case("unresolved", link=False, earlier={f"{last_month:%Y-%m}": xlsx(SPLIT)})
         code, out, err = c.capture()
         self.assertEqual(code, 5, out + err)
         r = c.row()

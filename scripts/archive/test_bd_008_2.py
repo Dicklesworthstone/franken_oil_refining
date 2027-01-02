@@ -206,8 +206,10 @@ class Case:
         self.n = 0
 
     def run(self, *args):
+        # The night's runner declares a budget for its jobs in the environment, and one of these cases has none.
+        env = {k: v for k, v in os.environ.items() if not k.startswith("FORL_JOB_")}
         p = subprocess.run([sys.executable, "-W", "error::ResourceWarning", CAP, *args], capture_output=True, text=True,
-                           cwd=ROOT, timeout=300)
+                           cwd=ROOT, timeout=300, env=env)
         return p.returncode, p.stdout, p.stderr
 
     def capture(self, *extra, budget=True, store=None):

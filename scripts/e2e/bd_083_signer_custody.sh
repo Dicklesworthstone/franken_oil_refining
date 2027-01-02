@@ -191,24 +191,20 @@ with tempfile.TemporaryDirectory() as folder:
         """The program in a terminal of its own, and somebody who reads the challenge there and types it back."""
         master, slave = pty.openpty()
         child = subprocess.Popen([str(arg) for arg in args], stdin=slave, stdout=slave, stderr=slave, close_fds=True)
-        os.close(slave)
+        # Our copy of the program's end stays open. macOS throws away what nobody has read yet when the last one is closed.
         said, answered, until = b"", False, time.monotonic() + 300
         while time.monotonic() < until:
+            ended = child.poll() is not None
             if select.select([master], [], [], 0.1)[0]:
-                try:
-                    more = os.read(master, 4096)
-                except OSError:  # Linux, once the program has closed its end
-                    break
-                if not more:  # macOS, the same
-                    break
-                said += more
+                said += os.read(master, 4096)
                 asked = re.search(rb"PRESENCE-CHALLENGE ([0-9a-f]{12}) ", said)
                 if asked and not answered:
                     os.write(master, asked[1] + b"\n")
                     answered = True
-            elif child.poll() is not None:
+            elif ended:
                 break
         os.close(master)
+        os.close(slave)
         heard.append(said)
         lines = [line for line in said.decode().splitlines() if line.startswith("{")]
         return child.wait(timeout=60), json.loads(lines[-1]) if lines else {}
