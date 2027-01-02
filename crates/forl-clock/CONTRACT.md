@@ -147,6 +147,22 @@ The scheduled refinery example uses IntegralRate for its actual feed and
 hydrogen quantities. This exact count property does not qualify arbitrary
 physical kernels or utility/holdup models under changes in timestep.
 
+## Invariants and determinism (BD-060)
+
+Determinism class C0: the same rows and the same events give the same order, the same boundaries and the same digests on every kind of processor.
+`insertion_order_invariance` holds the order of 960 events to one written digest, so the test is the same claim on each host that runs it.
+
+| Invariant | Held by |
+|---|---|
+| INV-CLK-01, INV-TIME-02: a fixed period is a whole number of nanoseconds | `forl-types` refuses 109 before a clock exists |
+| INV-CLK-02, INV-TIME-05: the order within an instant is total and depends on no insertion and no worker | `PriorityOrder`, `EventQueue`; an undeclared tie refuses 944 |
+| INV-TIME-01: arithmetic on simulated time is checked | `ClockSchedule` and `Calendars` refuse 109 |
+| INV-TIME-03: a civil boundary is looked up, in integers | `Calendars`; a row that is not there refuses 506 |
+| INV-TIME-06: no wall time | `xtask check-caps` and `no_float_in_calendar_path` |
+
+The Shift clock has 8 h and the Day clock 24 h (section 25.2), so these two stand a factor of 3 apart. The plan's rule asks for 4 between neighbours, and its
+own list of ratios leaves Shift out as a clock that observes. The loader does the same.
+
 ## Refusals and scope
 
 Undeclared or ambiguous ordering returns the established 944

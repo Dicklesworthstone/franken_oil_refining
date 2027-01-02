@@ -5,7 +5,7 @@
 //! - `calendars/dst-dependent-day`: a civil day other than 86,400 s, or boundaries on the clock on the wall
 //!   (OPEN-CLK-02: refused until that is ruled);
 //! - `calendars/periods`: no division, a division twice, or one that this calendar does not have: `rfs` has the
-//!   compliance year alone, the others months and quarters;
+//!   compliance year alone, the others days, months and quarters;
 //! - `calendars/covers`: the days covered run backwards, leave out the epoch, or lie off the simulated clock;
 //! - `calendars/transition`: a season that ends before it begins, overlaps another, changes nothing, stands more than
 //!   two hours off its calendar, or leaves a year out;

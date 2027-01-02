@@ -15,6 +15,7 @@
 #      `cargo metadata` names forl-types and forl-runtime at most as what forl-clock needs outside its tests
 #   7  a copy of calendars.toml with a 23-hour day at the site is refused with 902 registry_load_rejected, exit 5, by
 #      forl-registry, naming the file, the row and the lint
+#   8  `xtask check-caps` finds no wall time in forl-clock, and no runtime in what the kernels reach
 # Output: $FORL_BD060_OUT/<host triple>/ (default evidence/BD-060/<triple>/): one log per step, e2e.jsonl,
 # refusal.jsonl, order_digests.txt and digests.txt. Exit 0 only if every step passes; otherwise the number of the first
 # failed step.
@@ -104,6 +105,10 @@ code=$?
 if [ "$code" -eq 8 ]; then said rejected "$OUT/dst_row.txt"; code=$?; else code=1; fi
 step 7 "a 23-hour day at the site is refused at load" "$code" dst_row.txt "$at"
 
+at=$SECONDS
+run check_caps.txt xtask check-caps
+step 8 "no wall time in the clock" "$?" check_caps.txt "$at"
+
 digests=$(xtask digest registries/calendars.toml registries/priority.toml Cargo.lock "$OUT"/*.txt "$OUT"/*.jsonl "$OUT"/*.toml 2>&1) \
   || { echo "bd_060: the evidence digests failed: $digests" >&2; exit 2; }
 printf '%s\n' "$digests" | scrub > "$OUT/digests.txt"
@@ -111,4 +116,4 @@ if [ "$FAILED" -ne 0 ]; then
   echo "bd_060: failed at step $FAILED on $TRIPLE; evidence in $OUT" >&2
   exit "$FAILED"
 fi
-echo "bd_060: all seven steps pass on $TRIPLE; evidence in $OUT"
+echo "bd_060: all eight steps pass on $TRIPLE; evidence in $OUT"

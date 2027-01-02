@@ -431,7 +431,8 @@ impl ClockPeriod {
 pub enum ClockRole {
     Control,
     Ops,
-    /// Laboratory returns and tank gauges: it observes, and nobody decides on it.
+    /// Laboratory returns and tank gauges. It observes: §25.2 leaves it out of the ratios between neighbouring clocks, though it
+    /// lists the decisions on laboratory and data quality beside it.
     Shift,
     Day,
     Month,

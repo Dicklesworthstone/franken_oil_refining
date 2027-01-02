@@ -199,6 +199,34 @@ fn safety_roles_then_seats_then_moves_precede_event_hash() {
     assert_eq!(actual, [1, 2, 3, 4, 5]);
 }
 
+/// A wake's own digest stands against the order of the roles here: the Planner's is the smallest, and it wakes last.
+#[test]
+fn wakes_go_by_role_and_seat_and_not_by_their_digest() {
+    let order =
+        PriorityOrder::canonical(vec!["Hse".into(), "Reliability".into(), "Planner".into()])
+            .unwrap();
+    let mut q = EventQueue::new(SimTimeNs(0), order);
+    for (role, seat, hash, payload) in [
+        ("Planner", "seat-a", 1, 4),
+        ("Reliability", "seat-a", 230, 3),
+        ("Hse", "seat-b", 240, 2),
+        ("Hse", "seat-a", 250, 1),
+    ] {
+        q.push(ScheduledEvent::new(
+            key(1, PriorityClass::Wake, hash),
+            WithinClass::Wake {
+                role: role.into(),
+                seat: SeatId::parse(seat).unwrap(),
+            },
+            id(hash).0,
+            payload,
+        ))
+        .unwrap();
+    }
+    let actual: Vec<_> = (0..4).map(|_| *acknowledge(&mut q).payload()).collect();
+    assert_eq!(actual, [1, 2, 3, 4]);
+}
+
 #[test]
 fn undeclared_roles_missing_seat_keys_and_semantic_ties_refuse_atomically() {
     let mut q = EventQueue::new(

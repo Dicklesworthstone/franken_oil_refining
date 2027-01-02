@@ -963,6 +963,12 @@ fn insertion_order_invariance() {
     let reference = drained(events.clone());
     assert_eq!(reference.1.len(), 960);
     assert_ne!(reference.1, (0..960).collect::<Vec<_>>());
+    // The same on every host: this is the digest that the first host found.
+    let sequence: Vec<u8> = reference.1.iter().flat_map(|n| n.to_le_bytes()).collect();
+    assert_eq!(
+        Digest32::of("test.sequence", &sequence).to_string(),
+        "6868323c5722bd0e40d765d26ea7a1d61bbf114fb290ffebabda5c048cdb6620"
+    );
     for workers in [1usize, 2, 4, 8] {
         for _ in 0..4 {
             let (send, receive) = mpsc::channel();
