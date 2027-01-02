@@ -2020,13 +2020,14 @@ fn silly_orders_break_nothing_and_those_that_would_are_cut_down() {
     assert_eq!(few, ["sell diesel 6", "run 1000/1000/1000"]);
 }
 
-/// The search has to find the hole that the month had until RC-48, or its silence says nothing.
+/// The search has to find the hole that the month had until RC-48, or its silence says nothing. So small a one found it with each of the first four seeds. What it says
+/// of today's rule is worth less than what `forl month hunt` says, which takes 300 looks at 100 months and judges on 2,000.
 #[test]
 fn the_search_finds_the_hole_that_the_month_had() {
     let hunt = Hunt {
         days: 30,
-        looks: 60,
-        months: [40, 200, 0],
+        looks: 20,
+        months: [8, 40, 0],
         seed: 1,
     };
     let ends = hunt::ends(&WORKS, &MENU, &hunt).unwrap();
