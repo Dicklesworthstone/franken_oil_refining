@@ -15,6 +15,10 @@
 //! - **Logs.** Each test prints JSON log lines (`bead`, `test`, `step`, `exit`, `detail`), so a failure can be
 //!   diagnosed from the output alone.
 
+#[path = "support/scratch.rs"]
+mod scratch;
+
+use scratch::Scratch;
 use serde_json::{Value, json};
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
@@ -41,17 +45,31 @@ fn log(test: &str, step: &str, exit: Option<i32>, detail: Value) {
     );
 }
 
+/// Numbers the exports that a test writes.
 static N: AtomicUsize = AtomicUsize::new(0);
 
-/// A fresh, empty work directory for this test process.
-fn work_dir(tag: &str) -> PathBuf {
-    let d = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join(format!(
-        "bd_022-{}-{}-{tag}",
-        std::process::id(),
-        N.fetch_add(1, Ordering::SeqCst)
-    ));
-    std::fs::create_dir_all(&d).expect("create work dir");
-    d
+/// A repository in a folder of its own, which goes with it.
+struct Repo {
+    _folder: Scratch,
+    repo: PathBuf,
+}
+
+impl Repo {
+    fn new(tag: &str) -> Self {
+        let folder = Scratch::in_target(&format!("bd_022-{tag}"));
+        let repo = folder.join("repo");
+        Self {
+            _folder: folder,
+            repo,
+        }
+    }
+}
+
+impl std::ops::Deref for Repo {
+    type Target = Path;
+    fn deref(&self) -> &Path {
+        &self.repo
+    }
 }
 
 fn copy_tree(from: &Path, to: &Path) {
@@ -160,8 +178,8 @@ fn case(name: &str) -> Case {
 }
 
 /// The case's repository: its `tree/` committed, then its `later/` committed on top.
-fn build_repo(c: &Case) -> PathBuf {
-    let repo = work_dir(&c.name).join("repo");
+fn build_repo(c: &Case) -> Repo {
+    let repo = Repo::new(&c.name);
     copy_tree(&c.dir.join("tree"), &repo);
     git(&repo, &["init", "-q", "-b", "main"], "2026-06-30T12:00:00Z");
     git(&repo, &["add", "-A"], "2026-06-30T12:00:00Z");
@@ -1027,7 +1045,7 @@ fn report_is_deterministic() {
 #[test]
 fn a_reopened_bead_is_judged_by_its_last_close() {
     let c = case("honest_close");
-    let repo = work_dir("reopened").join("repo");
+    let repo = Repo::new("reopened");
     copy_tree(&c.dir.join("tree"), &repo);
     let receipt = repo.join(format!("evidence/{}/close_receipt.json", c.bead));
     let honest = std::fs::read(&receipt).expect("the honest receipt");

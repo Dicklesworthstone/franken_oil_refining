@@ -7,6 +7,10 @@
 //! Run: `cargo test -p xtask --features vv --test bd_086_claims`.
 #![cfg(feature = "vv")]
 
+#[path = "support/scratch.rs"]
+mod scratch;
+
+use scratch::Scratch;
 use serde_json::Value;
 use std::path::{Path, PathBuf};
 use std::process::Command;
@@ -36,12 +40,11 @@ fn issues() -> String {
 }
 
 /// A folder with copies of the files that the command reads.
-struct Copy(PathBuf);
+struct Copy(Scratch);
 
 impl Copy {
     fn new(name: &str) -> Self {
-        let root = PathBuf::from(env!("CARGO_TARGET_TMPDIR"))
-            .join(format!("bd_086_claims-{}-{name}", std::process::id()));
+        let root = Scratch::in_target(&format!("bd_086_claims-{name}"));
         for file in FILES {
             let to = root.join(file);
             std::fs::create_dir_all(to.parent().expect("a parent")).expect("a folder");
@@ -67,7 +70,7 @@ impl Copy {
     fn run(&self, args: &[&str]) -> (i32, Vec<Value>) {
         let done = Command::new(env!("CARGO_BIN_EXE_xtask"))
             .args(["check-forl-claims", "--root"])
-            .arg(&self.0)
+            .arg(&*self.0)
             .args(args)
             .output()
             .expect("run xtask");

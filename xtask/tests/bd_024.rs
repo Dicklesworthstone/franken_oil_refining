@@ -13,11 +13,14 @@
 //!   repository does not contain.
 //! - **Logs.** Each test prints JSON log lines (`bead`, `test`, `step`, `exit`, `detail`).
 
+#[path = "support/scratch.rs"]
+mod scratch;
+
+use scratch::Scratch;
 use serde_json::{Value, json};
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 use std::process::{Command, Output};
-use std::sync::atomic::{AtomicUsize, Ordering};
 use xtask::cli::IMPLEMENTED;
 use xtask::milestone::{self, DeclDep, Milestones, WsPkg};
 use xtask::roster::{self, ROSTER, Row};
@@ -54,16 +57,8 @@ fn log(test: &str, step: &str, exit: Option<i32>, detail: Value) {
     );
 }
 
-static N: AtomicUsize = AtomicUsize::new(0);
-
-fn work_dir(tag: &str) -> PathBuf {
-    let d = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join(format!(
-        "bd_024-{}-{}-{tag}",
-        std::process::id(),
-        N.fetch_add(1, Ordering::SeqCst)
-    ));
-    std::fs::create_dir_all(&d).expect("create work dir");
-    d
+fn work_dir(tag: &str) -> Scratch {
+    Scratch::in_target(&format!("bd_024-{tag}"))
 }
 
 /// The target directory shared by the two live-workspace builds, so the second one is incremental.
