@@ -5,8 +5,8 @@
 //! the quarantine-capture default, the 514 terms check), raising 508, 509, 513 and 514; the source catalogue
 //! (`SourceCatalogRow` from `registries/sources.toml`, 508 `UncataloguedSource`); and the WK0 archive types
 //! (`ArchiveSnapshot` from `registries/archive_snapshots.toml`); and source vintages, recorded through forl-store only
-//! for catalogued sources and labelled with their catalogue rights. Not yet implemented: §49.2's typed cadence, lag
-//! and access fields. `CONTRACT.md` has the detail.
+//! for catalogued sources and labelled with their catalogue rights; and §49.2's typed cadence, lag, history and access
+//! declarations. `CONTRACT.md` has the detail.
 #![forbid(unsafe_code)]
 
 mod archive;
@@ -40,8 +40,8 @@ pub use licence::{
     admit,
 };
 pub use rights::{
-    Audience, Confidentiality, DerivationKind, PublicRelease, PublicationVerdict, RightsOps,
-    RightsRefusal,
+    Audience, Confidentiality, DerivationKind, PublicRelease, PublicationVerdict, ReleaseInput,
+    ReleaseUse, RightsOps, RightsRefusal,
 };
 pub use schedule::{
     AccessDeclaration, AccessProtocol, Cadence, CadenceKind, HistoryStart, LagBound, PublicationLag,

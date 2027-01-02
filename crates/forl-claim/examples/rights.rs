@@ -15,10 +15,9 @@
 mod scene;
 
 use forl_claim::{EdgeKind, Population, Viewer};
-use forl_src::{DerivationKind, LicenceId, LicenceObligation, PublicRelease, RightsOps};
-use forl_src::{PublicationVerdict, RightsRefusal};
-use forl_types::{Digest32, JsonValue, LaneTag, Refusal, RightsLabel};
-use scene::{HEAVY, NORTH, Passes, Ran, SOUTH};
+use forl_src::{DerivationKind, LicenceId, LicenceObligation, RightsOps, RightsRefusal};
+use forl_types::{Digest32, JsonValue, Refusal, RightsLabel};
+use scene::{HEAVY, NORTH, Ran, SOUTH};
 use std::process::ExitCode;
 
 type Line = Vec<(String, JsonValue)>;
@@ -59,15 +58,7 @@ fn publish(label: &RightsLabel) -> Result<(), RightsRefusal> {
             _ => {}
         }
     }
-    let release = PublicRelease {
-        lane: LaneTag::PublicObserved,
-        licence: licence.as_ref(),
-        rendered_notices: &notices,
-    };
-    match label.publication_verdict(&release, &Passes) {
-        PublicationVerdict::Publishable => Ok(()),
-        PublicationVerdict::Refused(refusal) => Err(refusal),
-    }
+    scene::released(label, licence.as_ref(), &notices)
 }
 
 /// The label that this would have, and why it is refused if it is.

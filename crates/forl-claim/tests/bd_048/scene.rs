@@ -6,12 +6,17 @@ use forl_claim::{
     Parent, Population, Statement, SubjectWorld, Viewer,
 };
 use forl_qty::Additivity;
-use forl_src::SourceCatalog;
+use forl_src::{
+    ArtifactScope, ArtifactType, GrantBasis, GrantSpec, Grantee, LicenceId, NoticeId,
+    PublicRelease, PublicationVerdict, ReleaseInput, ReleaseUse, Revocability, RightsOps,
+    RightsRefusal, SourceCatalog, Territories, UseAction, UseGrant, UseGrantId, UsePurpose,
+};
 use forl_store::Milestone;
 use forl_types::{
     AxisStamp, Encoder, GuardCheck, GuardVerdict, LaneTag, QuadTemporalStamp, RightsLabel,
-    SourceId, TenantId, TimeAxis, UtcInstant, WallId,
+    SourceId, TenantId, TimeAxis, UtcInstant, VintageId, WallId,
 };
+use std::collections::BTreeSet;
 use std::path::Path;
 
 /// A claim says which grade a site ran.
@@ -141,6 +146,61 @@ pub fn bytes(answer: &Answer<'_, String>) -> Vec<u8> {
         out.field(&claim.to_wire().encode());
     }
     out.into_bytes()
+}
+
+/// Rule 5 of §49.3 for a release under this licence, with these notices. Made-up grants let everybody hand on what is derived from each of its sources, so that
+/// whatever refuses here is the label.
+pub fn released(
+    label: &RightsLabel,
+    licence: Option<&LicenceId>,
+    rendered_notices: &BTreeSet<NoticeId>,
+) -> Result<(), RightsRefusal> {
+    let grant = |(n, source): (usize, &SourceId)| {
+        let spec = GrantSpec {
+            id: UseGrantId::parse(&format!("made-up-{n}")).unwrap(),
+            grantee: Grantee::EveryTenant,
+            source: source.clone(),
+            scope: ArtifactScope::whole_source(ArtifactType::Bytes),
+            actions: [UseAction::RedistributeDerived].into(),
+            purposes: [UsePurpose::Research].into(),
+            valid_from: UtcInstant(0),
+            valid_until: None,
+            territory: Territories::Any,
+            conditions: BTreeSet::new(),
+            basis: GrantBasis::OpenLicence(LicenceId::parse("made-up").unwrap()),
+            evidence: Vec::new(),
+            revocability: Revocability::Irrevocable,
+        };
+        UseGrant::new(spec).unwrap()
+    };
+    let input = |source: &SourceId| ReleaseInput {
+        source: source.clone(),
+        vintage: VintageId::parse("made-up").unwrap(),
+        series: None,
+        artifact: ArtifactType::Bytes,
+        raw: false,
+        observed_terms: None,
+    };
+    let grants: Vec<UseGrant> = label.sources.iter().enumerate().map(grant).collect();
+    let inputs: Vec<ReleaseInput> = label.sources.iter().map(input).collect();
+    let release = PublicRelease {
+        lane: LaneTag::PublicObserved,
+        licence,
+        rendered_notices,
+        uses: Some(ReleaseUse {
+            grants: &grants,
+            revocations: &[],
+            tenant: &tenant("publisher"),
+            purpose: UsePurpose::Research,
+            territory: None,
+            at: UtcInstant(100),
+            inputs: &inputs,
+        }),
+    };
+    match label.publication_verdict(&release, &Passes) {
+        PublicationVerdict::Publishable => Ok(()),
+        PublicationVerdict::Refused(refusal) => Err(refusal),
+    }
 }
 
 /// The guard before a publication (§52.5), which has nothing to object here.

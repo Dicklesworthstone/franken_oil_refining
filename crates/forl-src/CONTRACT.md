@@ -123,10 +123,15 @@ Not delivered, so BD-035 stays open:
   tenants) and the walls.
 - `unpublishable` (rule 3).
 - `publishable_public(lane, guard)`, the binding signature with S0 arguments only. It presents no release licence and
-  renders no notice, so it fails closed on `Attribution` and `ShareAlike`.
-- `publication_verdict(&PublicRelease { lane, licence, rendered_notices }, guard)` is rule 5 in full:
+  renders no notice and shows no grant, so it passes only a label without a source.
+- `publication_verdict(&PublicRelease { lane, licence, rendered_notices, uses }, guard)` is rule 5 in full:
   - each rights clause refuses 508: the pilot lane, any tenant or wall, rule 3, any obligation outside
     {`Attribution`, `KeyRequired`, and `ShareAlike(L)` only under a release under `L`}, and an unrendered notice;
+  - `uses` (`ReleaseUse`) names every input's source and vintage, and each needs a grant for `RedistributeDerived`, or
+    `RedistributeRaw` where its bytes go out, for the product's purpose, territory and day. Each input is compared with the
+    terms page of its own source. A source of the label that the release leaves out refuses 508 `use_grant_missing`, and the
+    rest as `decide` says. What a grant asks for (a notice, a licence) binds the release like an input's own label. The
+    registry of grants does not exist yet, so the caller brings them;
   - then the `GuardCheck` runs, and its refusal is 513.
 
   Observed-presentation checks (`ArchetypeSimulated` presented as observed) are the guard's (BD-073).

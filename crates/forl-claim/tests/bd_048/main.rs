@@ -9,8 +9,7 @@ use forl_claim::{
     Population, TransferRequest, TransferValidation, Viewer,
 };
 use forl_src::{
-    DerivationKind, LicenceId, LicenceObligation, PublicRelease, PublicationVerdict, RightsOps,
-    RightsRefusal,
+    DerivationKind, LicenceId, LicenceObligation, PublicationVerdict, RightsOps, RightsRefusal,
 };
 use forl_types::{
     AxisStamp, Digest32, LaneTag, QuadTemporalStamp, RightsLabel, SourceId, TimeAxis, UtcInstant,
@@ -34,15 +33,7 @@ fn published(label: &RightsLabel, licence: Option<&LicenceId>) -> Result<(), Rig
         .into_iter()
         .filter_map(notice)
         .collect();
-    let release = PublicRelease {
-        lane: LaneTag::PublicObserved,
-        licence,
-        rendered_notices: &rendered_notices,
-    };
-    match label.publication_verdict(&release, &Passes) {
-        PublicationVerdict::Publishable => Ok(()),
-        PublicationVerdict::Refused(refusal) => Err(refusal),
-    }
+    scene::released(label, licence, &rendered_notices)
 }
 
 fn packed(label: &RightsLabel) -> Result<RightsLabel, RightsRefusal> {
@@ -89,9 +80,13 @@ fn share_alike_internal_only_unpublishable() {
     // The honest artifact is TIER-A alone.
     let open = made_from(&["SRC:EPA-01"]);
     let rights = &open.body().rights;
-    let verdict = rights.publishable_public(LaneTag::PublicObserved, &Passes);
-    assert_eq!(verdict, PublicationVerdict::Publishable);
+    assert_eq!(published(rights, None), Ok(()));
     assert_eq!(packed(rights).as_ref(), Ok(rights));
+    // But only with a grant for its source: without one nothing at all goes out.
+    let verdict = rights.publishable_public(LaneTag::PublicObserved, &Passes);
+    let source = SourceId::parse("SRC:EPA-01").unwrap();
+    let ungranted = RightsRefusal::InputWithoutGrant { source };
+    assert_eq!(verdict, PublicationVerdict::Refused(ungranted));
 }
 
 #[test]

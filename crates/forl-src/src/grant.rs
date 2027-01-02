@@ -606,7 +606,8 @@ impl fmt::Display for TermsChanged {
 impl std::error::Error for TermsChanged {}
 
 /// Compare a fetched terms page's digest with the one the source was classified against. A source with no
-/// classified terms snapshot has nothing to compare; its row carries `TermsUnverified` instead.
+/// classified terms snapshot has nothing to compare, and this says nothing about it. The catalogue holds no such snapshot
+/// today, so the caller brings the digest that the source was classified against.
 pub fn check_terms(
     source: &SourceId,
     classified: Option<&Digest32>,

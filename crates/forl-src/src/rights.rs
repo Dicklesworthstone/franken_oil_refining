@@ -4,13 +4,17 @@
 //! checks and refuses; it never removes a tenant, wall, obligation or source.
 
 use crate::catalogue::{SourceCatalog, SourceFamily};
-use crate::ids::{LicenceId, NoticeId};
+use crate::grant::{
+    ArtifactType, GrantContext, Revocation, UseAction, UseDecision, UseGrant, UsePurpose,
+    UseRefusal, UseRequest, decide,
+};
+use crate::ids::{LicenceId, NoticeId, SeriesId, TerritoryId};
 use crate::licence::{LicenceObligation, LicenceTier};
 use forl_types::{
-    GuardCheck, GuardVerdict, LaneTag, LicenceObligationId, Refusal, RefusalAdapterError,
-    RightsLabel, SourceId, TenantId, WallId,
+    Digest32, GuardCheck, GuardVerdict, LaneTag, LicenceObligationId, Refusal, RefusalAdapterError,
+    RightsLabel, SourceId, TenantId, UtcInstant, VintageId, WallId,
 };
-use std::{collections::BTreeSet, fmt};
+use std::{collections::BTreeSet, fmt, iter};
 
 /// What a derivation makes.
 #[derive(Clone, Copy, Debug, Eq, Hash, PartialEq)]
@@ -89,6 +93,10 @@ pub enum RightsRefusal {
     NoticeNotRendered { notice: NoticeId },
     /// 508: the pilot lane is `PrivateNoEgress` (LANE-PILOT).
     PrivateLane { lane: LaneTag },
+    /// 508 `use_grant_missing`, rule 5: the release does not say by which grant this source of its label goes out.
+    InputWithoutGrant { source: SourceId },
+    /// Rule 5: no grant allows what the release does with an input. The code and the subcase are those of the decision.
+    UseNotGranted(UseRefusal),
     /// 513: the §52.5 publication guard refused.
     GuardRefused { reason: String },
     /// 508, reason `UncataloguedSource` (INV-DATA-06): a source with no `registries/sources.toml` row is never fetched.
@@ -100,14 +108,23 @@ impl RightsRefusal {
         match self {
             Self::FitOnNoFit { .. } | Self::DerivedRedistribution { .. } => 509,
             Self::GuardRefused { .. } => 513,
+            Self::UseNotGranted(why) => why.code(),
             _ => 508,
+        }
+    }
+
+    pub const fn subcase(&self) -> Option<&'static str> {
+        match self {
+            Self::InputWithoutGrant { .. } => Some("use_grant_missing"),
+            Self::UseNotGranted(why) => why.subcase(),
+            _ => None,
         }
     }
 
     pub fn to_refusal(&self) -> Result<Refusal, RefusalAdapterError> {
         Ok(Refusal::new(
             self.code(),
-            None,
+            self.subcase(),
             crate::RAISED_BY,
             self.to_string(),
         )?)
@@ -175,6 +192,11 @@ impl fmt::Display for RightsRefusal {
                 f,
                 "lane {lane:?} is PrivateNoEgress (LANE-PILOT) and never public"
             ),
+            Self::InputWithoutGrant { source } => write!(
+                f,
+                "§49.3 rule 5: the release names no use grant for {source}, which is in it"
+            ),
+            Self::UseNotGranted(why) => write!(f, "§49.3 rule 5: {why}"),
             Self::GuardRefused { reason } => {
                 write!(f, "the §52.5 publication guard refused: {reason}")
             }
@@ -213,13 +235,72 @@ impl SourceCatalog {
     }
 }
 
-/// What a public release presents: its lane, the licence the product itself is released under, and the notices it
-/// renders.
+/// One input of a public release: the vintage of a source, what of it went in, and the source's terms page as last observed.
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct ReleaseInput {
+    pub source: SourceId,
+    pub vintage: VintageId,
+    /// `None` is the whole source, which a grant on some of its series does not cover.
+    pub series: Option<SeriesId>,
+    /// What kind of object it is taken as. A grant on a fact does not cover the bytes.
+    pub artifact: ArtifactType,
+    /// Its own bytes go out, which asks for `RedistributeRaw` and not for `RedistributeDerived`.
+    pub raw: bool,
+    pub observed_terms: Option<Digest32>,
+}
+
+/// What a public release does with its inputs, and the grants that allow it (§49.3 rule 5, FE-37). Who publishes, for what, where and when is the same
+/// for the whole product.
+#[derive(Clone, Copy, Debug)]
+pub struct ReleaseUse<'a> {
+    pub grants: &'a [UseGrant],
+    pub revocations: &'a [Revocation],
+    pub tenant: &'a TenantId,
+    pub purpose: UsePurpose,
+    pub territory: Option<&'a TerritoryId>,
+    pub at: UtcInstant,
+    pub inputs: &'a [ReleaseInput],
+}
+
+impl ReleaseUse<'_> {
+    /// What the grants ask of whoever uses them, one label for each input.
+    fn permitted(&self) -> Result<Vec<RightsLabel>, UseRefusal> {
+        let permitted = self.inputs.iter().map(|input| {
+            let request = UseRequest {
+                tenant: self.tenant,
+                source: &input.source,
+                vintage: &input.vintage,
+                action: match input.raw {
+                    true => UseAction::RedistributeRaw,
+                    false => UseAction::RedistributeDerived,
+                },
+                purpose: self.purpose,
+                at: self.at,
+                series: input.series.as_ref(),
+                territory: self.territory,
+                artifact: input.artifact,
+            };
+            let context = GrantContext {
+                observed_terms: input.observed_terms.as_ref(),
+                revocations: self.revocations,
+            };
+            match decide(self.grants, &request, &context) {
+                UseDecision::Permit { output, .. } => Ok(output),
+                UseDecision::Refuse(why) => Err(why),
+            }
+        });
+        permitted.collect()
+    }
+}
+
+/// What a public release presents: its lane, the licence the product itself is released under, the notices it renders, and what it does with its
+/// inputs. `uses` may be `None` only for a product with no source in its label.
 #[derive(Clone, Copy, Debug)]
 pub struct PublicRelease<'a> {
     pub lane: LaneTag,
     pub licence: Option<&'a LicenceId>,
     pub rendered_notices: &'a BTreeSet<NoticeId>,
+    pub uses: Option<ReleaseUse<'a>>,
 }
 
 /// The verdict of `publishable_public` (§49.3 rule 5 and the §52.5 guard).
@@ -249,8 +330,8 @@ pub trait RightsOps {
     /// Rule 3: `Some` when `ShareAlike(L)` meets `ShareAlike(L' != L)`, `NoRawRedistribution`, `NonCommercial`,
     /// `ThirdPartyValues` or `CopyrightNoOpenLicence`, or when an obligation does not resolve.
     fn unpublishable(&self) -> Option<RightsRefusal>;
-    /// The binding §49.3 signature (S0 arguments only). It presents no release licence and renders no notice, so a
-    /// label carrying `Attribution` or `ShareAlike` refuses; the publish call site uses `publication_verdict`.
+    /// The binding §49.3 signature (S0 arguments only). It presents no release licence, renders no notice and shows no grant, so
+    /// only a label without a source passes; the publish call site uses `publication_verdict`.
     fn publishable_public(&self, lane: LaneTag, guard: &dyn GuardCheck) -> PublicationVerdict;
     /// Rule 5 in full, then the guard. Rights clauses refuse 508; a refusing guard refuses 513.
     fn publication_verdict(
@@ -258,6 +339,30 @@ pub trait RightsOps {
         release: &PublicRelease<'_>,
         guard: &dyn GuardCheck,
     ) -> PublicationVerdict;
+}
+
+/// The first thing that this label asks of a public release and the release does not do.
+fn unmet(label: &RightsLabel, release: &PublicRelease<'_>) -> Option<RightsRefusal> {
+    if let Some(refusal) = label.unpublishable() {
+        return Some(refusal);
+    }
+    let obligations = match label.obligations() {
+        Ok(obligations) => obligations,
+        Err(refusal) => return Some(refusal),
+    };
+    obligations
+        .into_iter()
+        .find_map(|obligation| match &obligation {
+            LicenceObligation::Attribution(notice) => (!release.rendered_notices.contains(notice))
+                .then(|| RightsRefusal::NoticeNotRendered {
+                    notice: notice.clone(),
+                }),
+            LicenceObligation::KeyRequired(_) => None,
+            LicenceObligation::ShareAlike(licence) if release.licence == Some(licence) => None,
+            other => Some(RightsRefusal::NotPublishable {
+                obligation: other.id(),
+            }),
+        })
 }
 
 impl RightsOps for RightsLabel {
@@ -374,6 +479,7 @@ impl RightsOps for RightsLabel {
                 lane,
                 licence: None,
                 rendered_notices: &rendered_notices,
+                uses: None,
             },
             guard,
         )
@@ -385,10 +491,6 @@ impl RightsOps for RightsLabel {
         guard: &dyn GuardCheck,
     ) -> PublicationVerdict {
         let refuse = PublicationVerdict::Refused;
-        let obligations = match self.obligations() {
-            Ok(obligations) => obligations,
-            Err(refusal) => return refuse(refusal),
-        };
         if release.lane == LaneTag::PilotObserved {
             return refuse(RightsRefusal::PrivateLane { lane: release.lane });
         }
@@ -398,25 +500,27 @@ impl RightsOps for RightsLabel {
                 walls: self.walls.clone(),
             });
         }
-        if let Some(refusal) = self.unpublishable() {
+        if let Some(refusal) = unmet(self, release) {
             return refuse(refusal);
         }
-        for obligation in &obligations {
-            match obligation {
-                LicenceObligation::Attribution(notice)
-                    if !release.rendered_notices.contains(notice) =>
-                {
-                    return refuse(RightsRefusal::NoticeNotRendered {
-                        notice: notice.clone(),
-                    });
-                }
-                LicenceObligation::Attribution(_) | LicenceObligation::KeyRequired(_) => {}
-                LicenceObligation::ShareAlike(licence) if release.licence == Some(licence) => {}
-                other => {
-                    return refuse(RightsRefusal::NotPublishable {
-                        obligation: other.id(),
-                    });
-                }
+        // A label names its sources, so an input that the release leaves out is seen, and a release without any grant publishes only what has no source.
+        for source in &self.sources {
+            let inputs = release.uses.map_or(&[][..], |uses| uses.inputs);
+            if !inputs.iter().any(|input| &input.source == source) {
+                return refuse(RightsRefusal::InputWithoutGrant {
+                    source: source.clone(),
+                });
+            }
+        }
+        if let Some(uses) = release.uses {
+            let permitted = match uses.permitted() {
+                Ok(permitted) => permitted,
+                Err(why) => return refuse(RightsRefusal::UseNotGranted(why)),
+            };
+            // A grant's conditions bind the product as its inputs' labels do.
+            let joined = RightsLabel::union(iter::once(self).chain(&permitted));
+            if let Some(refusal) = unmet(&joined, release) {
+                return refuse(refusal);
             }
         }
         match guard.check(release.lane, self) {

@@ -8,10 +8,10 @@
 use forl_src::{
     ArtifactScope, ArtifactType, Audience, DerivationKind, GrantBasis, GrantContext, GrantError,
     GrantSpec, Grantee, KeyRef, Lane, LicenceId, LicenceObligation, LicenceTier, NoticeId, OwnerId,
-    PublicRelease, PublicationVerdict, RedistributionRight, Revocability, Revocation, RightsOps,
-    RightsRefusal, SourceRights, StatuteRef, Territories, TerritoryId, UseAction, UseDecision,
-    UseGrant, UseGrantId, UsePurpose, UseRefusal, UseRequest, VintageRange, check_terms, decide,
-    use_decision,
+    PublicRelease, PublicationVerdict, RedistributionRight, ReleaseInput, ReleaseUse, Revocability,
+    Revocation, RightsOps, RightsRefusal, SeriesId, SourceRights, StatuteRef, Territories,
+    TerritoryId, UseAction, UseDecision, UseGrant, UseGrantId, UsePurpose, UseRefusal, UseRequest,
+    VintageRange, check_terms, decide, use_decision,
 };
 use forl_types::{
     Digest32, GuardCheck, GuardVerdict, LaneTag, LicenceObligationId, RightsLabel, SourceId,
@@ -180,6 +180,47 @@ fn spec(
         basis,
         evidence: Vec::new(),
         revocability,
+    }
+}
+
+/// Each of these sources for research, derived from, by everybody: the grants and the inputs of a release.
+fn handed_on(sources: &[&str]) -> (Vec<UseGrant>, Vec<ReleaseInput>) {
+    let grants = sources.iter().enumerate().map(|(n, source)| {
+        grant(spec(
+            &format!("fix-out-{n}"),
+            Grantee::EveryTenant,
+            &src(source),
+            &[UseAction::RedistributeDerived],
+            &[UsePurpose::Research],
+            GrantBasis::OpenLicence(licence("cc-by-4.0")),
+            Revocability::Irrevocable,
+        ))
+    });
+    let inputs = sources.iter().map(|one| ReleaseInput {
+        source: src(one),
+        vintage: vintage("2026-11"),
+        series: None,
+        artifact: ArtifactType::Bytes,
+        raw: false,
+        observed_terms: None,
+    });
+    (grants.collect(), inputs.collect())
+}
+
+/// A release by this publisher for research at `T1`, under these grants.
+fn release_use<'a>(
+    grants: &'a [UseGrant],
+    inputs: &'a [ReleaseInput],
+    publisher: &'a TenantId,
+) -> ReleaseUse<'a> {
+    ReleaseUse {
+        grants,
+        revocations: &[],
+        tenant: publisher,
+        purpose: UsePurpose::Research,
+        territory: None,
+        at: T1,
+        inputs,
     }
 }
 
@@ -662,10 +703,13 @@ fn share_alike_conflicts_unpublishable() {
     .label();
     let no_notices = BTreeSet::new();
     let odbl_licence = licence("odbl");
+    let (grants, inputs) = handed_on(&["SRC:GEO-04"]);
+    let publisher = tenant("forl");
     let under_odbl = PublicRelease {
         lane: LaneTag::PublicObserved,
         licence: Some(&odbl_licence),
         rendered_notices: &no_notices,
+        uses: Some(release_use(&grants, &inputs, &publisher)),
     };
     // A B-share-alike product released under the same licence passes rule 5.
     assert_eq!(odbl.unpublishable(), None);
@@ -715,16 +759,243 @@ fn share_alike_conflicts_unpublishable() {
     );
 }
 
+/// A product of two sources, SRC:FIX-01 with a notice and SRC:FIX-07 without, as a release that shows `uses` and renders `notices`.
+fn two_sources(
+    uses: Option<ReleaseUse<'_>>,
+    notices: &[&str],
+) -> Result<(), (u16, Option<&'static str>, RightsRefusal)> {
+    let keyed = rights(
+        "SRC:FIX-07",
+        TierA,
+        RedistributionRight::RedistributableWithAttribution,
+        &[key("fix-api")],
+    );
+    let label = derive(Transform, &[&tier_a(), &keyed.label()]).unwrap();
+    let release = PublicRelease {
+        lane: LaneTag::PublicObserved,
+        licence: None,
+        rendered_notices: &notices.iter().map(|one| notice(one)).collect(),
+        uses,
+    };
+    match label.publication_verdict(&release, &Pass) {
+        PublicationVerdict::Publishable => Ok(()),
+        PublicationVerdict::Refused(refusal) => {
+            let registered = refusal.to_refusal().expect("a registered refusal");
+            assert_eq!(registered.code().value(), refusal.code());
+            assert_eq!(registered.subcase(), refusal.subcase());
+            Err((refusal.code(), refusal.subcase(), refusal))
+        }
+    }
+}
+
+/// Rule 5's last clause: every input has a grant for what the release does with it, for its purpose, its territory and its day.
+#[test]
+fn a_release_shows_a_grant_for_every_input() {
+    let publisher = tenant("forl");
+    let (grants, inputs) = handed_on(&["SRC:FIX-01", "SRC:FIX-07"]);
+    let honest = release_use(&grants, &inputs, &publisher);
+    let verdict = |uses: Option<ReleaseUse<'_>>| two_sources(uses, &["fix-01"]);
+    assert_eq!(verdict(Some(honest)), Ok(()));
+    let refused = |uses: Option<ReleaseUse<'_>>, subcase: &str| {
+        let (code, key, why) = verdict(uses).expect_err("published without a grant");
+        assert_eq!((code, key), (508, Some(subcase)), "{why}");
+        why
+    };
+    // No grants at all, and an input that the release does not name.
+    refused(None, "use_grant_missing");
+    let silent = ReleaseUse {
+        inputs: &inputs[..1],
+        ..honest
+    };
+    assert_eq!(
+        refused(Some(silent), "use_grant_missing"),
+        RightsRefusal::InputWithoutGrant {
+            source: src("SRC:FIX-07")
+        }
+    );
+    // A grant for one input does not serve the other.
+    for grants in [&grants[..1], &grants[1..]] {
+        let one = ReleaseUse { grants, ..honest };
+        refused(Some(one), "use_grant_missing");
+    }
+    // The grants are for research, from `T0` on.
+    for uses in [
+        ReleaseUse {
+            purpose: UsePurpose::Commercial,
+            ..honest
+        },
+        ReleaseUse {
+            at: UtcInstant(0),
+            ..honest
+        },
+    ] {
+        refused(Some(uses), "use_action_not_granted");
+    }
+    // They are for what is derived, and on the bytes. One input that is taken otherwise is enough.
+    let changes = [
+        |input: &mut ReleaseInput| input.raw = true,
+        |input: &mut ReleaseInput| input.artifact = ArtifactType::FactTuple,
+    ];
+    for (n, change) in [
+        (0, changes[0]),
+        (1, changes[0]),
+        (0, changes[1]),
+        (1, changes[1]),
+    ] {
+        let mut inputs = inputs.clone();
+        change(&mut inputs[n]);
+        let uses = ReleaseUse {
+            inputs: &inputs,
+            ..honest
+        };
+        refused(Some(uses), "use_action_not_granted");
+    }
+    // A grant that was taken back.
+    let revocations = [Revocation {
+        grant: gid("fix-out-1"),
+        basis: Digest32::of_content(b"a letter"),
+        effective: T0,
+    }];
+    let revoked = ReleaseUse {
+        revocations: &revocations,
+        ..honest
+    };
+    refused(Some(revoked), "use_grant_missing");
+}
+
+/// The release's grants, each written anew by `change`.
+fn regranted(grants: &[UseGrant], change: impl Fn(&mut GrantSpec)) -> Vec<UseGrant> {
+    let anew = grants.iter().map(|one| {
+        let mut spec = one.spec().clone();
+        change(&mut spec);
+        grant(spec)
+    });
+    anew.collect()
+}
+
+/// A grant for a territory, for some series or for one tenant needs a release that says so.
+#[test]
+fn a_release_keeps_within_its_grants() {
+    let publisher = tenant("forl");
+    let (grants, inputs) = handed_on(&["SRC:FIX-01", "SRC:FIX-07"]);
+    let honest = release_use(&grants, &inputs, &publisher);
+    let code = |uses: ReleaseUse<'_>| {
+        let verdict = two_sources(Some(uses), &["fix-01"]);
+        verdict.map_err(|(code, subcase, _)| (code, subcase))
+    };
+    let not_granted = Err((508, Some("use_action_not_granted")));
+
+    let here = TerritoryId::parse("us").unwrap();
+    let local = regranted(&grants, |spec| {
+        spec.territory = Territories::Only(BTreeSet::from([here.clone()]));
+    });
+    let abroad = ReleaseUse {
+        grants: &local,
+        ..honest
+    };
+    assert_eq!(code(abroad), not_granted);
+    let at_home = ReleaseUse {
+        territory: Some(&here),
+        ..abroad
+    };
+    assert_eq!(code(at_home), Ok(()));
+
+    let series = SeriesId::parse("fix-series").unwrap();
+    let some = regranted(&grants, |spec| {
+        spec.scope.series = BTreeSet::from([series.clone()]);
+    });
+    let all = ReleaseUse {
+        grants: &some,
+        ..honest
+    };
+    assert_eq!(code(all), not_granted);
+    let mut named = inputs.clone();
+    for input in &mut named {
+        input.series = Some(series.clone());
+    }
+    let named = ReleaseUse {
+        inputs: &named,
+        ..all
+    };
+    assert_eq!(code(named), Ok(()));
+
+    let other = tenant("somebody-else");
+    let theirs = regranted(&grants, |spec| {
+        spec.grantee = Grantee::Tenant(other.clone());
+    });
+    let borrowed = ReleaseUse {
+        grants: &theirs,
+        ..honest
+    };
+    assert_eq!(code(borrowed), Err((508, Some("use_grant_missing"))));
+    let own = ReleaseUse {
+        tenant: &other,
+        ..borrowed
+    };
+    assert_eq!(code(own), Ok(()));
+}
+
+/// Each source has its own terms page, and a page that changed suspends the grants that were read from it, and no others.
+#[test]
+fn a_release_compares_each_source_with_its_own_terms() {
+    let publisher = tenant("forl");
+    let (grants, mut inputs) = handed_on(&["SRC:FIX-01", "SRC:FIX-07"]);
+    let page = |source: &SourceId| Digest32::of_content(source.to_string().as_bytes());
+    let grants = regranted(&grants, |spec| {
+        spec.grantee = Grantee::Tenant(publisher.clone());
+        spec.basis = GrantBasis::PublishedTerms {
+            snapshot: page(&spec.source),
+        };
+        spec.revocability = Revocability::RevocableOnNotice;
+    });
+    for input in &mut inputs {
+        input.observed_terms = Some(page(&input.source));
+    }
+    let uses = release_use(&grants, &inputs, &publisher);
+    assert_eq!(two_sources(Some(uses), &["fix-01"]), Ok(()));
+    inputs[1].observed_terms = Some(Digest32::of_content(b"new terms"));
+    let uses = release_use(&grants, &inputs, &publisher);
+    let (code, _, why) = two_sources(Some(uses), &["fix-01"]).unwrap_err();
+    assert_eq!(code, 514);
+    assert!(why.to_string().contains("SRC:FIX-07"), "{why}");
+}
+
+/// What a grant asks for binds the release, though no input's label says it.
+#[test]
+fn a_release_does_what_its_grants_ask() {
+    let publisher = tenant("forl");
+    let (grants, inputs) = handed_on(&["SRC:FIX-01", "SRC:FIX-07"]);
+    let with = |condition: LicenceObligation| {
+        regranted(&grants, |spec| {
+            spec.conditions = BTreeSet::from([condition.id()]);
+        })
+    };
+    let noticed = with(at("fix-07"));
+    let uses = release_use(&noticed, &inputs, &publisher);
+    assert_eq!(two_sources(Some(uses), &["fix-01", "fix-07"]), Ok(()));
+    let (_, _, why) = two_sources(Some(uses), &["fix-01"]).unwrap_err();
+    let notice = notice("fix-07");
+    assert_eq!(why, RightsRefusal::NoticeNotRendered { notice });
+    let alike = with(sa("odbl"));
+    let uses = release_use(&alike, &inputs, &publisher);
+    let (_, _, why) = two_sources(Some(uses), &["fix-01"]).unwrap_err();
+    let obligation = sa("odbl").id();
+    assert_eq!(why, RightsRefusal::NotPublishable { obligation });
+}
+
 #[test]
 fn publishable_public_rule5() {
     let honest = tier_a();
     let rendered = BTreeSet::from([notice("fix-01")]);
+    let (grants, inputs) = handed_on(&["SRC:FIX-01"]);
+    let publisher = tenant("forl");
     let release = PublicRelease {
         lane: LaneTag::PublicObserved,
         licence: None,
         rendered_notices: &rendered,
+        uses: Some(release_use(&grants, &inputs, &publisher)),
     };
-    // Honest: a TIER-A label with its notice rendered and a passing guard is publishable.
+    // Honest: a TIER-A label with its notice rendered, a grant and a passing guard is publishable.
     assert_eq!(
         honest.publication_verdict(&release, &Pass),
         PublicationVerdict::Publishable
@@ -737,7 +1008,8 @@ fn publishable_public_rule5() {
     assert!(matches!(refusal, RightsRefusal::GuardRefused { .. }));
     assert_rights_refusal(&refusal, 513);
     assert!(refusal.to_refusal().unwrap().what().contains("GRD-PUB-01"));
-    // The binding two-argument form renders no notice, so it fails closed on an attributed label and passes a keyed one.
+    // The binding two-argument form renders no notice and shows no grant: it refuses an attributed label, and a keyed one that names its source.
+    // What has no source passes.
     assert_eq!(
         honest.publishable_public(LaneTag::PublicObserved, &Pass),
         PublicationVerdict::Refused(RightsRefusal::NoticeNotRendered {
@@ -753,6 +1025,16 @@ fn publishable_public_rule5() {
     .label();
     assert_eq!(
         keyed.publishable_public(LaneTag::PublicObserved, &Pass),
+        PublicationVerdict::Refused(RightsRefusal::InputWithoutGrant {
+            source: src("SRC:FIX-07")
+        })
+    );
+    let own = RightsLabel {
+        sources: BTreeSet::new(),
+        ..keyed
+    };
+    assert_eq!(
+        own.publishable_public(LaneTag::PublicObserved, &Pass),
         PublicationVerdict::Publishable
     );
     // Each rule-5 clause failed alone refuses 508.
@@ -761,6 +1043,7 @@ fn publishable_public_rule5() {
             lane,
             licence: None,
             rendered_notices: &rendered,
+            uses: Some(release_use(&grants, &inputs, &publisher)),
         };
         let verdict = label.publication_verdict(&release, &Pass);
         assert_eq!(verdict, PublicationVerdict::Refused(expected.clone()));
@@ -838,6 +1121,10 @@ fn publishable_public_s0_closure() {
         &[key("fix-api")],
     )
     .label();
+    let keyed = RightsLabel {
+        sources: BTreeSet::new(),
+        ..keyed
+    };
     assert_eq!(
         signature(&keyed, LaneTag::PublicObserved, &Pass),
         PublicationVerdict::Publishable

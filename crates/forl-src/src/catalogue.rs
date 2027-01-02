@@ -6,8 +6,7 @@
 //! `UncataloguedSource` (INV-DATA-06). forl-src never raises 902: a rejected file is forl-registry's refusal, relayed.
 //!
 //! Every RR5 CSV column is kept verbatim ([`SourceCatalogRow::csv`]). §49.2's typed cadence, lag, history and access
-//! declarations are not yet derived from that text; their consumers (BD-316's cadence, BD-062's fetch) read the
-//! columns until they are.
+//! declarations are read out of that text by `schedule.rs`.
 
 use crate::grant::{GrantError, UseGrant};
 use crate::ids::UseGrantId;

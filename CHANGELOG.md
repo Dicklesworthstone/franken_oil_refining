@@ -4233,6 +4233,16 @@ The bead asks for both, and neither was there.
 
 Nothing rotates by itself, because the plan gives no size for a segment. If the last files of a log are missing, only a published checkpoint shows it. `Journal`'s own functions still work without a job, and no caller uses `write_job` yet except the store's example program and its tests.
 
+## 157) What fresh readers found in the clock, the store and the rights (BD-060, BD-034.1, BD-035)
+
+Somebody who had not written these crates read each against its bead's criteria.
+
+- **Rights:** every input of a public product needs a use grant for redistribution, and the code had left that clause out. A release now names its grants and its inputs, and a source without one refuses 508. Nothing had gone out through this function.
+- **Store:** zeros at the end of a log may be one unfinished record or several lost ones. Only a published checkpoint tells them apart. The contract says so now and a test shows both cases; the store behaves as before.
+- **Clock:** the order of 960 events from up to 8 threads is held to a written digest, where it was compared with itself only.
+
+There is still no registry of grants: the caller brings them.
+
 ## Representative commits
 
 - [`d9b2636`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/d9b2636f20dd5d55b7abd3f12fab70e5593848a0):
