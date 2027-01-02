@@ -4061,6 +4061,130 @@ The feature `full` of `forl-warrant` holds it. The daemon's exits, the export of
 - **It can't see a lever.** With 15% less kerosene drawn, the planner counts on 7.07 t/h that aren't there. That gap is what a good manager can earn something with.
 - **Each row of the unit cards says by what the unit really runs,** so it can be told where such a gap exists and where the vector is the unit itself.
 
+## 137) No solver here is fast enough for the planner (BD-096)
+
+- **A plan needs its answer in 100 ms, and the best solver that FORL may use takes 1.69 s.** That is the median over 365 planning problems of 500 rows by 1,500 columns, one for each day of a year.
+- **Two of the three get every problem right:** `fsci-opt`'s interior-point method, and its simplex, which takes 5.47 s. `fmine-lp`'s PDLP gets 48 right.
+- **So FORL has to write a solver of its own.** Bet BET-06 said that an existing one would do, and it's lost. BD-249 builds the dual simplex that the plan keeps ready for this case.
+- **Every answer is held against an exact optimum** that a proof in fractions stands behind, so a solver can't pass by being nearly right.
+- **The machine was busy during the run.** That doesn't change the verdict: the fastest of the 365 solves took 1.0 s.
+
+## 138) What must reach its owner does, however much else asks (BD-158.3)
+
+- **Stop-works, revoked grants and deadlines have a queue of their own.** It stands by deadline, and an item has no field for a value, so nothing can go before it for its worth.
+- **Shown is not answered.** Only an answer whose record is durable takes an item off. Without one the item goes to the role on call at its deadline.
+- **An overflow stops everything new** in its scope (411), a draft as well, and the items are taken in all the same.
+- **No item is lost** when a commit is killed after any step of the log's order of writing. 46 planted faults were found, three of them only after a test was added.
+
+Nothing runs it yet: the host of a season and the daemon have to show the items and check the fallbacks.
+
+## 139) A recycle settles when no whole count repeats itself (BD-120)
+
+- **A reactor makes whole molecules,** so three micromoles of hydrogen more can give three less, for ever. No guess repeats itself then, and the hour was refused.
+- **`RecycleDrum` is the vessel that real plants have there.** It holds a stock and may stand off it by an allowance that its card names. The last difference stays in the drum, where the balance counts it.
+- **A recycle is an amount over an interval.** After fifteen hours the next five minutes began with fifteen hours' worth of it. Now they begin with what comes back at the same rate.
+- **The flash drum and the streams do less work for the same digits.** On the speed spike's plant the best of five runs went from 2.63 to 1.97 s.
+
+## 140) A season's moves pass the real site's 16 steps (BD-158.1)
+
+- **`check_gym()` runs the same function as `check()`.** One private trait names everything in which the two differ, such as who signs and who may release.
+- **Neither entrance takes the other's intent** (309), even with a person's valid token.
+- **No move of a season touches a safety system** (401), and no agent can play the person who releases a card.
+- **The real site's answers are the same as before,** letter for letter, in two sets of 20,000 random cases.
+
+## 141) A refusal tells its reader nothing that they may not know (BD-158.4)
+
+- **Every check has two outputs.** The full receipt goes to the host's log first, and the caller gets the failures whose records they may inspect. All the rest is one 301 with the same words in every world.
+- **That 301 is there when nothing failed too,** because its absence would tell.
+- **The answer leaves on the next whole beat,** however long the check took.
+- **12,000 pairs of worlds** that differ only in what the caller may not see give the same bytes at the same moment.
+
+The crate stands at 4,966 of its 5,000 lines. Its next slice needs a higher limit, which only the owner can set.
+
+## 142) Nothing that a season makes is authority at the real site (BD-158)
+
+- **28 pieces of code must not compile,** for 14 types of a season, each beside one that must. `forl-vv` holds them, because the two crates may not know each other.
+- **One day runs through all parts in both lanes:** a change passes, a copy of a planted defect stops, an overflow stops everything new, and somebody stops the unit.
+- **Three ways from a season to authority were planted in a copy of the tree,** and exactly the right tests fail for each.
+
+The gate G-WAR-01 gets its record when the bead is closed.
+
+## 143) A number of one test method is never taken for another's (BD-354, BD-360)
+
+- **A specification is written against a method.** What D5191 reports is not the equilibrium vapour pressure, and the index of D4737 is no cetane number. A number now comes out only for somebody who names standard, edition and quantity, and everything else is refused (113).
+- **`forl-lab` foretells what four methods would report.** D5191 comes within EPA's limits for four pure liquids. D4737 gives both registered answers, and the indices that an American laboratory printed for three oils.
+- **The index is no cetane number in practice either.** Against engines it was 3.9 and 5.4 too low for two oils and 2.8 and 2.1 too high for the diesels of Leona and Merey.
+- **A prediction counts only if it was sealed before the result was there** (510). The book of seals grows at its end, so an early time on a receipt helps nobody.
+- **The gate G-XT-03 blends through the movement ledger** and finds each of five laboratories that are wrong in one place.
+
+The editions are fixtures until the owner has said which ones count (OPEN-OWN-04).
+
+## 144) Even 30 refinery-years in an hour of one core are not safe (BD-094)
+
+- **The plan wants 300.** Two runs of a whole year gave 17.5 and 22.2 with everything wired together: 180 components, 20 units, a recycle, 60 tanks and a log on a real disk.
+- **The log is the slower half.** Its flushes took 59 and 43% of the time, on a disk that many projects share. Computing alone would give 38 to 41.
+- **64 forks of a month took 7.4 and 10.0 s** where the plan allows 5.
+- **One round of making it faster is behind these numbers.** Below 30 the plan falls back to a coarser world. A run of half a day decides that, and it hasn't been made.
+
+## 145) The last second to act was too late for large boilers (RC-70)
+
+- **`forl refinery trip --size 4000` named 119 s, and 92 is right.** The program took for granted that steam users who give up in time end above the limit. With large boilers the pressure can settle just below it.
+- **The second calculation shared the mistake,** so the two agreed. Now each looks for the last second in its own way.
+- **Nothing changes at half, once and twice the borrowed size,** which are what the documentation quotes.
+
+## 146) Every move of oil is written down once (BD-123.2)
+
+- **The ledger moves the oil itself.** It works on a copy of the tank farm and publishes it when the move is written. So the amount on paper is the one that left and arrived.
+- **Oil that leaves the site needs a ticket,** a measurement, two parties and a person's act. Oil that stays inside has no field for any of that.
+- **A cargo has ten numbers.** The plan's example gives 98,855 barrels gross, 98,361 net and 13,292 t. Without the operator's licensed table none of them has custody grade, and the ledger says so (209).
+- **After two dozen random runs** with 4,302 moves every tank closes atom by atom from the ledger alone, and each of 2,350 flipped bytes broke the chain.
+
+The ledger lives in memory, because no durable format may freeze yet.
+
+## 147) The books follow the tanks, and the month is the first to keep them (BD-125, BD-123.2)
+
+- **Nobody writes a movement for the books by hand any more.** They read the tank farm's ledger, each entry once. Only oil that crossed the border of the site has a price.
+- **Ten months of the refinery's diesel have 7,531 movements and 403 cargos,** 5,570,369 barrels at 60 °F. Each tank's mass in the books is the farm's to the last femtogram.
+- **What the month decides and what it earns stay the same to the last digit.**
+- **The meter is modelled.** It reads what left the tank, so a ticket can't find the tank's gauge wrong yet.
+
+Erratum E-M1-18 lets `forl-arena` know `forl-claim` and `forl-qty`. It waits for the owner.
+
+## 148) The website's engine builds from its lock file again
+
+- **The push gate doesn't look at lock files outside the workspace,** so two changes of dependencies left `web/engine/Cargo.lock` behind. cargo's own update brings it back and moves no other version.
+- **The browser build was not tried,** because the build host lacks that target.
+
+## 149) The crude is washed before it is distilled (BD-112.1)
+
+- **The crude went past a desalter that did nothing.** Now water takes most of its salt away, 8.6 kg/h of which 0.21 stay, and 0.2% of water goes on into the tower.
+- **Washing costs heat.** The brine carries 5.0 MW out of the plant, so the crude reaches its heater at 234 °C instead of 240, and the power left over falls from 6.7 to 5.3 MW.
+- **Nothing is foretold.** The water and the removal are those of one refinery in Southeast Asia. Salt measured before and behind a desalter on several days is still missing.
+
+## 150) The flare keeps the federal rule only with natural gas (BD-118.1)
+
+- **`forl refinery sulfur` holds the flare against 40 CFR 63.670.** The acid gas of a stopped sulfur train has 587 Btu in a cubic foot. The steam that always cools the tip leaves 257, and the rule asks for 270. So 9 kg/h of natural gas burn along.
+- **The rule parts the runs of a real flare.** In Detroit in 2010 the nine runs that kept the limit burned 96.7% or more of the refinery's own gas, and the four others 95.2% or less.
+- **The limit is no promise.** With 60% propylene in the gas all ten runs kept it, and four of them burned only 91.5 to 93.7%.
+- **What nobody watched is unknown** and never counts as kept. How much this tip burns without smoke is printed nowhere, so the verdict on smoke stays unknown.
+
+Erratum E-M1-19 lets `forl-archetype` know `forl-rulebook`. It waits for the owner.
+
+## 151) The hydrogen plant's tubes have a limit (BD-117.1)
+
+- **Their steel holds them back.** Plain HP40 bears the stress in these walls for 100,000 hours up to 863 °C, and they have 840. A hotter wall is refused (110).
+- **Too little steam lays down carbon.** By the law of rest 0.84 for each carbon in the feed is the least. Real furnaces use far more, so the law alone doesn't say how much is wise.
+- **Not counted:** the niobium and titanium of the real steel, and the bending, the weight and the starts and stops of a tube.
+
+## 152) Meters that disagree are brought to agree (BD-176.1)
+
+- **`forl-recon` is the engine of `franken_mining`,** at one revision. `registries/lifts.toml` has every change that was made to it, and a test takes the changes back and compares the digest. Mining's own tests run here too.
+- **Both printed examples come out.** Trucks 988,909 t, mill 961,136, stockpile 27,773. Two causes that the meters cannot tell apart are refused (205).
+- **No fixed size.** Mining stops at 128 measurements. Here a problem brings a budget of multiplications, and a larger one is refused before it is solved (903).
+- **Nothing of the refinery uses it yet.** Reconciling its streams is BD-176.
+
+The factorization, two dependencies and five codes differ from the plan. Erratum E-M1-22 waits for the owner.
+
 ## Representative commits
 
 - [`d9b2636`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/d9b2636f20dd5d55b7abd3f12fab70e5593848a0):
