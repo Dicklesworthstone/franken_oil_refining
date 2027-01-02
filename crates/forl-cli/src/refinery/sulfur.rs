@@ -4,6 +4,7 @@
 
 use super::{Answer, Asked, as_json, as_page, mixture, quoted, refused};
 use forl_archetype::choice::Built;
+use forl_archetype::flare::Release;
 use forl_archetype::sulfur_trip::{FLARED_KG, TRAINS, Trip, trip, usual_load};
 
 pub(super) const WORDS: [&str; 2] = ["--merey", "--json"];
@@ -32,9 +33,55 @@ fn json(trip: &Trip) -> String {
     let (crude, least) = (trip.after.hour.crude, trip.after.of("least_crude") / 100.0);
     let (train, flared) = (trip.train_t, trip.flared_kg_h());
     format!(
-        r#""trains":{TRAINS},"running":{},"train_t_h":{train},"crude":{crude},"least_crude":{least},"flared_kg_h":{flared},"flare_rule_minutes":{minutes},"rows":[{rows}]"#,
-        trip.running
+        r#""trains":{TRAINS},"running":{},"train_t_h":{train},"crude":{crude},"least_crude":{least},"flared_kg_h":{flared},"flare_rule_minutes":{minutes},"flare":{},"rows":[{rows}]"#,
+        trip.running,
+        trip.release.as_ref().map_or("null".into(), flare)
     )
+}
+
+/// The flare in a minute, and what the rule says of a quarter of an hour with its steam, without natural gas and with it.
+fn flare(release: &Release) -> String {
+    let blocks = [&release.alone, &release.mended].map(|block| {
+        let limits = block.limits().map(|one| {
+            let [least, most] = one.supported().map(|end| match end.is_finite() {
+                true => end.to_string(),
+                false => "null".into(),
+            });
+            let (name, value, holds) = (quoted(one.name), one.value(), one.holds());
+            format!(
+                r#"{{"name":{name},"value":{value},"least":{least},"most":{most},"holds":{holds}}}"#
+            )
+        });
+        limits.collect::<Vec<_>>().join(",")
+    });
+    let (gas, [alone, mended]) = (release.gas, blocks);
+    format!(
+        r#"{{"gas_scf_min":{},"gas_btu_min":{},"steam_scf_min":{},"natural_gas_scf_min":{},"natural_gas_kg_h":{},"without_natural_gas":[{alone}],"with_it":[{mended}]}}"#,
+        gas.scf,
+        gas.btu,
+        release.steam_scf,
+        release.along_scf,
+        release.along_kg_h()
+    )
+}
+
+/// Two lines about what the steam leaves of the gas's heat.
+fn burns(release: &Release) -> String {
+    let zone = release.alone.zone.limit();
+    let zone = zone.expect("a release of more than a quarter of an hour");
+    let (left, least) = (zone.value(), zone.supported()[0]);
+    let gas = release.gas.btu_scf().expect("a release has gas");
+    let told = format!(
+        "That gas holds {gas:.0} Btu in a cubic foot. A flare with the tip of Detroit's never gets less than {:.0} kg/h of steam, which leaves {left:.0}. ",
+        release.steam_kg_h()
+    );
+    told + &match zone.holds() {
+        true => format!("The rule for refineries asks for {least:.0}, so it is kept.\n"),
+        false => format!(
+            "The rule for refineries\nasks for {least:.0}, so {:.0} kg/h of natural gas have to burn along.\n",
+            release.along_kg_h()
+        ),
+    }
 }
 
 fn page(trip: &Trip) -> String {
@@ -54,6 +101,7 @@ fn page(trip: &Trip) -> String {
             trip.flared_kg_h(),
         ),
     };
+    told += &trip.release.as_ref().map_or(String::new(), burns);
     told += &format!("\n{:34}{:>10}{:>10}\n", "", "before", "after");
     // What would stand there as 0.00 is left out. `--json` has it.
     let large = before.rows.iter().filter(|row| row.1 >= 0.005);

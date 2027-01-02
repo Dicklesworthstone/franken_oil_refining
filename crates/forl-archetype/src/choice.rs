@@ -109,6 +109,11 @@ pub fn rows(basis: &Basis, site: &Site, setting: [u32; 3]) -> Result<Vec<Row>, R
 
 /// The same rows for any hour that has settled.
 pub fn rows_of(basis: &Basis, whole: &Whole<'_>) -> Result<Vec<Row>, Refusal> {
+    told(basis, whole).map(|(rows, _)| rows)
+}
+
+/// The same, with the gas that the refinery burned for it.
+pub fn told(basis: &Basis, whole: &Whole<'_>) -> Result<(Vec<Row>, OwnGas), Refusal> {
     let mut rows = vec![
         ("cooler".into(), whole.units.site.cooler_k, "K"),
         ("beside".into(), whole.units.site.beside as f64, "1e-6"),
@@ -153,7 +158,7 @@ pub fn rows_of(basis: &Basis, whole: &Whole<'_>) -> Result<Vec<Row>, Refusal> {
     }
     let own = own_gas::run(basis, whole, &site::parted(basis, whole)).map_err(refusal)?;
     rows.extend(powered(basis, whole, &own)?);
-    Ok(rows)
+    Ok((rows, own))
 }
 
 /// The diesel before and behind its bed, and how near the bed is to the ends of its law.

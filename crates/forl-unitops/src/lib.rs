@@ -13,6 +13,7 @@ pub mod crude;
 pub mod desalter;
 pub mod draw;
 pub mod fcc;
+pub mod flare;
 pub mod fouling;
 pub mod fuel_gas;
 pub mod fug;

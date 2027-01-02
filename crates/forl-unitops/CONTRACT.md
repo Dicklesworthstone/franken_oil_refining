@@ -630,8 +630,32 @@ parsing/format checks are complete. They run in the whole suite
 
     cargo test --locked -p forl-unitops --test combustion
 
-The full BD-118.1 flare passports and admitted RuleEdition compliance methods
-remain separate work. The physical model provides no compliance verdict.
+The combustion model provides no compliance verdict. What a flare has to keep is
+the next section.
+
+## What a flare has to keep
+
+`flare` counts as 40 CFR 63.670 does, a quarter of an hour at a time from midnight on: the heat in a cubic foot of
+the gas once its steam and premixed air are mixed in, the heat for the tip's width where air is blown around the
+flame, the velocity at the tip against a limit that rises with the heat of the gas, minutes without a pilot flame, and
+minutes of smoke in any two hours. Each comes out as a `LimitUse` of origin `Permit` with a passport of its own
+(`nhv-cz`, `nhv-dil`, `tip-velocity`, `pilot-out`, `visible-emissions`).
+
+- **The limits are data.** The caller brings them along; `forl-rulebook`'s `flares` has them with their dates and with the
+  heating values that the rule prescribes. Hydrogen counts there with 1,212 Btu/scf, where it really gives 274.
+- **What is missing is unknown.** Without a limit, without the flare's smokeless capacity, or with a pilot or a flame that
+  nobody watched, the verdict is `Unknown` and never `Kept`. A loss of the pilot that was seen stays one.
+- **Held against a real flare.** Marathon measured its flare in Detroit in 2010. Its own gas burned to 96.7% or more in
+  each of the nine runs that kept the limit of 270 Btu/scf, and to 95.2% or less in each of the four that did not. So the 98%
+  that FORL's flares burn is what a flare does well within the rule, and too much for one that is drowned in steam.
+- **The limit is no promise.** Gas with 60% propylene kept it in all ten runs, and in four of them only 91.5 to 93.7% burned.
+- Of the six runs for which the report prints the heat of the mixed gas, five come out within 12 Btu/scf. The sixth was
+  printed 47 higher than the steam allows that the report names for it.
+
+It does not say how much burns, and it does not know flares that open stage by stage under pressure, nor the rule's way of
+counting that looks one quarter back (63.670(m)(2)). A compressor that brings flare gas back into the fuel gas is not built.
+
+    cargo test --locked -p forl-unitops --test bd_118_1
 
 ## Hydrogen-limited hydrodesulfurization
 
@@ -1935,6 +1959,6 @@ families = [
   { name = "root", paths = ["src/lib.rs"] },
   { name = "identity", paths = ["src/cards.rs", "src/kind.rs", "src/passport.rs"] },
   { name = "network", paths = ["src/network.rs", "src/network/**/*.rs"] },
-  { name = "units", paths = ["src/amine.rs", "src/amine/**/*.rs", "src/amine_regenerator.rs", "src/cdu.rs", "src/cdu/**/*.rs", "src/coker.rs", "src/coker/**/*.rs", "src/column.rs", "src/column/**/*.rs", "src/combustion.rs", "src/cooling_water.rs", "src/crude.rs", "src/crude/**/*.rs", "src/desalter.rs", "src/draw.rs", "src/fcc.rs", "src/fcc/**/*.rs", "src/fouling.rs", "src/fouling/**/*.rs", "src/fuel_gas.rs", "src/fug.rs", "src/fug/**/*.rs", "src/gas_plant.rs", "src/gas_plant/**/*.rs", "src/heater.rs", "src/heater/**/*.rs", "src/hydrodenitrogenation.rs", "src/hydrogen_header.rs", "src/hydrotreater.rs", "src/hydrotreater/**/*.rs", "src/kremser.rs", "src/l0.rs", "src/l0/**/*.rs", "src/oxidation.rs", "src/psa.rs", "src/pumparound.rs", "src/recovery.rs", "src/reformer.rs", "src/reformer/**/*.rs", "src/response.rs", "src/separation.rs", "src/slate.rs", "src/smr.rs", "src/smr/**/*.rs", "src/sru.rs", "src/sws.rs", "src/sws/**/*.rs", "src/tgtu.rs", "src/thermal_flash.rs", "src/thermal_flash/**/*.rs", "src/vacuum.rs", "src/wash.rs", "src/wastewater.rs"] },
+  { name = "units", paths = ["src/amine.rs", "src/amine/**/*.rs", "src/amine_regenerator.rs", "src/cdu.rs", "src/cdu/**/*.rs", "src/coker.rs", "src/coker/**/*.rs", "src/column.rs", "src/column/**/*.rs", "src/combustion.rs", "src/cooling_water.rs", "src/crude.rs", "src/crude/**/*.rs", "src/desalter.rs", "src/draw.rs", "src/fcc.rs", "src/fcc/**/*.rs", "src/flare.rs", "src/fouling.rs", "src/fouling/**/*.rs", "src/fuel_gas.rs", "src/fug.rs", "src/fug/**/*.rs", "src/gas_plant.rs", "src/gas_plant/**/*.rs", "src/heater.rs", "src/heater/**/*.rs", "src/hydrodenitrogenation.rs", "src/hydrogen_header.rs", "src/hydrotreater.rs", "src/hydrotreater/**/*.rs", "src/kremser.rs", "src/l0.rs", "src/l0/**/*.rs", "src/oxidation.rs", "src/psa.rs", "src/pumparound.rs", "src/recovery.rs", "src/reformer.rs", "src/reformer/**/*.rs", "src/response.rs", "src/separation.rs", "src/slate.rs", "src/smr.rs", "src/smr/**/*.rs", "src/sru.rs", "src/sws.rs", "src/sws/**/*.rs", "src/tgtu.rs", "src/thermal_flash.rs", "src/thermal_flash/**/*.rs", "src/vacuum.rs", "src/wash.rs", "src/wastewater.rs"] },
 ]
 ```

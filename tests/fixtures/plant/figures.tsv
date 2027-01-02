@@ -6889,6 +6889,9 @@ trays/summers	largest_usual_weir	50	mm	operating range	summers-2010	611
 sulfur-plants/us-2018	capacity	41,419	short tons/day	design	eia-capacity-2018	1
 sulfur-plants/us-2018	recovered	8,380	1,000 t	measured	usgs-sulfur-2018	8
 sulfur-plants/port-arthur-total	cut_without_one_unit	40	% of capacity	measured	reuters-2018-port-arthur	-
+flare/detroit-cp	effective_diameter	16	in	design	mpc-detroit-2010	22
+flare/detroit-cp	least_steam	600	lb/hr	design	mpc-detroit-2010	22
+flare/detroit-cp	largest_release	241,000	lb/hr	design	mpc-detroit-2010	22
 hydrocracker/chang	feed	92171.0	kg/h	entered by the authors in a simulator	chang-2011	image 112
 hydrocracker/chang	feed_volume	101.25343	m3/h	entered by the authors in a simulator	chang-2011	image 112
 hydrocracker/chang	feed_gravity	0.9103	60/60 degF	entered by the authors in a simulator	chang-2011	image 111

@@ -3165,6 +3165,13 @@ as the sulfur plants of all refineries in the United States were in 2018: 8.38 m
   sulfur out of it, and the one train has to make that too. The reformer runs 5.0 K colder.
 - **Until then a flare burns the rest:** 752 kg of sulfur dioxide an hour. In the United States a refinery has to look for the cause once a flare has sent up 227 kg within a day (40 CFR 60.103a). That is after
   18 minutes.
+- **Does the flare burn it well?** (BD-118.1) In the United States [a refinery's flare](https://www.ecfr.gov/current/title-40/section-63.670) needs 270 Btu in each cubic foot of what burns at its tip, steam counted along
+  (40 CFR 63.670). The acid gas holds 587, as pure hydrogen sulfide does. But steam has to cool the tip all the time. Marathon's flare in Detroit has a
+  [data sheet](https://web.archive.org/web/20220120045523/http://www.tceq.texas.gov/assets/public/implementation/air/rules/Flare/2010flarestudy/mpc-detroit.pdf): 16 inches wide, and never less than 272 kg/h of steam. With a tip
+  like that only 257 are left. So 9 kg/h of natural gas have to burn along, and then the rule is kept.
+- **Is 270 the right number?** Marathon measured that flare in July 2010. With the refinery's own gas nine runs kept the limit, and each burned 96.7% or more. Four did not, and they burned 81.3 to 95.2%. With 60% of propylene in the gas
+  the limit was no promise: it was kept in all ten runs, and in four of them only 91.5 to 93.7% burned. FORL's flares burn 98%, which fits a flare within the rule and is too much for one that is drowned in steam.
+- **Not counted at the flare:** the gas that always flows to keep air out, the pilots, and the carbon dioxide of the added natural gas. How much that tip burns without smoke is printed nowhere, so the limit on smoke is told as unknown.
 - **A real case.** When one sulfur unit of the refinery in Port Arthur was shut in November 2018, its production was [cut by 40% of capacity](https://hydrocarbonprocessing.com/news/2018/12/totals-port-arthur-texas-refinery-production-cut-by-sru-outage/). That refinery had three, and their sizes are not public. So this shows
   only that it happens, not that FORL's number is right.
 

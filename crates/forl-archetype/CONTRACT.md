@@ -23,6 +23,8 @@ stood in example programs, which no command and no other crate could call.
 - `site::weeping`: the least crude that the crude tower can take before its trays weep, from a published law and a measured pressure drop (BD-111). It stands on the
   tower's node as a least feed, so an hour with less is refused (108).
 - `sulfur_trip::trip`: one of the two sulfur trains stops, and the crude comes down until the other takes all hydrogen sulfide. It says what a flare burns until then.
+- `flare::Release`: a gas in the flare with the least steam that its tip may get, held against 40 CFR 63.670, and the natural gas without which it would break that
+  rule (BD-118.1). The tip is that of a flare in Detroit whose burning was measured.
 - `trip::sheds`: the high steam main after the boilers lose their fire, and which users have to give up their steam, and how soon, so that the rest go on.
 - `site::vectors`: units that FORL has no model of, each as the yields of a plant's own day (BD-119). So far a hydrocracker for gas oil, a
   deasphalter, the extraction of lubricating oil, a visbreaker (`site::vectors::visbreaker`) and an asphalt still (`site::vectors::blower`). The refinery has none of them, and no other module uses one.
@@ -72,6 +74,7 @@ families = [
   { name = "year", paths = ["src/year.rs"], forbid_imports = ["state", "choice"] },
   { name = "air", paths = ["src/air.rs"], forbid_imports = ["state", "year"] },
   { name = "choice", paths = ["src/choice.rs"], forbid_imports = ["state", "year", "air"] },
+  { name = "flare", paths = ["src/flare.rs"], forbid_imports = ["state", "year", "air"] },
   { name = "limits", paths = ["src/limits.rs"], forbid_imports = ["state", "year", "air"] },
   { name = "planner", paths = ["src/planner.rs"], forbid_imports = ["state", "year", "air", "limits", "trip", "sulfur_trip"] },
   { name = "trip", paths = ["src/trip.rs"], forbid_imports = ["state", "year", "choice", "air"] },

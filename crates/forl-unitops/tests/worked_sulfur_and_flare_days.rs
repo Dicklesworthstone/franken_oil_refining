@@ -269,3 +269,47 @@ fn a_flare_at_98_percent_leaves_its_carbon_dioxide_and_its_methane() {
     assert_eq!(format!("{carbon_dioxide:.1}"), "50.8");
     assert_eq!(format!("{methane:.2}"), "0.30");
 }
+
+/// Whatever comes from a relief valve: its atoms leave the flame as they came, and two in a hundred of each fuel leave unburned.
+#[test]
+fn ten_thousand_releases_keep_their_atoms() {
+    let layout = layout();
+    let nmol = |from: &StreamInventory, component| match from.rows().get(&component) {
+        Some(MaterialAmount::Species { umol, carry_nmol }) => {
+            i128::from(*umol) * 1_000 + i128::from(*carry_nmol)
+        }
+        _ => 0,
+    };
+    // Knuth's 64-bit linear congruential generator.
+    let mut state = 118_u64;
+    let mut next = |below: u64| {
+        state = state
+            .wrapping_mul(6_364_136_223_846_793_005)
+            .wrapping_add(1_442_695_040_888_963_407);
+        (state >> 24) % below
+    };
+    let fuels = [H2, CH4, C2H6, H2S];
+    for _ in 0..10_000 {
+        // From a whiff to some tons, and each third fuel is missing.
+        let scale = 10_u64.pow(next(9) as u32 + 2);
+        let gas = fuels.map(|fuel| match next(3) {
+            0 => (fuel, 0),
+            _ => (fuel, next(scale) as i64 + 1),
+        });
+        let oxygen = 4 * gas.iter().map(|one| one.1).sum::<i64>() + 1;
+        let mut rows = gas.to_vec();
+        rows.push((O2, oxygen));
+        let came = stream(&layout, &rows);
+        let plume = burn(&layout, &gas, oxygen, 98);
+        let atoms = |of: &StreamInventory| of.elements(&layout).unwrap().atoms_nmol;
+        assert_eq!(atoms(&came), atoms(&plume), "{gas:?}");
+        for (fuel, fed) in gas {
+            let left = nmol(&plume, fuel) - i128::from(fed) * 20;
+            // Whole steps of a reaction burn, and all but methane's take two molecules at once. What is too little for a step stays.
+            let step = if fuel == CH4 { 1_000 } else { 2_000 };
+            assert!((0..step).contains(&left), "{fuel:?} {left} of {gas:?}");
+        }
+        let sulfur = nmol(&plume, SO2) + nmol(&plume, H2S);
+        assert_eq!(sulfur, i128::from(gas[3].1) * 1_000);
+    }
+}

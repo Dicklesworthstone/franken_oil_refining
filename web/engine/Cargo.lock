@@ -10,6 +10,7 @@ dependencies = [
  "forl-balance",
  "forl-emissions",
  "forl-flowsheet",
+ "forl-rulebook",
  "forl-thermo-bridge",
  "forl-unitops",
 ]

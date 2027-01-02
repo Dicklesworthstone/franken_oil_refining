@@ -246,10 +246,14 @@ mod refinery {
     /// The page tells what the answer for programs says, and both hours have the same rows.
     #[test]
     fn a_stopped_sulfur_train_holds_back_the_crude() {
-        let told = ask("refinery sulfur --json");
+        // Each settles the refinery several times over, so they run beside each other.
+        let (told, page) = std::thread::scope(|both| {
+            let told = both.spawn(|| ask("refinery sulfur --json"));
+            let page = ask("refinery sulfur");
+            (told.join().expect("the command ends"), page)
+        });
         assert_eq!((told.exit, told.err.as_str()), (0, ""));
         let told = json(&told.out);
-        let page = ask("refinery sulfur");
         println!("told\n{}", page.out);
         assert_eq!(page.exit, 0);
         let number = |of: &JsonValue, name: &str| match member(of, name) {
@@ -263,6 +267,31 @@ mod refinery {
             format!("{:.1}% of the usual", 100.0 * crude),
             format!("Below {:.1}%", 100.0 * least),
             format!("after {minutes:.0} minutes"),
+        ] {
+            assert!(page.out.contains(&shown), "{shown}");
+        }
+        // The flare's steam leaves too little heat, and natural gas mends that to the limit itself.
+        let flare = member(&told, "flare");
+        let zone = |name: &str| {
+            let JsonValue::Array(limits) = member(flare, name) else {
+                panic!("no limits");
+            };
+            let name = JsonValue::String("nhv-cz".into());
+            let zone = limits.iter().find(|one| member(one, "name") == &name);
+            let zone = zone.expect("a release has this limit");
+            let holds = member(zone, "holds") == &JsonValue::Bool(true);
+            (number(zone, "value"), number(zone, "least"), holds)
+        };
+        let (alone, least, holds) = zone("without_natural_gas");
+        assert!(alone < least && !holds, "{alone} {least}");
+        let (mended, _, holds) = zone("with_it");
+        assert!(holds && mended - least < 1e-3, "{mended} {least}");
+        for shown in [
+            format!("which leaves {alone:.0}."),
+            format!(
+                "asks for {least:.0}, so {:.0} kg/h",
+                number(flare, "natural_gas_kg_h")
+            ),
         ] {
             assert!(page.out.contains(&shown), "{shown}");
         }

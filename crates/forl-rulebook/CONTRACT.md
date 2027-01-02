@@ -20,6 +20,9 @@ and 30.4): the renewable fuel obligation of the United States, 40 CFR part 80, s
   counted both ways, one that is neither of this year nor of the last, more than a fifth of an obligation from the year before, and a second year short in the same category. It hands back
   what is left of every lot, and whoever takes that into the next year cannot use a RIN twice.
 - A price below nothing is refused, because then no purchase would be the cheapest. Nothing itself is a price.
+- **A refinery's flare.** `flares::limits` has the numbers of 40 CFR 63.670 with their dates: printed on 1 December 2015, to be kept since 30 January 2019. `flares::HEATING_VALUES` is
+  table 12 of the same subpart. `forl_unitops::flare` counts with both. Nine of the heats agree within 2% with heats of combustion from formation enthalpies. Hydrogen's is 4.5 times what
+  it gives, and that is the rule's own choice.
 
 ## Refusals
 
@@ -28,7 +31,7 @@ The registered codes stand in the comments beside each error: 812 `rule_paramete
 
 ## What it does not do yet
 
-- The standards of 2025 to 2027 only, and no other rule: no low-carbon fuel standard, no sulfur or vapour pressure limits, no sanctions (BD-139.3). The plan names a proposal of 16 October 2026 for the
+- The standards of 2025 to 2027 and the limits of a flare, and no other rule: no low-carbon fuel standard, no sulfur or vapour pressure limits, no sanctions (BD-139.3). The plan names a proposal of 16 October 2026 for the
   volumes of 2026 and 2027 (91 FR 65699). It is not in the book.
 - **RINs only.** For 2025 the EPA also sells cellulosic waiver credits at $1.91. One of them and an advanced RIN stand in for a cellulosic RIN, so where that costs more than both together, there is a
   cheaper way that `cheapest` does not try. The plan's columns for it are not built.
@@ -46,14 +49,16 @@ The registered codes stand in the comments beside each error: 812 `rule_paramete
 - Percentages: 88 FR 44468 (12 July 2023, in force 11 September 2023) and 91 FR 16388 (1 April 2026, in force 15 June 2026), table 1 to paragraph (a) of
   [40 CFR 80.1405](https://www.law.cornell.edu/cfr/text/40/80.1405).
 - What owes, and what does not: [40 CFR 80.1407](https://www.law.cornell.edu/cfr/text/40/80.1407). What a RIN may be used for: [40 CFR 80.1427](https://www.law.cornell.edu/cfr/text/40/80.1427).
+- The flare: [40 CFR 63.670](https://www.ecfr.gov/current/title-40/section-63.670) as of December 2026. The five numbers and the whole table stood the same in the text of June 2018.
 
 ## Tests
 
-`cargo test -p forl-rulebook --test bd_139`.
+`cargo test -p forl-rulebook --test bd_139 --test bd_118_1_flares`.
 
 ```charter
 families = [
   { name = "editions", paths = ["src/lib.rs", "src/edition.rs"] },
+  { name = "flares", paths = ["src/flares.rs"] },
   { name = "rfs", paths = ["src/rfs.rs"] },
 ]
 ```

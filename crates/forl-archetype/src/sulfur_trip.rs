@@ -12,10 +12,12 @@
 //!
 //! numbers: published (`sulfur-plants/us-2018` in tests/fixtures/plant/figures.tsv), invented (two trains of one size)
 
-use super::choice::{Built, Refusal, Row, refusal, rows_of};
+use super::choice::{Built, Refusal, Row, refusal, told};
+use super::flare::{self, Release};
 use super::site::refinery::plant::plant;
-use super::site::refinery::{Basis, Site};
+use super::site::refinery::{Basis, Site, id};
 use super::site::{self, Hour};
+use forl_unitops::flare::Gas;
 
 /// numbers: invented
 pub const TRAINS: usize = 2;
@@ -46,6 +48,8 @@ pub struct Made {
     /// The refinery with the reformer's inlets of that hour.
     pub site: Site,
     pub rows: Vec<Row>,
+    /// What both washes give to the sulfur trains in the hour.
+    pub acid: Gas,
 }
 
 impl Made {
@@ -68,13 +72,14 @@ pub struct Trip {
     /// With all trains, and with those that run.
     pub before: Made,
     pub after: Made,
+    /// The flare, as long as the crude has not come down. `None`: the trains that run take everything.
+    pub release: Option<Release>,
 }
 
 impl Trip {
     /// Kilograms of sulfur dioxide that a flare would send up in an hour if the crude did not come down.
     pub fn flared_kg_h(&self) -> f64 {
-        let over = self.before.sulfur_t() - self.train_t * self.running as f64;
-        1e3 * DIOXIDE * over.max(0.0)
+        1e3 * DIOXIDE * over_t(&self.before, self.train_t * self.running as f64)
     }
 
     /// Minutes until the rule asks for the cause. `None`: nothing is flared.
@@ -84,11 +89,23 @@ impl Trip {
     }
 }
 
+/// Tonnes of sulfur in the hour that trains which can make `most_t` leave.
+fn over_t(made: &Made, most_t: f64) -> f64 {
+    (made.sulfur_t() - most_t).max(0.0)
+}
+
 fn made(basis: &Basis, built: &Site, aromatics: f64, hour: Hour) -> Result<Made, Refusal> {
     let whole = site::run_suited(basis, built, aromatics, hour).map_err(refusal)?;
-    let rows = rows_of(basis, &whole)?;
+    let (rows, own) = told(basis, &whole)?;
+    let washed = &own.washed.units[&id("GASREGENERATOR")].outlets[1];
+    let acid = flare::gas(&[whole.rest.outlet("REGENERATOR", 1), washed])?;
     let site = whole.units.site;
-    Ok(Made { hour, site, rows })
+    Ok(Made {
+        hour,
+        site,
+        rows,
+        acid,
+    })
 }
 
 /// `running` of the trains go on, and the crude comes down as far as it has to. Crude that is less than the crude tower can take is refused as that tower
@@ -114,6 +131,10 @@ pub fn trip(built: &Built, merey_thousandths: u32, running: usize) -> Result<Tri
         _ => made(&basis, &site, built.aromatics, Hour::default())?,
     };
     let most_t = train_t * running as f64;
+    // The trains leave the same share of the gas as of its sulfur.
+    let share = over_t(&before, most_t) / before.sulfur_t();
+    let release = (share > 0.0).then(|| Release::of(before.acid.times(share)));
+    let release = release.transpose()?;
     let mut after = before.clone();
     for _ in 0..HOURS {
         // What the trains make may lie a little under what they can, and never above it.
@@ -124,6 +145,7 @@ pub fn trip(built: &Built, merey_thousandths: u32, running: usize) -> Result<Tri
                 running,
                 before,
                 after,
+                release,
             });
         }
         let crude = after.hour.crude * (most_t / after.sulfur_t()) * (1.0 - APART / 2.0);

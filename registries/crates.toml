@@ -682,8 +682,8 @@ codename = "Shadow Refinery"
 first = "M1"
 kloc_m6 = "14-18"
 # §60.3 erratum E-M1-02 (2026-12-28, LEAD_INTEGRATION_LOG): `unitops`, `thermo-bridge`, `balance` and `emissions` added; the refinery from crude names
-# their laws, records, heat ledger and chimneys itself (src/site, src/air.rs).
-deps = ["forl-flowsheet", "forl-assay", "forl-opt", "forl-claim", "forl-qty", "forl-unitops", "forl-thermo-bridge", "forl-balance", "forl-emissions"]
+# their laws, records, heat ledger and chimneys itself (src/site, src/air.rs). E-M1-19 (2027-01-02): `rulebook` added, whose dated rule its flare is held against.
+deps = ["forl-flowsheet", "forl-assay", "forl-opt", "forl-claim", "forl-qty", "forl-unitops", "forl-thermo-bridge", "forl-balance", "forl-emissions", "forl-rulebook"]
 same_layer = [{ to = "forl-opt", declared = "E->E" }]
 
 [[crate]]

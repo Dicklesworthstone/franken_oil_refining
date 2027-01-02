@@ -3,13 +3,20 @@
 //! numbers: none (what is compared with stands beside each test)
 
 use forl_archetype::choice::{Built, refusal};
+use forl_archetype::flare::Release;
 use forl_archetype::site::{self, Hour, cooling, crudes, weeping};
-use forl_archetype::sulfur_trip::{FLARED_KG, TRAINS, trip, usual_load};
+use forl_archetype::sulfur_trip::{FLARED_KG, TRAINS, Trip, trip, usual_load};
 use std::sync::OnceLock;
 
 fn built() -> &'static Built {
     static BUILT: OnceLock<Built> = OnceLock::new();
     BUILT.get_or_init(|| Built::for_leona().expect("the usual hour settles"))
+}
+
+/// With one of the two sulfur trains.
+fn stopped() -> &'static Trip {
+    static TRIP: OnceLock<Trip> = OnceLock::new();
+    TRIP.get_or_init(|| trip(built(), 0, TRAINS - 1).expect("one train takes some crude"))
 }
 
 fn at(crude: f64) -> Hour {
@@ -143,6 +150,41 @@ fn with_one_sulfur_train_the_crude_falls_to_what_it_can_take() {
 }
 
 #[test]
+fn the_flare_needs_natural_gas_for_the_acid_gas() {
+    let trip = stopped();
+    let release = trip.release.as_ref().expect("one train leaves some gas");
+    // All sulfur that comes to the trains is hydrogen sulfide. What they make of it is a little less than what came.
+    let kmol = trip.flared_kg_h() / 64.058;
+    let scf = kmol / 0.453_592_37 * 385.3 / 60.0;
+    let burned = release.gas.btu / (scf * 587.0);
+    assert!((1.0..1.02).contains(&burned), "{burned}");
+    let value = |block: &forl_unitops::flare::Block| block.zone.limit().unwrap().value();
+    println!(
+        "told {:.1} scf/min of {:.1} Btu/scf, {:.1} with {:.1} scf/min of steam; {:.1} kg/h of natural gas",
+        release.gas.scf,
+        release.gas.btu_scf().unwrap(),
+        value(&release.alone),
+        release.steam_scf,
+        release.along_kg_h()
+    );
+    // 600 lb/h over 18.015 lb a pound-mole.
+    assert!((release.steam_scf - 600.0 / 60.0 / 18.015 * 385.3).abs() < 0.01);
+    assert!(!release.alone.zone.limit().unwrap().holds());
+    assert!(release.mended.zone.limit().unwrap().holds());
+    assert!((value(&release.mended) - 270.0).abs() < 1e-3);
+    // The tip is wide enough for the largest release that it was built for, so this one hardly moves.
+    let tip = release.alone.tip.limit().unwrap();
+    assert!(tip.holds() && tip.value() < 10.0, "{tip:?}");
+    // It leaves through a hole that is 16 inches wide.
+    let area = std::f64::consts::PI * 64.0 / 144.0;
+    assert!((tip.value() - release.gas.scf / 60.0 / area).abs() < 1e-9);
+    // The same gas, twenty times as much of it, does not feel that steam.
+    let large = Release::of(release.gas.times(20.0 * 60.0)).unwrap();
+    assert!(large.alone.zone.limit().unwrap().holds());
+    assert_eq!((large.along_scf, large.along_kg_h()), (0.0, 0.0));
+}
+
+#[test]
 fn with_both_trains_nothing_changes_and_without_any_nothing_goes() {
     let both = trip(built(), 0, TRAINS).unwrap();
     assert_eq!(
@@ -150,6 +192,7 @@ fn with_both_trains_nothing_changes_and_without_any_nothing_goes() {
         (1.0, 0.0, None)
     );
     assert_eq!(both.before.rows, both.after.rows);
+    assert!(both.release.is_none());
     let why = trip(built(), 0, 0)
         .err()
         .expect("no answer without a train")

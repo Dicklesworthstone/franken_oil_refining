@@ -12,6 +12,7 @@ forl-assay.workspace = true
 forl-balance = { path = "../forl-balance" }
 forl-emissions.workspace = true
 forl-flowsheet = { path = "../forl-flowsheet" }
+forl-rulebook.workspace = true
 forl-thermo-bridge.workspace = true
 forl-unitops = { path = "../forl-unitops" }
 
