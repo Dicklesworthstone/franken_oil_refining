@@ -45,6 +45,7 @@ Not delivered, so BD-035 stays open:
   consumers, csv }`. `tier` is `None` for Appendix I's "— (no data)"; `rights()` gives the `SourceRights`, and
   `terms_unverified()` is the `tu` test. `health` is the first word of the status head ("active but stale" is
   `Active`, "archived/active" is `Archived`).
+- `SourceCatalog::require(digest)` refuses 915 for a request that was written for another `sources.toml`.
 - `SourceCatalog::row(&SourceId)` is the lookup; a source with no row is 508 with reason `UncataloguedSource`
   (INV-DATA-06).
 - `SourceCatalog::quarantine_capture_grants(principal, valid_from)` gives §49.3 use rule 2's default for every `tu`

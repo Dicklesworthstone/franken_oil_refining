@@ -22,6 +22,13 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicUsize, Ordering};
 
+#[path = "bd_062/fetch.rs"]
+mod fetch;
+#[path = "bd_062/reads.rs"]
+mod reads;
+#[path = "bd_062/repository.rs"]
+mod repository;
+
 // ---------------------------------------------------------------------------------------------------------------------
 // Fixtures
 // ---------------------------------------------------------------------------------------------------------------------
@@ -373,7 +380,7 @@ impl Admission {
     ) -> Result<Admitted, IngestError> {
         let permit = gate.authorize_fetch(scope)?;
         gate.admit(
-            &permit,
+            permit,
             scope,
             fetched,
             &mut Stores {
@@ -631,7 +638,7 @@ fn a_missing_input_refuses_506_and_a_tampered_blob_505() {
     let permit = gate.authorize_fetch(&scope(&who, &eia, &v)).unwrap();
     let payload = stored(
         gate.admit(
-            &permit,
+            permit,
             &scope(&who, &eia, &v),
             &fetched,
             &mut Stores {

@@ -1,7 +1,7 @@
 //! The admission pipeline (§49.4 steps 1–6; §49.3; INV-DATA-06, INV-DATA-13). The steps run in this order:
 //! 1. catalogue lookup (508 `UncataloguedSource`);
 //! 2. `use_decision(Fetch)`;
-//! 3. the fetch, which is the caller's;
+//! 3. the fetch, which is the caller's ([`crate::fetch`] runs all seven steps);
 //! 4. the terms-digest compare (514);
 //! 5. BLAKE3 of the bytes;
 //! 6. `use_decision(Retain)`;
@@ -45,8 +45,8 @@ pub struct Gatekeeper<'a> {
 }
 
 /// Proof that the catalogue and a `Fetch` decision admitted this fetch. Only [`Gatekeeper::authorize_fetch`] makes
-/// one.
-#[derive(Clone, Debug, Eq, PartialEq)]
+/// one, and [`Gatekeeper::admit`] takes it away: one permit, one payload.
+#[derive(Debug, Eq, PartialEq)]
 pub struct FetchPermit {
     source: SourceId,
     vintage: VintageId,
@@ -119,6 +119,12 @@ impl StoredPayload {
         &self.label
     }
 
+    /// The same payload with what `more` asks for, such as the terms of the mirror that it came from.
+    pub(crate) fn joined(mut self, more: &RightsLabel) -> Self {
+        self.label = RightsLabel::union([&self.label, more]);
+        self
+    }
+
     /// The fetch receipt's digest.
     pub fn receipt(&self) -> Digest32 {
         self.receipt
@@ -173,7 +179,7 @@ impl Gatekeeper<'_> {
     /// Steps 4–7 for the bytes a permitted fetch returned.
     pub fn admit(
         &self,
-        permit: &FetchPermit,
+        permit: FetchPermit,
         scope: &UseScope<'_>,
         fetched: &Fetched<'_>,
         stores: &mut Stores<'_>,

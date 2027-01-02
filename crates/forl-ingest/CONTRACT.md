@@ -1,7 +1,7 @@
 # `forl-ingest` contract
 
 Layer V (services and adapters), codename Fenceline. First slice scheduled at M0 (§48–§50; §49.4, §49.6, §49.9;
-BD-062). FORL dependencies: `forl-src`, `forl-store`, `forl-claim` (§60.3). forl-types items come through
+BD-062). FORL dependencies: `forl-src`, `forl-store`, `forl-claim`, and `forl-runtime` for the job's budget (§60.3, erratum E-M1-13). forl-types items come through
 `forl-src`'s re-exports, because §60.3 gives this crate no edge of its own to forl-types.
 
 ## Charter
@@ -10,7 +10,7 @@ This is the ingest framework every public-data family parser builds on (BD-063..
 in and typed, stamped observations come out. Nothing falls back silently: wrong catalogue, wrong digest, missing
 input, unsupported schema, corrupted identifier and lookahead each refuse with their own code (FE-06; INV-DATA-02).
 
-## API (BD-062, partial)
+## API (BD-062)
 
 - `id`: `Cell`, `IdShape` (`IdCharset`, `IdWidth`), `ExternalId`, `StrictIdError`. Identifiers are read from
   original text cells only. Scientific notation, a decimal point, digit grouping, a numeric cell, surrounding
@@ -49,11 +49,11 @@ input, unsupported schema, corrupted identifier and lookahead each refuse with t
   and recording time. The verified query below derives both and checks Analyze at the tenant-facing boundary.
 - `admit`: `Gatekeeper` (catalogue, grants, revocations), `UseScope`, `FetchPermit`, `Fetched`, `Stores`, and
   `Admitted` (`StoredPayload` or `QuarantineReceipt`), plus `read_input`. The order is: catalogue lookup (forl-src's
-  508), `use_decision(Fetch)`, the fetch (the caller's), the terms compare (forl-src's 514), BLAKE3,
+  508), `use_decision(Fetch)`, the fetch (`fetch` below, or the caller's own), the terms compare (forl-src's 514), BLAKE3,
   `use_decision(Retain)`, the stamp check, then the CAS put and the vintage record through `SourceCatalog::append_vintage`. A payload
   retained under a `QuarantineCapture` grant goes to the quarantine store only, and the pipeline ends there. Only a
   `StoredPayload` parses, reading back through CAS (forl-store's 505 tampered, 506 missing). Only a 2xx response
-  body is admitted. `StoredPayload::parse` verifies storage and syntax, but does not itself authorize Analyze.
+  body is admitted. A `FetchPermit` is taken away by `admit`: one permit, one payload. `StoredPayload::parse` verifies storage and syntax, but does not itself authorize Analyze.
 - `holdout` (BD-345, partial): the stratum-3b blind holdout (§49.8 step 3).
   - **Partitions.** `SealSalt` is secret: it has no `Clone` and its `Debug` is redacted, and only its commitment
     is public. A `PartitionRule` is either:
@@ -122,7 +122,7 @@ input, unsupported schema, corrupted identifier and lookahead each refuse with t
     `scripts/forecast/compare_time_stamp_verifiers.py` holds it to the other two over those tokens and over any number of
     changed ones: whatever it accepts, they accept with the same time.
 - `error`: `IngestError::to_refusal`. 506, 510 (`observation`, `vintage_not_observed`), 511 and 902 are raised as
-  `forl-ingest`. 505, 506 from CAS, 508 and 514 are relayed with their own raise sites, as are forl-claim's 213 and 510 `registration`. Caller defects (`Misuse`,
+  `forl-ingest`. 505, 506 from CAS, 508, 514, 903, 915 and 919 are relayed with their own raise sites, as are forl-claim's 213 and 510 `registration`. Caller defects (`Misuse`,
   `NoData`, `Stamp`) and `SealInvalid` (a seal that does not count; its family is a 3b gap) have no catalogue row and
   return `None`.
 
@@ -178,7 +178,7 @@ runner. `read_payload` revalidates the retained event, admission and receipt;
 cached success never hides a missing CAS body (506) or altered bytes (505). Reads
 continue to carry their rights and require the caller's ordinary use-grant checks.
 
-## Verified observation queries (BD-062, partial)
+## Verified observation queries (BD-062)
 
 `DurableVintageLedger::query_observations` composes the historical selection,
 affirmative-use and parser paths into one read. Its `ObservationQuery` names the
@@ -258,20 +258,46 @@ cargo test --locked -p forl-types --test ingest_capture
 cargo test --locked -p forl-ingest --test durable_vintages --test bd_062
 ```
 
-## Not yet (BD-062 stays open)
+## Fetching a source (BD-062)
 
-- The network fetch through `AccessDecl` routes, the key store (`KeyRef` only, never in logs), mirror-on-block with
-  the mirror's terms joined to the label, and the terms-page fetch.
-- The job budget (919 `job_budget_undeclared`). forl-runtime raises it and is not in this crate's §60.3 row; how it
-  is wired here is open.
-- The Tier-B repository scan (Tier-B bytes are fetched at run time and never committed).
-- Automatic capture in the network runner, streaming capture bodies and migration qualification of the provisional schema.
-- `IngestSchedule`, `SubjectRef`/`PropKey` typing, the declared revision envelope on reconstructed values, and
-  `evidence/BD-062/`.
-- The row-permutation metamorphic test. Each `PublicObservation` carries its record number, and ties break on it,
-  so the canonical digest must leave the record number out before row order can be shown not to matter.
-- `FetchPermit` is `Clone`, and forl-store accepts a second vintage record under the same id. Single-use permits
-  belong with the network fetch.
+`fetch(job, gatekeeper, keys, outside, stores)` runs §49.4's steps 1 to 6 for one payload and returns every request it
+made, also when it ends in a refusal. It asks in this order and stops at the first no:
+
+1. the job has a budget (forl-runtime's 919) and names the catalogue that is loaded (forl-src's 915);
+2. the source has a row, and a grant permits `Fetch` (508);
+3. the address is on a host that the row names, and its key is in the key store (506);
+4. the terms page hashes to the digest that the row was classified by (514). It is read before the data is asked for;
+5. the payload, from the publisher first and then from each mirror in turn (506 when nobody has it);
+6. `Gatekeeper::admit`. A mirror's own terms join the payload's label.
+
+- **Budget.** All requests of a job share its `JobBudget`: attempts (903) and time. No request may last longer than what is
+  left, and an answer that comes after the end is not kept. The end of the time has no refusal code. Cores and memory are
+  declared and not enforced here.
+- **Again.** 408, 429, 500, 502, 503, 504 and no answer at all are asked again after 2, 4, 8 … seconds, up to `tries` times.
+  Everything else is a last word. None of it changes the source's health, which is BD-316's.
+- **Redirects** are an answer and are not followed, because they may lead to a host that the row does not name. A job gives
+  the final address.
+- **Keys.** An address has the word `{key}` where the key goes, and so has everything that is written down. `KeyStore` is a
+  folder with one file for each key, which only its owner may read: `SRC:EIA-01` is the file `SRC+EIA-01`. Only the
+  publisher gets the key. An answer that repeats it is refused (506), because it would carry it into the store.
+- **Mirrors** are https, and the receipt names the one that answered. When the publisher answers later with other bytes, both
+  payloads stay, and the publisher's is the one that is read if it is recorded with `superseding`.
+- **The world** is behind the trait `Outside`. `Curl` is the real one: it runs the machine's `curl`, hands it the address
+  through its standard input, and does not read the user's `.curlrc`. FORL links no HTTP or TLS crate for this.
+
+`canonical_digest` is one digest for what a read says, without the record numbers, so the order of a file's rows does not
+change it. `IngestSchedule` holds when a source is expected next; BD-316 watches it.
+
+`scripts/e2e/bd_062_ingest_framework.sh OUT` runs `examples/ingest_run.rs` against a server on this machine, with real
+files and real refusals. `tests/bd_062/repository.rs` looks for archived bytes of a source that is not of tier A among the
+repository's files, by length and digest. It does not see an excerpt, nor a file that nobody archived.
+
+## Not yet
+
+- A job on a runtime: `fetch` blocks its thread. Its memory holds the whole payload.
+- Migration qualification of the provisional capture schema, and capture bodies as streams.
+- `SubjectRef` and `PropKey` as types, and the declared bound on later revisions of a reconstructed value.
+- forl-store accepts a second vintage record under the same id. `VintageLedger::record` refuses it when the bytes differ.
 
 ## Sealing a family (RC-20.1)
 
@@ -343,6 +369,8 @@ families = [
   { name = "root", paths = ["src/lib.rs"] },
   { name = "parse", paths = ["src/error.rs", "src/id.rs", "src/table.rs"], forbid_imports = ["ledger", "holdout"] },
   { name = "ledger", paths = ["src/admit.rs", "src/observe.rs", "src/vintage.rs"] },
+  { name = "fetch", paths = ["src/curl.rs", "src/fetch.rs", "src/keys.rs"], forbid_imports = ["durable", "holdout", "forecast", "log"] },
+  { name = "schedule", paths = ["src/schedule.rs"], forbid_imports = ["ledger", "fetch", "durable", "holdout", "forecast", "log"] },
   { name = "durable", paths = ["src/durable.rs", "src/durable/**/*.rs"] },
   { name = "holdout", paths = ["src/holdout.rs"] },
   { name = "log", paths = ["src/log.rs"], forbid_imports = ["ledger", "durable", "holdout", "forecast"] },

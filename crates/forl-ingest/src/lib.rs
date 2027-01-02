@@ -1,7 +1,7 @@
 //! `forl-ingest` (V, M0; Fenceline): the ingest framework every public-data family parser builds on (BD-062; §49.4,
 //! §49.6, §49.9; FE-02, FE-05, FE-06, FE-37).
 //!
-//! Implemented (BD-062, partial):
+//! - the fetch run: terms page, publisher and mirrors, on the job's declared budget (919), with the key out of sight;
 //! - strict-string identifiers (511);
 //! - schema-versioned RFC 4180 tables (902), with no fallback parser;
 //! - payload vintages bound to release evidence by digest, with republication and correction;
@@ -18,19 +18,22 @@
 //! - the stratum-3b holdout seal (BD-345): listed and sealed-hash partitions, custody and authoring stores, the
 //!   authoring view with its leakage probe, gap reports and the two-TSA validity rule.
 //!
-//! Not yet: the network fetch with keys and mirrors, the job budget (919), the Tier-B repository scan,
-//! and `IngestSchedule`. `CONTRACT.md` has the detail.
+//! `CONTRACT.md` has the detail.
 #![forbid(unsafe_code)]
 
 mod admit;
+mod curl;
 mod durable;
 mod error;
+mod fetch;
 mod forecast_ledger;
 mod holdout;
 mod id;
+mod keys;
 mod log;
 mod observe;
 mod rfc3161;
+mod schedule;
 mod table;
 mod vintage;
 
@@ -38,12 +41,16 @@ pub use admit::{
     Admitted, FetchPermit, Fetched, Gatekeeper, QuarantineReceipt, StoredPayload, Stores, UseScope,
     read_input,
 };
+pub use curl::Curl;
 pub use durable::{
     AnalysisUse, AnalyzedCapture, CaptureProof, DurableCapture, DurableRecorded,
     DurableVintageLedger, ObservationFields, ObservationQuery, ObservationRead,
     ObservationReadContext,
 };
 pub use error::IngestError;
+pub use fetch::{
+    Answer, Asked, Attempt, Fetch, FetchJob, Fetching, KEY, Mirror, Outside, Request, Said, fetch,
+};
 pub use forecast_ledger::{
     ForecastLedger, KeptForecast, Standing, WK0_FORECAST, Wk0Admission, Wk0Files, Wk0Forecast,
     frozen_cutoff,
@@ -55,8 +62,10 @@ pub use holdout::{
     verify_unseal,
 };
 pub use id::{Cell, ExternalId, IdCharset, IdShape, IdWidth, StrictIdError};
-pub use observe::{ObservationSpec, PublicObservation, observe};
+pub use keys::KeyStore;
+pub use observe::{ObservationSpec, PublicObservation, canonical_digest, observe};
 pub use rfc3161::{NoTimeStamp, TIME_STAMP_VERIFIER, TimeStamp, check_time_stamp};
+pub use schedule::IngestSchedule;
 pub use table::{Column, ColumnKind, ParserId, Record, Table, TableSchema};
 pub use vintage::{
     AvailabilityBasis, AvailabilityEvidence, AvailabilityInterval, ExploratoryRead, FetchReceipt,

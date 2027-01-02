@@ -353,6 +353,31 @@ impl fmt::Display for CatalogueError {
 
 impl std::error::Error for CatalogueError {}
 
+/// 915: a request was written for another `sources.toml` than the loaded one. Its rights may have been others.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct CatalogueChanged {
+    pub named: Digest32,
+    pub loaded: Digest32,
+}
+
+impl CatalogueChanged {
+    pub fn to_refusal(&self) -> Result<Refusal, RefusalAdapterError> {
+        Ok(Refusal::new(915, None, crate::RAISED_BY, self.to_string())?)
+    }
+}
+
+impl fmt::Display for CatalogueChanged {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(
+            f,
+            "the request names the source catalogue {}, and {} is loaded",
+            self.named, self.loaded
+        )
+    }
+}
+
+impl std::error::Error for CatalogueChanged {}
+
 fn inconsistent(record: &SourceRecord, detail: impl Into<String>) -> CatalogueError {
     CatalogueError::Inconsistent {
         source: record.id.clone(),
@@ -546,6 +571,18 @@ impl SourceCatalog {
     /// BLAKE3 of the `sources.toml` bytes the catalogue came from.
     pub fn content(&self) -> Digest32 {
         self.content
+    }
+
+    /// 915 unless `named` is the catalogue that is loaded.
+    pub fn require(&self, named: Digest32) -> Result<(), CatalogueChanged> {
+        if named == self.content {
+            Ok(())
+        } else {
+            Err(CatalogueChanged {
+                named,
+                loaded: self.content,
+            })
+        }
     }
 
     /// The rights classifier (`D10-v2`).

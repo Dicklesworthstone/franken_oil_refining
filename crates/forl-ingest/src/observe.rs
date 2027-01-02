@@ -11,7 +11,9 @@ use crate::id::ExternalId;
 use crate::table::{Record, Table};
 use crate::vintage::IngestVintage;
 use forl_claim::{EventObservationClass, EvidenceClass, EvidenceLane, KnowledgeState};
-use forl_src::{QuadTemporalStamp, RightsLabel, SourceId, TimeAxis, UtcInstant, VintageId};
+use forl_src::{
+    Digest32, Encoder, QuadTemporalStamp, RightsLabel, SourceId, TimeAxis, UtcInstant, VintageId,
+};
 
 /// One sourced value.
 #[derive(Clone, Debug, Eq, PartialEq)]
@@ -159,4 +161,43 @@ pub fn observe(
         (a.subject.as_str(), a.key, a.record).cmp(&(b.subject.as_str(), b.key, b.record))
     });
     Ok(out)
+}
+
+/// One digest for what a read says. It leaves the record numbers out and sorts the rest, so the same rows in another
+/// order give the same digest. A row that stands twice counts twice.
+pub fn canonical_digest(observations: &[PublicObservation]) -> Digest32 {
+    let mut rows: Vec<Vec<u8>> = observations.iter().map(without_number).collect();
+    rows.sort_unstable();
+    let mut all = Encoder::new();
+    rows.iter().for_each(|row| all.field(row));
+    Digest32::of("forl.ingest.observations.v1", &all.into_bytes())
+}
+
+fn without_number(one: &PublicObservation) -> Vec<u8> {
+    let mut out = Encoder::new();
+    for text in [
+        one.source.as_str(),
+        one.vintage.as_str(),
+        one.subject.kind(),
+        one.subject.as_str(),
+        one.key,
+        one.lane.label(),
+        one.event_class.map_or("", |class| class.as_str()),
+        &format!("{:?}", one.evidence),
+    ] {
+        out.field(text.as_bytes());
+    }
+    match &one.value {
+        KnowledgeState::Known { value, estimated } => {
+            out.field(&[1, u8::from(*estimated)]);
+            out.field(value.as_bytes());
+        }
+        KnowledgeState::Unknown => out.field(&[0]),
+        // `observe` makes none of these.
+        other => out.field(format!("{other:?}").as_bytes()),
+    }
+    out.field(&one.stamp.encode());
+    out.field(&one.rights.encode());
+    out.field(&[u8::from(one.gate_eligible)]);
+    out.into_bytes()
 }

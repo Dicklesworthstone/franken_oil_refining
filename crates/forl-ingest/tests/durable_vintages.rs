@@ -129,7 +129,7 @@ impl Harness {
         let permit = gate.authorize_fetch(&scope).unwrap();
         let admitted = gate
             .admit(
-                &permit,
+                permit,
                 &scope,
                 &Fetched {
                     receipt: &receipt,

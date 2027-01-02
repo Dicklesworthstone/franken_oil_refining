@@ -776,6 +776,7 @@ name = "forl-ingest"
 version = "0.0.0"
 dependencies = [
  "forl-claim",
+ "forl-runtime",
  "forl-src",
  "forl-store",
 ]

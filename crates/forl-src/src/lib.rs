@@ -23,8 +23,9 @@ pub use archive::{
     ArchivedFile, PartStatus, SnapshotStatus, StoreLocator, parse_utc_instant,
 };
 pub use catalogue::{
-    CATALOGUE_TIERS, CatalogueError, Consumer, Priority, RIGHT_CODES, SourceCatalog,
-    SourceCatalogRow, SourceFamily, SourceHealth, VerificationMethod, VerificationStamp,
+    CATALOGUE_TIERS, CatalogueChanged, CatalogueError, Consumer, Priority, RIGHT_CODES,
+    SourceCatalog, SourceCatalogRow, SourceFamily, SourceHealth, VerificationMethod,
+    VerificationStamp,
 };
 pub use grant::{
     ArtifactScope, ArtifactType, GrantBasis, GrantContext, GrantError, GrantSpec, Grantee,
@@ -52,11 +53,11 @@ pub use vintage::{VintageError, VintageKind};
 /// items for the same reason. `QuadTemporalStamp`, `TimeAxis` and `StampError` build the `AxisStamp` that
 /// [`SourceCatalog::append_vintage`] takes.
 pub use forl_types::{
-    AxisStamp, CaptureAvailability, CaptureAvailabilityBasis, CaptureFetch, CaptureLag,
-    CaptureProvenance, Digest32, FORECAST_LEDGER_SCHEMA, ForecastEntry, INGEST_CAPTURE_SCHEMA,
-    IngestCaptureRecord, JsonValue, QuadTemporalStamp, Refusal, RefusalAdapterError, RightsLabel,
-    SchemaId, SimDurationNs, SourceId, StampError, StoredForecast, TenantId, TimeAxis, UtcInstant,
-    VintageId,
+    AxisStamp, CalendarId, CaptureAvailability, CaptureAvailabilityBasis, CaptureFetch, CaptureLag,
+    CaptureProvenance, Digest32, Encoder, FORECAST_LEDGER_SCHEMA, ForecastEntry,
+    INGEST_CAPTURE_SCHEMA, IngestCaptureRecord, JsonValue, QuadTemporalStamp, Refusal,
+    RefusalAdapterError, RightsLabel, SchemaId, SimDurationNs, SourceId, StampError,
+    StoredForecast, TenantId, TimeAxis, UtcInstant, VintageId, WorkUnits,
 };
 
 /// The raise site forl-src's refusals carry (`raised_by` in `registries/refusals.toml`).

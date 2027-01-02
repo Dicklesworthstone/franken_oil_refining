@@ -50,6 +50,18 @@ fn ids(
 }
 
 #[test]
+fn a_request_for_another_catalogue_refuses_915() {
+    let catalogue = live();
+    assert_eq!(catalogue.require(catalogue.content()), Ok(()));
+    let other = Digest32::of_content(b"another sources.toml");
+    let changed = catalogue.require(other).unwrap_err();
+    let refusal = changed.to_refusal().unwrap();
+    assert_eq!((refusal.code().value(), refusal.exit().value()), (915, 6));
+    assert_eq!(refusal.raised_by(), "forl-src");
+    assert!(refusal.what().contains(&other.to_string()));
+}
+
+#[test]
 fn the_live_catalogue_has_242_d10v2_rows() {
     let catalogue = live();
     assert_eq!(catalogue.len(), 242);

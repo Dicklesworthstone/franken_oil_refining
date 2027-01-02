@@ -893,7 +893,8 @@ layer = "V"
 codename = "Fenceline"
 first = "M0"
 kloc_m6 = "16-22"
-deps = ["forl-src", "forl-store", "forl-claim"]
+# §60.3 erratum E-M1-13 (LEAD_INTEGRATION_LOG): `forl-runtime` for the declared budget of a fetch and its 919.
+deps = ["forl-src", "forl-store", "forl-claim", "forl-runtime"]
 
 [[crate]]
 name = "forl-crosswalk"

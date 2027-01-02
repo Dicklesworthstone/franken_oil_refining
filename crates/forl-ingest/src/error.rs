@@ -1,12 +1,13 @@
 //! Why an ingest step refused. forl-ingest raises §60.9 rows 506, 510, 511 and 902 itself. It relays 505 and 506 from
-//! forl-store, and 508 and 514 from forl-src, each with its own raise site. There is no silent fallback (INV-DATA-02):
+//! forl-store, 508, 514 and 915 from forl-src, and 903 and 919 from forl-runtime, each with its own raise site. There is no silent fallback (INV-DATA-02):
 //! wrong catalogue, wrong digest, missing input and lookahead are different codes with different owners.
 
 use crate::ParserId;
 use forl_claim::ClaimError;
+use forl_runtime::BudgetError;
 use forl_src::{
-    Refusal, RefusalAdapterError, RightsRefusal, SourceId, StampError, TermsChanged, UseRefusal,
-    UtcInstant,
+    CatalogueChanged, Refusal, RefusalAdapterError, RightsRefusal, SourceId, StampError,
+    TermsChanged, UseRefusal, UtcInstant,
 };
 use forl_store::StoreError;
 use std::fmt;
@@ -35,6 +36,11 @@ pub enum IngestError {
     /// payload does not match the release evidence it claims, or a `ReconstructedLatest` stands where only an
     /// `ObservedPayload` was knowable, or no vintage meets the read's selection mode.
     VintageNotObserved { source: SourceId, detail: String },
+    /// forl-runtime's 919 for a job without a declared budget, or its 903 for one that has used up its attempts, relayed.
+    /// The end of the declared time has no row in the catalogue of refusals.
+    Budget(BudgetError),
+    /// forl-src's 915: the job was written for another source catalogue, relayed.
+    Catalogue(CatalogueChanged),
     /// forl-src's 508 for an uncatalogued source, relayed.
     Rights(RightsRefusal),
     /// forl-src's 508 `use_grant_missing` or `use_action_not_granted`, or its 514 for grants the changed terms
@@ -75,6 +81,8 @@ impl IngestError {
             Self::VintageNotObserved { .. } => {
                 Refusal::new(510, Some("vintage_not_observed"), "forl-ingest", what)?
             }
+            Self::Budget(error) => return Ok(error.refusal().cloned()),
+            Self::Catalogue(error) => error.to_refusal()?,
             Self::Rights(error) => error.to_refusal()?,
             Self::Use(error) => error.to_refusal()?,
             Self::Terms(error) => error.to_refusal()?,
@@ -119,6 +127,8 @@ impl fmt::Display for IngestError {
                 t_dec.0, next_available.0
             ),
             Self::VintageNotObserved { source, detail } => write!(f, "{source}: {detail}"),
+            Self::Budget(error) => write!(f, "{error}"),
+            Self::Catalogue(error) => write!(f, "{error}"),
             Self::Rights(error) => write!(f, "{error}"),
             Self::Use(error) => write!(f, "{error}"),
             Self::Terms(error) => write!(f, "{error}"),

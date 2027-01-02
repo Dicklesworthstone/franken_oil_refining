@@ -4196,6 +4196,21 @@ The factorization, two dependencies and five codes differ from the plan. Erratum
 - 10,000 random histories over all seven edges lose no right on the way. [`bd_048_rights_propagation.sh`](scripts/e2e/bd_048_rights_propagation.sh) runs
   the planted leaks and the honest controls.
 
+## 154) A source is fetched under its row, its grant and its terms (BD-062)
+
+- **`forl_ingest::fetch` asks a publisher itself, and says no before it asks anybody.** It wants a declared budget (919), a job that was written for the
+  loaded catalogue (915), a grant for the source (508), an address on a host that the source's row names, and the key in the key store (506).
+- **The terms come first.** If the publisher's terms page is no longer the one that the source was classified by, the fetch is refused (514) and the data is
+  never asked for.
+- **A mirror answers when the publisher turns programs away,** and its own terms join the payload's label. A passing fault is asked again within the job's
+  attempts and time. Every request stands in the log that comes back, also after a refusal.
+- **A key stands in the address of one request and nowhere else.** Receipts, logs and errors have `{key}` in its place.
+- **FORL links no HTTP or TLS crate for it.** The transport is the machine's `curl`, and redirects are not followed.
+- `canonical_digest` is the same for the same rows in any order. `IngestSchedule` holds when a source is expected next (BD-316 will watch it).
+- A test looks through this repository for archived bytes of a source that is not of tier A, and finds none. It compares whole files and sees no excerpts.
+- `scripts/e2e/bd_062_ingest_framework.sh OUT` runs all of it against a server on the same machine, with made-up tables. No publisher was asked for
+  anything yet, no family's parser is here, and the end of a job's wall time has no refusal code of its own.
+
 ## Representative commits
 
 - [`d9b2636`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/d9b2636f20dd5d55b7abd3f12fab70e5593848a0):

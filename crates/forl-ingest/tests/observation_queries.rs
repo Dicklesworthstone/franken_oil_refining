@@ -238,7 +238,7 @@ impl Harness {
         let permit = gate.authorize_fetch(&scope).unwrap();
         let stored = gate
             .admit(
-                &permit,
+                permit,
                 &scope,
                 &Fetched {
                     receipt: &receipt,

@@ -107,7 +107,7 @@ fn main() -> Result<(), Box<dyn Error>> {
         };
         let permit = gate.authorize_fetch(&scope)?;
         let admitted = gate.admit(
-            &permit,
+            permit,
             &scope,
             &Fetched {
                 receipt: &receipt,

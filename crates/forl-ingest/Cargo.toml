@@ -1,6 +1,6 @@
 [package]
 name = "forl-ingest"
-description = "FORL Fenceline ingest framework (V, M0): strict-string ids, schema-versioned tables, payload vintages with as-known reads, and the catalogue- and grant-gated admission pipeline (BD-062, partial)"
+description = "FORL Fenceline ingest framework (V, M0): strict-string ids, schema-versioned tables, payload vintages with as-known reads, and the fetch and admission of a source under its catalogue row, grants and terms (BD-062)"
 version.workspace = true
 edition.workspace = true
 license-file.workspace = true
@@ -11,6 +11,7 @@ repository.workspace = true
 forl-src = { workspace = true }
 forl-store = { workspace = true }
 forl-claim = { workspace = true }
+forl-runtime = { workspace = true }
 
 [lints]
 workspace = true
