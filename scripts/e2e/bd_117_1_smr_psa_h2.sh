@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+# BD-117.1 end to end: methane and steam become hydrogen in tubes, a purifier cleans it, and a header deals it out to whoever needs it. First with the
+# plan's known answers, then with the tubes of a working furnace, whose steel says how hot they may get, and last in the twin.
+# The tests that carry the criteria pass, each by its name, wherever they stand.
+#
+# Usage: scripts/e2e/bd_117_1_smr_psa_h2.sh [OUT]. OUT is evidence/BD-117.1 if nothing is said. For budget, exit codes and files see named_tests.py.
+set -euo pipefail
+cd "$(dirname "$0")/../.."
+exec python3 -I scripts/e2e/named_tests.py BD-117.1 bd_117_1_smr_psa_h2 "${1:-evidence/BD-117.1}" <<'TABLE'
+forl-unitops smr fx_edr_20_shared_columns_have_exact_known_products independently_inverted_equilibrium_recovers_fx_edr_20
+forl-unitops network_smr independent_audit_rejects_planted_heat_and_molecular_extent_errors known_species_formation_offsets_give_exact_duty_and_independent_audits actual_inlet_enthalpy_sets_duty_and_bounds_are_inclusive
+forl-balance bd_057_reactions bad_formula_or_unbalanced_card_is_refused_on_load
+forl-unitops psa pressure_changes_actual_recovery_and_does_not_guarantee_requested_purity
+forl-unitops network_psa native_pressure_and_purity_refusals_are_preserved actual_product_and_tailgas_pass_independent_molecular_and_energy_audit
+forl-unitops psa_feed_pressure pressure_outside_the_curve_refuses_with_106_and_purity_with_110
+forl-unitops hydrogen_header exact_mixing_routes_real_hydrogen_and_impurities_to_multiple_consumers requests_above_nameplates_and_actual_source_overload_refuse_111 shortage_within_rated_capacity_reduces_real_delivery_without_a_refusal varied_grains_priorities_and_pressure_shortages_conserve_every_species capacities_pressure_purity_priority_and_passports_bind_identity
+forl-unitops bd_117_1 a_tube_wall_may_be_as_hot_as_its_steel_lasts_100_000_hours a_steel_is_not_asked_beyond_what_is_printed_of_it graphite_stands_on_the_scale_of_the_gases a_second_calculation_finds_the_same_carbon too_little_steam_lays_carbon_down methane_and_monoxide_agree_on_the_carbon
+forl-unitops plant_smr two_solvers_agree_on_the_equilibrium_outlet the_plant_leaves_a_little_short_of_equilibrium
+forl-archetype limits every_unit_but_mixers_and_splitters_tells_what_can_stop_it every_unit_of_a_kind_runs_on_a_card_of_the_table nothing_that_runs_is_beyond_its_limit_and_the_nearest_stands_first
+TABLE

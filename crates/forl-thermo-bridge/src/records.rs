@@ -477,6 +477,17 @@ pub fn graphite() -> HeatRecord {
     }
 }
 
+/// Free energy of graphite, joules per mole, on the scale of the gases: nothing for the elements' heat at 298.15 K, and entropy from absolute zero.
+pub fn graphite_free_energy(kelvin: f64) -> Result<f64, CaloricError> {
+    // The last number of NASA's record, which the heat does not need.
+    const ENTROPY_TERM: f64 = -7.295_824_740e1;
+    let record = graphite();
+    let first = &record.first;
+    let at_start = entropy_over_r(&first.terms, first.range_k[0]) + ENTROPY_TERM;
+    let entropy = record.entropy(kelvin)? + GAS_CONSTANT * at_start;
+    Ok(record.enthalpy(kelvin)? - kelvin * entropy)
+}
+
 /// Sulfur dioxide gas, 300 to 6000 K (Gurvich 1989).
 pub fn sulfur_dioxide() -> HeatRecord {
     HeatRecord {

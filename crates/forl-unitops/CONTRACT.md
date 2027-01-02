@@ -812,12 +812,16 @@ becomes. The temperature of the tube wall is an input. Flames, flue gas and the 
 - **Closure.** Atoms close to 1e-12 and heat to 1e-7 at every depth, because temperature is solved from the enthalpy.
 - **Refusal 106.** Reynolds numbers outside 100 to 10,000, rings wider than 0.35 of the tube, gas outside 500 to 1400 K or 1 to
   50 bar, and a feed without methane or hydrogen.
+- **Refusal 110.** `smr::limits` says what a tube bears. Its wall may be as hot as its steel lasts 100,000 hours under the hoop stress
+  of the gas, and the gas may not hold so much carbon that graphite settles out of it once reforming and shift are at rest. Both stand
+  among the limits of the kernel's output, as `tube-wall` and `carbon-activity`. What bends a tube, its weight and its starts and stops are not
+  counted, nor is a catalyst that lays down carbon earlier than equilibrium asks for.
 - **Independent solution.** `scripts/plant/furnace_reference.py` solves the same tube with SciPy and NASA's heats and writes
   `furnace_reference.tsv`; `--check` compares. Temperature, heat and flows agree within 0.3%, single pellets within 0.6%.
 
 A run of 100 steps takes about 16 ms on one core, too long for a plant's time step. `SmrCard` stays the network's model.
 
-    cargo test --locked -p forl-unitops --test plant_furnace
+    cargo test --locked -p forl-unitops --test plant_furnace --test bd_117_1
 
 ## Loaded-solvent amine contact
 

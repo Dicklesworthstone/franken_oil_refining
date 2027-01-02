@@ -48,6 +48,12 @@ pub enum ModelError {
         value: f64,
         supported: [f64; 2],
     },
+    /// More than the unit itself bears. What is asked of it has to come down, and a better model does not help.
+    BeyondEnvelope {
+        variable: &'static str,
+        value: f64,
+        supported: [f64; 2],
+    },
     /// The model's own flows differ from what the atoms and the card's reactions allow by this share of the feed.
     ModelLosesAtoms(f64),
     NoConvergence,
@@ -74,6 +80,7 @@ impl ModelError {
             | Self::Interval { .. }
             | Self::OutsideRange { .. } => Some(106),
             Self::NoConvergence => Some(107),
+            Self::BeyondEnvelope { .. } => Some(110),
             Self::ModelLosesAtoms(_) | Self::Overflow => Some(102),
             Self::Reformer(error) => error.refusal_code(),
             Self::Gas(error) => error.refusal_code(),
@@ -114,6 +121,11 @@ impl fmt::Display for ModelError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             Self::OutsideRange {
+                variable,
+                value,
+                supported: [low, high],
+            }
+            | Self::BeyondEnvelope {
                 variable,
                 value,
                 supported: [low, high],

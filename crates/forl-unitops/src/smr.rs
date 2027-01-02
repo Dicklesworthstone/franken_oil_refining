@@ -14,6 +14,7 @@
 //! generation followed by exact molecular accounting, not qualification.
 
 pub mod kinetics;
+pub mod limits;
 pub mod pellet;
 mod solve;
 pub mod tube;

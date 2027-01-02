@@ -23,6 +23,7 @@ use crate::reformer::severity::ReformerError;
 use crate::reformer::train::{
     BASE_K, Bed, BedOutlet, Flows, INLET_RANGE_K, PRESSURE_RANGE_KPA, RateLaw, run_train,
 };
+use crate::smr::limits::{Rupture, carbon_activity};
 use crate::smr::tube::{
     DIAMETER_RATIO_RANGE, Packing, REYNOLDS_RANGE, Station, Stream, Tubes, run_tubes,
 };
@@ -474,6 +475,8 @@ pub struct ReformingTubes {
     pub inlet_k: f64,
     pub inlet_pa: f64,
     pub wall_k: f64,
+    /// How long the steel of the tubes lasts.
+    pub steel: Rupture,
     pub steps: usize,
 }
 
@@ -514,7 +517,7 @@ impl ReactorModel for ReformingTubes {
     fn identity_bytes(&self) -> Vec<u8> {
         let (tubes, packing, pellet) = (&self.tubes, &self.packing, &self.packing.pellet);
         let mut record = Encoder::new();
-        record.field(b"forl.reforming-tubes.v1");
+        record.field(b"forl.reforming-tubes.v2");
         let gas = self.gas.caloric(self.inlet_k).map(|at| at.enthalpy_j);
         put(&mut record, gas.into_iter().flatten());
         put(
@@ -538,6 +541,10 @@ impl ReactorModel for ReformingTubes {
                 self.wall_k,
             ],
         );
+        put(
+            &mut record,
+            self.steel.after_100_000_h.into_iter().flatten(),
+        );
         record.field(&(self.steps as u64).to_le_bytes());
         record.into_bytes()
     }
@@ -546,8 +553,39 @@ impl ReactorModel for ReformingTubes {
         let feed = kmol_h.try_into().map_err(|_| {
             ModelError::Gas(GasError::Refused("reforming tubes take six gases".into()))
         })?;
+        let hottest = self.steel.hottest_k(self.tubes.hoop_pa(self.inlet_pa))?;
+        let wall = LimitUse::at_most(
+            "tube-wall",
+            "outer wall of the tubes (K)",
+            self.wall_k,
+            hottest,
+        );
         let stations = self.stations(feed)?;
         let last = stations[stations.len() - 1].stream;
+        // The gas changes slowly enough that every tenth place is enough.
+        let mut along_gas = stations.iter().step_by(10).map(|at| {
+            let here = Stream {
+                kmol_h: feed,
+                ..at.stream
+            };
+            carbon_activity(&self.gas, &here)
+        });
+        let most = along_gas.try_fold(0.0_f64, |most, at| at.map(|at| most.max(at)))?;
+        let carbon = LimitUse::at_most(
+            "carbon-activity",
+            "activity of carbon in the gas at rest",
+            most,
+            1.0,
+        );
+        for one in [&wall, &carbon] {
+            if !one.holds() {
+                return Err(ModelError::BeyondEnvelope {
+                    variable: one.variable,
+                    value: one.value(),
+                    supported: one.supported(),
+                });
+            }
+        }
         let along = |name, variable, of: fn(&Station) -> f64, range| {
             LimitUse::nearest(
                 Origin::ModelAssumption,
@@ -558,6 +596,8 @@ impl ReactorModel for ReformingTubes {
             )
         };
         let limits = [
+            Some(wall),
+            Some(carbon),
             along(
                 "gas-temperature",
                 "gas in the tubes (K)",

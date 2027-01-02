@@ -2967,6 +2967,15 @@ turns 98.7% of the monoxide and makes 57.5 kmol/h of hydrogen beside the 391 tha
 | Air | 3.5% oxygen left in the dry gas, as the ten tests in Detroit found on average (3.57%), and NETL's humidity |
 | Stack | 121 °C, NETL |
 
+**What holds the tubes back is their steel** (BD-117.1). At red heat a tube under pressure stretches slowly until it breaks, and tubes are bought for 100,000 hours. The gas puts a stress of 11.9 MPa into the walls of
+these. Plain HP40, whose chrome and nickel the plant's Manaurite XM has, bears that for so long up to 863 °C, and the older HK40 up to 889. Both come from
+[creep tests in Japan of up to about 100,000 hours](https://cronfa.swan.ac.uk/Record/cronfa15000/Download/0015000-16052016131955.pdf). The furnace at Kutina had its walls at 840 to 860 °C, which its engineers call severe, and was told to
+stay at 820 to 840. FORL's walls have 840 °C. That leaves 23 K, and no other limit of the tubes is as near. A hotter wall is refused (110).
+
+- **Steam keeps the catalyst clean.** With less than 0.84 of it for each carbon in the feed the gas would lay down graphite once it has come to rest. FORL's has 3.6. By the same law a furnace could run on far less steam than any does, so the
+  law alone does not say how much is wise.
+- **Not counted:** the niobium and titanium in the real steel, which make it last longer than plain HP40, and the heat that bends a tube, its weight, and every start and stop, which make it last less.
+
 **Is the stack right?** It was held against the 18 stack tests of the hydrogen plant in Detroit, each with its own hydrogen, oxygen and weather. The
 rule had been written before the first calculation in the network: at most 10%, and nearer than NETL's stack for the same hydrogen. The purge gas was
 left out, because no report says that Detroit's plant burns any.

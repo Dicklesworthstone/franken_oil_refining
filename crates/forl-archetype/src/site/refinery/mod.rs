@@ -100,6 +100,7 @@ use forl_unitops::hydrotreater::{
 use forl_unitops::psa::{PsaCard, PsaConditions, PsaPurity, PsaRecoveryCurve};
 use forl_unitops::reformer::train::{Bed, Flows, KraneFactors, RateLaw, index, molar_mass};
 use forl_unitops::separation::{FlashBinding, FlashConditions, PhaseOutlet};
+use forl_unitops::smr::limits::Rupture;
 use forl_unitops::smr::pellet::Pellet;
 use forl_unitops::smr::tube::{Packing, Tubes};
 use plant::plant;
@@ -724,6 +725,13 @@ pub fn reforming_tubes() -> ReformingTubes {
         inlet_pa: petrokemija("inlet_pressure") * 1e5,
         // The design figure, with which the test finds the tubes a seventh too eager.
         wall_k: petrokemija("skin_temperature") + 273.15,
+        // Of plain HP40, whose chrome and nickel the plant's Manaurite XM has. That steel holds niobium and titanium on top and lasts longer.
+        steel: Rupture {
+            after_100_000_h: [800, 900].map(|celsius| {
+                let stress = plant("steel/hp40", &format!("rupture_stress_{celsius}_degc"));
+                [f64::from(celsius) + 273.15, stress * 1e6]
+            }),
+        },
         steps: 100,
     }
 }

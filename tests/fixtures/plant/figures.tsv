@@ -7212,3 +7212,7 @@ polymerization/manning	inlet_temperature	200	°C, each of four reactors	measured
 polymerization/manning	pressure	390	psi above the air	measured	us-4334118	-
 polymerization/manning	light_polymer	37.10	g, olefins of less than ten carbons that go round again	measured	us-4334118	-
 polymerization/manning	light_polymer_moles	0.313	mol of the same	measured	us-4334118	-
+steel/hp40	rupture_stress_800_degc	16	MPa, breaks after 100,000 h	fitted by the authors	whittaker-2013	image 13
+steel/hp40	rupture_stress_900_degc	10	MPa, breaks after 100,000 h	fitted by the authors	whittaker-2013	image 13
+steel/hk40	rupture_stress_800_degc	23.4	MPa, breaks after 100,000 h	fitted by the authors	whittaker-2013	image 13
+steel/hk40	rupture_stress_900_degc	10.9	MPa, breaks after 100,000 h	fitted by the authors	whittaker-2013	image 13
