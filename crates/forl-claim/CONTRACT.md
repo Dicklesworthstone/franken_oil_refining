@@ -20,6 +20,7 @@ Universal epistemic envelope (`Claim<T>`, `ClaimBody<T>`, `ClaimWire`, derived `
 - `method` (BD-354; §14.10, §20.13): `TestMethodId` (a `MethodStandard` and its `EditionId`), `MethodObservableKey`, `MethodObservable`. The number of a result comes out only under its full key
   (`MethodObservable::under`), outside the method there is a reason instead of one, and `ClaimPayload::fits` keeps an estimate out of an observation and a measurement out of a forecast (208), when a claim is
   made and when one is decoded. forl-lab makes these values, and forl-contract can name them without it.
+- `rights`: `Viewer`, `InfoWall` (301), `Population`, `Answer`, `Counted`, `Tally`, `Parent::rights` (BD-048).
 - `no_launder`: `EdgeKind` (the seven edges of §7.3), `Parent`, `FixedSlots`, `CalibrationScore` (NL-8).
 
 ## Invariants
@@ -45,6 +46,22 @@ Universal epistemic envelope (`Claim<T>`, `ClaimBody<T>`, `ClaimWire`, derived `
 - A forecast that was provably there only at the cutoff or later refuses 510 `registration`, and so does one whose cutoff is not that of the frozen question. One without a scoring contract refuses 213 `scoring_contract_missing`, one that is no distribution or does not fit its contract 213 `predictive_representation_malformed`. Shares are exact decimals, so they add up to one or they do not.
 - Differs from §10.2 on purpose: the scoring rule stands in the contract alone, the segment follows from question, author and lead class, and no person is an author.
 - Not done yet (BD-049): the gym's axis with its season log, ensembles and closed families, the PIT rule, and a claim made from a registration.
+- A claim has the rights of all its inputs, along every edge, those of the transfer validation that it cites, and the tenant of its pilot. No function takes one
+  away (INV-RET-04, INV-DATA-07; BD-048). A claim of a stranger that `from_wire` takes as an `Assertion` has the label that its sender wrote: the inputs are not there to
+  be asked. Whoever lets it in has to put it behind the walls through which it came.
+- `Viewer::read` gives a claim to a reader who holds every tenant and wall of its label, and refuses 301 `info_wall` to everybody else (GRD-RET-WALL). The
+  refusal has one text for all. Whom it hides stands in `InfoWall::uncovered`, for the operator's log.
+- `Population::ask` never looks at a claim that its reader may not see, so its answer and its work are the same whether or not others have claims (§47.2). What
+  remains is one comparison for each combination of tenants and walls.
+- `Population::tally` counts over everybody. The `Tally` has the rights of every claim that was asked, those that said no included, and gives its number only to a
+  reader who holds them. `Population::count` makes a claim of what its reader may see. It refuses the data of two pilots, as every claim does.
+  Whether a tally opens tells a reader that somebody else has claims there. So it is for an auditor's question, and `ask` is for a reader's.
+- A count over nothing is no claim, because nothing would stand behind it: `count` refuses it (`parents`), to every reader in the same words, and `ask` answers 0.
+- `Claim::body`, `Tally::rights` and `InfoWall::uncovered` stay open to code in the same process, and so do the claims that `tally` shows to its
+  question. Nothing here enforces that. A reader gets what `Viewer::read`, `Tally::read`, `Population::ask` and `InfoWall::refusal` give, and no more.
+- Not done here (BD-048): who gets which `Viewer` is the warrant's to say. Whether a fit, a pack or a publication is allowed only the catalogue knows, and
+  `forl-src` is no dependency of this crate. The caller asks `RightsOps::derive` or `SourceCatalog::market_factor` with `Parent::rights`, and hands the label
+  over in `Statement::rights`. Nothing in production does that yet.
 - Empty `LaneSet` refuses at construction.
 - `ClaimId = BLAKE3("forl.claim.v1" || canonical(ClaimBody))`; wrong asserted id refuses on wire decode.
 - `ExactValue` holds only sealed integer types (`i64`, `i128`; INV-RET-14).
@@ -64,7 +81,7 @@ C0/C1 pure deterministic functions over canonical bytes and sorted sets (`BTreeS
 families = [
   { name = "root", paths = ["src/lib.rs"] },
   { name = "claim_core", paths = ["src/claim.rs", "src/entry.rs", "src/evidence.rs", "src/state.rs", "src/value.rs", "src/wire.rs"] },
-  { name = "guards", paths = ["src/no_launder.rs", "src/transfer.rs"] },
+  { name = "guards", paths = ["src/no_launder.rs", "src/rights.rs", "src/transfer.rs"] },
   { name = "forecast", paths = ["src/forecast.rs"] },
   { name = "methods", paths = ["src/method.rs"], forbid_imports = ["guards", "forecast", "information"] },
   { name = "information", paths = ["src/filtration.rs"], forbid_imports = ["claim_core", "guards"] },

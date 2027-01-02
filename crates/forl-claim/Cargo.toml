@@ -11,6 +11,11 @@ repository.workspace = true
 forl-types = { workspace = true }
 forl-qty = { workspace = true }
 
+# The catalogue of licences, for the tests and the example of BD-048 alone: a crate of layer K has no edge to S1.
+[dev-dependencies]
+forl-src = { workspace = true }
+forl-store = { workspace = true }
+
 # The exact integers of a ledger (INV-RET-14). Only forl-stream, forl-balance and forl-ledger may switch this on.
 [features]
 default = []

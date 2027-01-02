@@ -358,7 +358,8 @@ impl<T: ClaimPayload> Claim<T> {
         let mut states = vec![says.epistemic];
         states.extend(with_evidence(&entry.parents).map(|p| p.epistemic));
         let handed_on = entry.parents.iter().map(|p| &p.rights);
-        let mut rights = RightsLabel::union(handed_on.chain([&says.rights]));
+        let cited = transfer.map(TransferCitation::rights);
+        let mut rights = RightsLabel::union(handed_on.chain(cited).chain([&says.rights]));
         // Readers are held against the label (§7.6), so the pilot stands there whatever the author says.
         rights.tenants.extend(tenant.clone());
         let mut inputs: Vec<(EdgeKind, ClaimId)> =

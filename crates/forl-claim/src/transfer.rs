@@ -29,6 +29,7 @@ pub struct TransferRequest {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct TransferCitation {
     record: Digest32,
+    rights: RightsLabel,
     asked: TransferRequest,
 }
 
@@ -36,6 +37,12 @@ impl TransferCitation {
     #[must_use]
     pub const fn transfer_validation_id(&self) -> Digest32 {
         self.record
+    }
+
+    /// What the record rests on. A claim that cites it takes this over, like the rights of any input (BD-048).
+    #[must_use]
+    pub const fn rights(&self) -> &RightsLabel {
+        &self.rights
     }
 
     #[must_use]
@@ -259,6 +266,7 @@ impl TransferValidation {
         }
         Ok(TransferCitation {
             record: self.id,
+            rights: self.rights.clone(),
             asked: req.clone(),
         })
     }

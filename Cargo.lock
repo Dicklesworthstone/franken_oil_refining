@@ -713,6 +713,8 @@ name = "forl-claim"
 version = "0.0.0"
 dependencies = [
  "forl-qty",
+ "forl-src",
+ "forl-store",
  "forl-types",
 ]
 

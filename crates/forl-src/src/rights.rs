@@ -3,8 +3,9 @@
 //! Every derivation output is the union of its inputs (INV-DATA-07: monotone, no de-taint). A derivation kind adds
 //! checks and refuses; it never removes a tenant, wall, obligation or source.
 
+use crate::catalogue::{SourceCatalog, SourceFamily};
 use crate::ids::{LicenceId, NoticeId};
-use crate::licence::LicenceObligation;
+use crate::licence::{LicenceObligation, LicenceTier};
 use forl_types::{
     GuardCheck, GuardVerdict, LaneTag, LicenceObligationId, Refusal, RefusalAdapterError,
     RightsLabel, SourceId, TenantId, WallId,
@@ -182,6 +183,35 @@ impl fmt::Display for RightsRefusal {
 }
 
 impl std::error::Error for RightsRefusal {}
+
+impl SourceCatalog {
+    /// The label of a market factor fitted from these inputs: a crack, a differential, a demand curve, anything that explains
+    /// a price (§49.3 rule 6, DR-08). It is a fit, so an input with `NoFit` refuses 509. Whatever the EIA publishes stays
+    /// inside, although most of it is TIER-A: OPEN-R1-08's stricter default holds until counsel has read the terms. So does
+    /// everything that is not TIER-A (FE-09), and a factor of which any input names no source. Give the labels of what was read: in
+    /// the label of something that was put together before, nobody sees any more that a part of it named no source.
+    pub fn market_factor(&self, inputs: &[&RightsLabel]) -> Result<RightsLabel, RightsRefusal> {
+        let mut label = RightsLabel::derive(DerivationKind::Fit, inputs)?;
+        let mut open = !inputs.is_empty() && inputs.iter().all(|input| !input.sources.is_empty());
+        for source in &label.sources {
+            let row = self.row(source)?;
+            // One series of the EIA stands in another family, and `EIAG` is a group of the EPA.
+            let mut publisher = row
+                .csv("publisher")
+                .unwrap_or_default()
+                .split(|c: char| !c.is_alphanumeric());
+            let of_the_eia = row.family == SourceFamily::Eia || publisher.any(|word| word == "EIA");
+            open &= !of_the_eia && row.tier == Some(LicenceTier::TierA);
+        }
+        if !open {
+            let inside = LicenceTier::TierCInternalCalibrationOnly.implied_obligations();
+            label
+                .licences
+                .extend(inside.iter().map(LicenceObligation::id));
+        }
+        Ok(label)
+    }
+}
 
 /// What a public release presents: its lane, the licence the product itself is released under, and the notices it
 /// renders.

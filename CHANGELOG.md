@@ -4185,6 +4185,17 @@ Erratum E-M1-19 lets `forl-archetype` know `forl-rulebook`. It waits for the own
 
 The factorization, two dependencies and five codes differ from the plan. Erratum E-M1-22 waits for the owner.
 
+## 153) A reader is held to a claim's rights, and a count over walled claims leaks nothing (BD-048)
+
+- [`rights.rs`](crates/forl-claim/src/rights.rs) in forl-claim: a `Viewer` reads a claim only if it holds every tenant and wall that went into it. Everybody
+  else gets 301 `info_wall`, with the same words for all.
+- A question to a `Population` of claims is answered from those that the reader may see, and no other is looked at. A count over everybody has the rights
+  of every claim that was asked, those that said no included.
+- A market factor fitted to prices of the EIA stays internal (§49.3 rule 6, DR-08): `SourceCatalog::market_factor` in
+  [`forl-src`](crates/forl-src/src/rights.rs). Until now nothing in the code said so.
+- 10,000 random histories over all seven edges lose no right on the way. [`bd_048_rights_propagation.sh`](scripts/e2e/bd_048_rights_propagation.sh) runs
+  the planted leaks and the honest controls.
+
 ## Representative commits
 
 - [`d9b2636`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/d9b2636f20dd5d55b7abd3f12fab70e5593848a0):
