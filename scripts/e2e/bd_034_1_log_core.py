@@ -15,6 +15,7 @@ import time
 PROGRAM, SCRATCH, OUT, TRIPLE = sys.argv[1], pathlib.Path(sys.argv[2]), pathlib.Path(sys.argv[3]), sys.argv[4]
 SEGMENT = "journal.provisional"
 RECORDS = 1000
+MEGABYTES = 64
 steps, refusals, store = [], [], {}
 
 
@@ -74,8 +75,26 @@ def blobs(root):
     return sorted(p for p in (root / "cas").iterdir() if p.is_file() and not p.name.startswith("."))
 
 
+def budgeted():
+    # What may be left of a job that was not admitted or was stopped is a whole log, and in the first case an empty one.
+    none = folder("no-budget")
+    refused(1, "a writer that declares no budget", 919, 2, "", "fill", none, 10, "-")
+    need(good("check", none)[-1]["seq"] == 0, "a job without a budget wrote something")
+    small = folder("small-quota")
+    refused(1, "a commit that the disk quota does not hold", 903, 4, "", "fill", small, RECORDS, 1)
+    seen = good("check", small)[-1]
+    written = sum(path.stat().st_size for path in small.rglob("*") if path.is_file())
+    need(0 < seen["records"] < RECORDS and written <= 1 << 20 and seen["recovered"] == [], f"{written} bytes for one megabyte: {seen}")
+    return {**seen, "written_bytes": written}
+
+
 def filled():
-    acks = good("fill", folder("store"), RECORDS)
+    acks, root = [], folder("store")
+    for records in (300, 300, RECORDS - 600):
+        if acks:
+            header = good("rotate", root)[-1]
+            need((header["first_seq"], header["prev_last"]) == (acks[-1]["ack"] + 1, acks[-1]["head"]), f"another header: {header}")
+        acks += good("fill", root, records, MEGABYTES)
     need([a["ack"] for a in acks] == list(range(1, RECORDS + 1)), "an acknowledgement is missing or out of order")
     seen = good("check", SCRATCH / "store")[-1]
     need((seen["records"], seen["seq"], seen["head"]) == (RECORDS, RECORDS, acks[-1]["head"]),
@@ -83,6 +102,10 @@ def filled():
     need(seen["recovered"] == [], "a journal that nobody damaged reports a recovery")
     held = blobs(SCRATCH / "store")
     need(len(held) == RECORDS // 4, f"{len(held)} blobs for {RECORDS // 4} bodies above the inline limit")
+    need(len(list(root.glob(SEGMENT + "*"))) == 3, "the log does not have three segments")
+    whole = folder("one-segment")
+    good("fill", whole, RECORDS, MEGABYTES)
+    need(good("check", whole)[-1] == seen, "the same records in one segment have another head or root")
     store.update(state(seen))
     return {**seen, "blobs": len(held)}
 
@@ -103,16 +126,29 @@ def damaged():
     victim.unlink()
     why = refused(3, "a blob that is not there", 506, 5, "", "check", gone)
     need(victim.name[:64] in why, f"the refusal does not name the blob: {why}")
+    middle, later = f"{SEGMENT}.000001", []
+    for name, damage in (("short-segment", lambda path: path.write_bytes(path.read_bytes()[:-1])), ("other-header", lambda path: flip(path, 30))):
+        copy = folder(name, whole)
+        damage(copy / middle)
+        held = (copy / middle).read_bytes()
+        refused(3, name.replace("-", " "), 505, 8, "mid_log_corruption", "check", copy)
+        need((copy / middle).read_bytes() == held, "the refusal changed the damaged segment")
+        later.append(name)
+    lost = folder("missing-segment", whole)
+    (lost / middle).unlink()
+    why = refused(3, "a segment that is not there", 506, 5, "", "check", lost)
+    need(middle in why, f"the refusal does not name the segment: {why}")
     seen = good("check", whole)[-1]
     need(state(seen) == store, "damage to the copies reached the journal itself")
-    return {**seen, "damaged_copies": 3}
+    return {**seen, "damaged_copies": 4 + len(later)}
 
 
 def torn():
     copy = folder("torn-tail", SCRATCH / "store")
-    size = (copy / SEGMENT).stat().st_size
-    with open(copy / SEGMENT, "r+b") as f:
-        f.truncate(size - 7)
+    files = sorted(copy.glob(SEGMENT + "*"))
+    size = sum(path.stat().st_size for path in files)
+    with open(files[-1], "r+b") as f:
+        f.truncate(files[-1].stat().st_size - 7)
     seen = good("check", copy)[-1]
     need(seen["records"] == RECORDS - 1 and len(seen["recovered"]) == 1, f"no recovery of the torn record: {seen}")
     need(seen["recovered"][0]["seq"] == RECORDS, f"the recovery stands elsewhere: {seen}")
@@ -153,7 +189,7 @@ def killed():
     for turn in range(8):
         written = SCRATCH / f"killed-{turn}.jsonl"
         with open(written, "wb") as out:
-            writer = subprocess.Popen([PROGRAM, "fill", str(root), "1000000"], stdout=out, stdin=subprocess.DEVNULL)
+            writer = subprocess.Popen([PROGRAM, "fill", str(root), "1000000", "4096"], stdout=out, stdin=subprocess.DEVNULL)
             end = time.monotonic() + 60
             while written.read_bytes().count(b"\n") < 20 + 13 * turn:
                 need(writer.poll() is None and time.monotonic() < end, "the writer ended or stood still by itself")
@@ -185,11 +221,11 @@ def killed():
 
 
 failed = 0
-for number, step in ((2, filled), (3, damaged), (4, torn), (5, stale), (6, copied), (7, killed)):
+for number, step in ((1, budgeted), (2, filled), (3, damaged), (4, torn), (5, stale), (6, copied), (7, killed)):
     began = time.time()
     row = {"bead": "BD-034.1", "test": "bd_034_1_log_core", "step": number, "name": step.__name__,
            "ts_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(began)), "host": TRIPLE, "scope": "native",
-           "input": None if step in (filled, killed) else dict(store)}
+           "input": None if step in (budgeted, filled, killed) else dict(store)}
     try:
         result = step()
         row |= {"exit": 0, "output": state(result), "result": result}
@@ -201,7 +237,7 @@ for number, step in ((2, filled), (3, damaged), (4, torn), (5, stale), (6, copie
     row["seconds"] = round(time.time() - began, 2)
     steps.append(row)
     print(f"step {number}, {step.__name__}: {'wrong' if row['exit'] else 'holds'}, {row['seconds']} s", flush=True)
-    if number == 2 and failed:
+    if number <= 2 and failed:
         break
 for name, rows in (("e2e.jsonl", steps), ("refusal.jsonl", refusals)):
     (OUT / name).write_text("".join(json.dumps(row).replace(str(SCRATCH), "$SCRATCH") + "\n" for row in rows), encoding="utf-8")

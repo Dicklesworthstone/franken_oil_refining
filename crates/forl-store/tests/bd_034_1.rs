@@ -10,6 +10,10 @@ use std::{
 
 #[path = "bd_034_1/durability.rs"]
 mod durability;
+#[path = "bd_034_1/segments.rs"]
+mod segments;
+#[path = "bd_034_1/writer.rs"]
+mod writer;
 
 struct Scratch(PathBuf);
 impl Scratch {

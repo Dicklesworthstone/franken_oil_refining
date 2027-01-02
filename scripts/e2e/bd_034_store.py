@@ -56,7 +56,7 @@ def copy(name):
 def assembled():
     store = SCRATCH / "store"
     store.mkdir()
-    acks = good(LOG, "fill", store, RECORDS)
+    acks = good(LOG, "fill", store, RECORDS, 4096)
     need([a["ack"] for a in acks] == list(range(1, RECORDS + 1)), "an acknowledgement is missing or out of order")
     seen = good(LOG, "check", store)[-1]
     projected = good(SQL, "publish", store)[-1]

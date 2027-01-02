@@ -15,6 +15,7 @@ mod record;
 mod refusal;
 mod registry;
 mod repair;
+mod segments;
 mod snapshot;
 #[cfg(feature = "fsqlite")]
 mod sql;
@@ -22,6 +23,7 @@ mod steps;
 mod sweep;
 mod taint;
 mod vintage;
+mod writer;
 
 pub use bodies::{LockEvent, MIGRATION_SCHEMA, VINTAGE_SCHEMA, Vintage};
 pub use cas::{BlobStore, CasError, CasRef};
@@ -48,6 +50,7 @@ pub use steps::Step;
 pub use sweep::{SWEEP_SCHEMA, Sweep};
 pub use taint::{FieldKind, RECORD_SCHEMAS, RecordSchema, contains_secret_marker, forbidden_field};
 pub use vintage::{VintageIndex, VintageRecord};
+pub use writer::{WriteError, Writer, write_job};
 
 /// What an S1 caller needs to load a registry through this crate without its own edge to forl-registry (§60.3 gives
 /// forl-src only `types` and `store`): the installed phase, the source catalogue's schema and rows (BD-035), and the

@@ -1,6 +1,7 @@
 use crate::{
     LogRecord, StoreError,
     record::{self, LOG_DOMAIN},
+    segments::Segments,
 };
 use forl_types::Digest32;
 use std::io::{self, Read, Seek, SeekFrom, Write};
@@ -42,18 +43,14 @@ fn begins(h: &[u8; HEADER], n: usize) -> bool {
         && (n <= 12 || h[12..n] == Digest32::of(HEADER_DOMAIN, &h[4..8]).as_bytes()[..n - 12])
 }
 
-pub(crate) fn read(
-    file: &mut (impl Read + Seek),
-    path: &std::path::Path,
-    offset: u64,
-    size: u64,
-) -> Result<Frame, StoreError> {
+/// The frame at `offset` of the log, in the segment that ends at `size`.
+pub(crate) fn read(log: &mut Segments, offset: u64, size: u64) -> Result<Frame, StoreError> {
     let remaining = size.saturating_sub(offset);
     let n = remaining.min(HEADER as u64) as usize;
     let mut h = [0u8; HEADER];
-    file.seek(SeekFrom::Start(offset))
-        .and_then(|_| file.read_exact(&mut h[..n]))
-        .map_err(|e| StoreError::io(path, e))?;
+    log.seek(SeekFrom::Start(offset))
+        .and_then(|_| log.read_exact(&mut h[..n]))
+        .map_err(|e| log.error(e))?;
     if !begins(&h, n) {
         // The block that holds the header, or its end, was never written: a beginning, and from there zeros to the
         // end of the file. No frame is longer than this, so what has more of them is damage. Fewer may still cover several
@@ -64,8 +61,7 @@ pub(crate) fn read(
             return Err(StoreError::Corrupt { offset });
         }
         let mut rest = vec![0; remaining as usize - n];
-        file.read_exact(&mut rest)
-            .map_err(|e| StoreError::io(path, e))?;
+        log.read_exact(&mut rest).map_err(|e| log.error(e))?;
         if rest.iter().any(|byte| *byte != 0) {
             return Err(StoreError::Corrupt { offset });
         }
@@ -78,9 +74,9 @@ pub(crate) fn read(
     }
     let mut payload = vec![0; len];
     let mut hash = [0u8; 32];
-    file.read_exact(&mut payload)
-        .and_then(|_| file.read_exact(&mut hash))
-        .map_err(|e| StoreError::io(path, e))?;
+    log.read_exact(&mut payload)
+        .and_then(|_| log.read_exact(&mut hash))
+        .map_err(|e| log.error(e))?;
     let digest = Digest32::from_bytes(hash);
     if Digest32::of(LOG_DOMAIN, &payload) != digest {
         // One digest in 2^64 ends in eight zeros. The end of the log's last frame was never written.
@@ -102,17 +98,15 @@ pub(crate) fn read(
 // may hold a copy of another journal's frames. The body counts as its own only if it
 // ends where the frame's length ends the record, so a false length hides nothing.
 pub(crate) fn check_tail(
-    file: &mut (impl Read + Seek),
-    path: &std::path::Path,
+    log: &mut Segments,
     offset: u64,
     size: u64,
     next_seq: u64,
 ) -> Result<(), StoreError> {
-    file.seek(SeekFrom::Start(offset))
-        .map_err(|e| StoreError::io(path, e))?;
     let mut tail = vec![0; (size - offset) as usize];
-    file.read_exact(&mut tail)
-        .map_err(|e| StoreError::io(path, e))?;
+    log.seek(SeekFrom::Start(offset))
+        .and_then(|_| log.read_exact(&mut tail))
+        .map_err(|e| log.error(e))?;
     let own = tail
         .get(HEADER..)
         .and_then(record::inline_body)

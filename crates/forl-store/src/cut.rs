@@ -90,6 +90,34 @@ impl CoupledEvent {
     }
 }
 
+/// The record of one event of a coupled operation: `payload` and its schema in an envelope that says what it belongs to.
+pub(crate) fn envelope(
+    log: &LogId,
+    operation: Digest32,
+    event: &CoupledEvent,
+    mut meta: Metadata,
+    payload: &[u8],
+) -> Result<(Metadata, Vec<u8>), StoreError> {
+    let mut e = Encoder::new();
+    e.field(log.as_str().as_bytes());
+    e.field(operation.as_bytes());
+    e.field(&[event.role()]);
+    if let CoupledEvent::Effect {
+        authorization,
+        reservation,
+        token_spend,
+    } = event
+    {
+        for reference in [authorization, reservation, token_spend] {
+            reference.encode(&mut e);
+        }
+    }
+    e.field(meta.schema.as_str().as_bytes());
+    e.field(payload);
+    meta.schema = SchemaId::parse(EVENT).map_err(StoreError::Id)?;
+    Ok((meta, e.into_bytes()))
+}
+
 impl Journal {
     /// Journal an authority event with its original payload using normal CAS and fsync.
     /// The caller supplies one operation identity shared by all four records.
@@ -99,27 +127,11 @@ impl Journal {
         log: &LogId,
         operation: Digest32,
         event: &CoupledEvent,
-        mut meta: Metadata,
+        meta: Metadata,
         payload: &[u8],
     ) -> Result<CutRecordRef, StoreError> {
-        let mut e = Encoder::new();
-        e.field(log.as_str().as_bytes());
-        e.field(operation.as_bytes());
-        e.field(&[event.role()]);
-        if let CoupledEvent::Effect {
-            authorization,
-            reservation,
-            token_spend,
-        } = event
-        {
-            for reference in [authorization, reservation, token_spend] {
-                reference.encode(&mut e);
-            }
-        }
-        e.field(meta.schema.as_str().as_bytes());
-        e.field(payload);
-        meta.schema = SchemaId::parse(EVENT).map_err(StoreError::Id)?;
-        let anchor = self.append(expected, meta, &e.into_bytes())?;
+        let (meta, bytes) = envelope(log, operation, event, meta, payload)?;
+        let anchor = self.append(expected, meta, &bytes)?;
         Ok(CutRecordRef {
             log: log.clone(),
             anchor,

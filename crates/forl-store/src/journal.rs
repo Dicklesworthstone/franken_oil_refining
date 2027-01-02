@@ -3,16 +3,15 @@ use crate::{
     frame::{self, Frame, HEADER, MAX_RECORD},
     record::{self, LOG_DOMAIN},
     repair::Repair,
+    segments::{self, SEGMENT, Segments},
     steps::{Step, Steps},
 };
 use forl_types::Digest32;
 use std::{
-    fs::{File, OpenOptions},
+    fs::OpenOptions,
     io::{Read, Seek, SeekFrom, Write},
     path::{Path, PathBuf},
 };
-
-pub(crate) const SEGMENT: &str = "journal.provisional";
 
 #[derive(Clone, Copy)]
 pub(crate) struct Position {
@@ -21,7 +20,7 @@ pub(crate) struct Position {
     pub(crate) digest: Digest32,
 }
 
-/// A single-segment provisional log. The OS holds the writer lock until drop.
+/// The provisional log, for its one writer. The OS holds the writer lock until drop.
 ///
 /// Nothing outside this crate can change a committed record: a read hands out a copy, and the positions of the
 /// records are private (INV-STORE-01). A correction is a new record.
@@ -33,8 +32,9 @@ pub(crate) struct Position {
 /// ```
 pub struct Journal {
     pub(crate) root: PathBuf,
-    path: PathBuf,
-    file: File,
+    log: Segments,
+    /// Where the next record goes.
+    tail: u64,
     blobs: BlobStore,
     pub(crate) records: Vec<Position>,
     poisoned: bool,
@@ -63,9 +63,15 @@ impl Journal {
 
     fn acquire(root: &Path, create: bool, steps: Steps) -> Result<Self, StoreError> {
         let path = root.join(SEGMENT);
-        let file = OpenOptions::new()
-            .read(true)
-            .write(true)
+        let mut how = OpenOptions::new();
+        how.read(true).write(true);
+        if create && segments::later(root)? > 0 {
+            return Err(StoreError::Invalid(
+                "the folder holds segments of another journal",
+            ));
+        }
+        let file = how
+            .clone()
             .create_new(create)
             .open(&path)
             .map_err(|source| {
@@ -80,12 +86,14 @@ impl Journal {
             })?;
         file.try_lock()
             .map_err(|e| StoreError::io(&path, e.into()))?;
+        let mut log = Segments::one(path, file);
+        log.join(root, &how)?;
         // This syncs `root`, and with it the name of a segment that was created just now.
         let blobs = BlobStore::open_with(root, steps.clone())?;
         let mut journal = Self {
             root: root.to_owned(),
-            path,
-            file,
+            log,
+            tail: 0,
             blobs,
             records: Vec::new(),
             poisoned: false,
@@ -112,10 +120,6 @@ impl Journal {
             })
     }
 
-    fn end(&self) -> u64 {
-        self.records.last().map_or(0, |r| r.end)
-    }
-
     pub fn blobs(&self) -> &BlobStore {
         &self.blobs
     }
@@ -127,7 +131,7 @@ impl Journal {
             return Err(StoreError::ReopenRequired);
         }
         let expected = self.head();
-        crate::snapshot::copy_snapshot(&mut self.file, &self.root, expected, dest, &self.steps)?;
+        crate::snapshot::copy_snapshot(&mut self.log, &self.root, expected, dest, &self.steps)?;
         Ok(expected)
     }
 
@@ -164,14 +168,47 @@ impl Journal {
         }
     }
 
-    /// Segment header describing this provisional segment (segment 0, first_seq 1, genesis prev).
+    /// The header of the segment that is written now.
     pub fn segment_header(&self) -> crate::SegmentHeader {
-        crate::SegmentHeader {
-            segment: 0,
-            first_seq: 1,
-            prev_last: Anchor::genesis().head,
-            codec: crate::SegmentHeader::PROVISIONAL_CODEC_V1,
+        let from = self.log.last_from();
+        let before = self.records.partition_point(|record| record.start < from);
+        let head = match before.checked_sub(1) {
+            None => Anchor::genesis(),
+            Some(last) => Anchor {
+                seq: before as u64,
+                head: self.records[last].digest,
+            },
+        };
+        segments::header(self.log.count() as u32 - 1, head)
+    }
+
+    /// Begin a new segment and return its header. The files before it are never written again. A segment without a record
+    /// is not ended, so a second call in a row changes nothing. §62.3 gives no size, so whoever owns the log says when.
+    pub fn rotate(&mut self) -> Result<crate::SegmentHeader, StoreError> {
+        if self.poisoned {
+            return Err(StoreError::ReopenRequired);
         }
+        let last = self.records.last();
+        if last.is_some_and(|record| record.start >= self.log.last_from()) {
+            // If this fails, only reopening tells whether the new file has its name.
+            self.poisoned = true;
+            self.tail = self.log.add(&self.root, self.head(), &self.steps)?;
+            self.poisoned = false;
+        }
+        Ok(self.segment_header())
+    }
+
+    /// How many bytes [`Self::append`] writes for this record: its frame, and its body if that becomes a blob. A blob that
+    /// is there already is counted as a new one.
+    pub(crate) fn size_of(&self, meta: &Metadata, bytes: &[u8]) -> u64 {
+        let (body, blob) = if bytes.len() <= INLINE_LIMIT {
+            (Body::Inline(bytes.to_vec()), 0)
+        } else {
+            (Body::Cas(crate::CasRef::for_bytes(bytes)), bytes.len())
+        };
+        let meta = meta.clone();
+        let record = record::encode(0, Anchor::genesis().head, &Entry::Data { meta, body });
+        (HEADER + record.len() + 32 + blob) as u64
     }
 
     pub fn append(
@@ -224,21 +261,22 @@ impl Journal {
             ));
         }
         let digest = Digest32::of(LOG_DOMAIN, &bytes);
-        let start = self.end();
+        let start = self.tail;
         let end = start
             .checked_add((HEADER + bytes.len() + 32) as u64)
             .ok_or(StoreError::Invalid("file offset overflow"))?;
         self.poisoned = true;
-        self.file
+        self.log
             .seek(SeekFrom::Start(start))
             .and_then(|_| {
                 self.steps.after(Step::RecordWritten, || {
-                    frame::write(&mut self.file, &bytes, digest)
+                    frame::write(&mut self.log, &bytes, digest)
                 })
             })
-            .and_then(|()| self.steps.sync(Step::LogSynced, &self.file))
-            .map_err(|e| StoreError::io(&self.path, e))?;
+            .map_err(|e| self.log.error(e))?;
+        self.log.sync(&self.steps)?;
         self.records.push(Position { start, end, digest });
+        self.tail = end;
         self.poisoned = false;
         Ok(Anchor { seq, head: digest })
     }
@@ -252,32 +290,19 @@ impl Journal {
         let Some(&pos) = self.records.get(i) else {
             return Ok(None);
         };
-        let size = self.file_size()?;
-        let record = self.read_position(seq, pos, size)?;
+        let record = self.read_position(seq, pos)?;
         if let Entry::Data { meta, body } = &record.entry {
             bodies::verified(&self.blobs, &meta.schema, body)?;
         }
         Ok(Some(record))
     }
 
-    fn file_size(&self) -> Result<u64, StoreError> {
-        self.file
-            .metadata()
-            .map(|stat| stat.len())
-            .map_err(|e| StoreError::io(&self.path, e))
-    }
-
-    fn read_position(
-        &mut self,
-        seq: u64,
-        pos: Position,
-        size: u64,
-    ) -> Result<LogRecord, StoreError> {
-        let frame =
-            frame::read(&mut self.file, &self.path, pos.start, size).map_err(|e| match e {
-                StoreError::Corrupt { .. } => StoreError::RecordMismatch { seq },
-                other => other,
-            })?;
+    fn read_position(&mut self, seq: u64, pos: Position) -> Result<LogRecord, StoreError> {
+        let size = self.log.end_at(pos.start)?;
+        let frame = frame::read(&mut self.log, pos.start, size).map_err(|e| match e {
+            StoreError::Corrupt { .. } => StoreError::RecordMismatch { seq },
+            other => other,
+        })?;
         let Frame::Record(record, end) = frame else {
             return Err(StoreError::RecordMismatch { seq });
         };
@@ -375,11 +400,10 @@ impl Journal {
                 actual: after,
             });
         }
-        let size = self.file_size()?;
         // Both sequences were checked against `self.records`, so they fit in usize.
         for i in after.seq as usize..through.seq as usize {
             let pos = self.records[i];
-            let record = self.read_position(i as u64 + 1, pos, size)?;
+            let record = self.read_position(i as u64 + 1, pos)?;
             visit(&self.blobs, record)?;
         }
         Ok(())
@@ -387,58 +411,63 @@ impl Journal {
 
     /// Put the log's last record on the disk for certain. The writer before this one may have written it and then
     /// failed to sync it. A system may count such pages as written, and a second sync would then succeed and do
-    /// nothing, so the same bytes are written once more. Every earlier record was synced before its successor.
+    /// nothing, so the same bytes are written once more. Every earlier record was synced before its successor, and every
+    /// earlier segment before the next one began.
     fn settle(&mut self) -> Result<(), StoreError> {
-        let written = match self.records.last() {
-            None => Ok(()),
-            Some(&Position { start, end, .. }) => {
-                let mut frame = vec![0; (end - start) as usize];
-                self.file
-                    .seek(SeekFrom::Start(start))
-                    .and_then(|_| self.file.read_exact(&mut frame))
-                    .and_then(|()| self.file.seek(SeekFrom::Start(start)))
-                    .and_then(|_| {
-                        self.steps
-                            .after(Step::RecordWritten, || self.file.write_all(&frame))
-                    })
-            }
-        };
-        written
-            .and_then(|()| self.steps.sync(Step::LogSynced, &self.file))
-            .map_err(|e| StoreError::io(&self.path, e))
+        let last = self.records.last();
+        if let Some(&Position { start, end, .. }) =
+            last.filter(|record| record.start >= self.log.last_from())
+        {
+            let mut frame = vec![0; (end - start) as usize];
+            self.log
+                .seek(SeekFrom::Start(start))
+                .and_then(|_| self.log.read_exact(&mut frame))
+                .and_then(|()| self.log.seek(SeekFrom::Start(start)))
+                .and_then(|_| {
+                    self.steps
+                        .after(Step::RecordWritten, || self.log.write_all(&frame))
+                })
+                .map_err(|e| self.log.error(e))?;
+        }
+        self.log.sync(&self.steps)
     }
 
     fn replay(&mut self) -> Result<(), StoreError> {
-        let size = self
-            .file
-            .metadata()
-            .map_err(|e| StoreError::io(&self.path, e))?
-            .len();
+        let size = self.log.size()?;
         let pending = Repair::load(&self.root)?;
-        while self.end() < size {
-            let start = self.end();
-            let previous = self.head();
-            match frame::read(&mut self.file, &self.path, start, size)? {
-                Frame::Record(record, end) => {
-                    if record.anchor.seq != previous.seq + 1 || record.prev != previous.head {
+        for segment in 0..self.log.count() {
+            self.tail = self.log.begin(segment, self.head())?;
+            let stop = self.log.end_of(segment)?;
+            while self.tail < stop {
+                let start = self.tail;
+                let previous = self.head();
+                match frame::read(&mut self.log, start, stop)? {
+                    Frame::Record(record, end) => {
+                        if record.anchor.seq != previous.seq + 1 || record.prev != previous.head {
+                            return Err(StoreError::Corrupt { offset: start });
+                        }
+                        self.records.push(Position {
+                            start,
+                            end,
+                            digest: record.anchor.head,
+                        });
+                        self.tail = end;
+                    }
+                    // A segment was whole when the next one began.
+                    Frame::Partial if segment + 1 < self.log.count() => {
                         return Err(StoreError::Corrupt { offset: start });
                     }
-                    self.records.push(Position {
-                        start,
-                        end,
-                        digest: record.anchor.head,
-                    });
-                }
-                Frame::Partial => {
-                    frame::check_tail(&mut self.file, &self.path, start, size, previous.seq + 1)?;
-                    break;
+                    Frame::Partial => {
+                        frame::check_tail(&mut self.log, start, stop, previous.seq + 1)?;
+                        break;
+                    }
                 }
             }
         }
 
         // Nothing has been written yet: a log that ends before its checkpoint is refused as it stands.
         self.check_checkpoint()?;
-        let start = self.end();
+        let start = self.tail;
         let repair = match pending {
             Some(r) if self.head() == r.prev && start == r.start => r,
             Some(r) => {
@@ -472,10 +501,7 @@ impl Journal {
             }
             None => return self.settle(),
         };
-        self.file
-            .set_len(start)
-            .and_then(|()| self.steps.sync(Step::LogSynced, &self.file))
-            .map_err(|e| StoreError::io(&self.path, e))?;
+        self.log.cut(start, &self.steps)?;
         self.append_entry(&Entry::RecoveredTail {
             discarded_bytes: repair.lost,
         })?;

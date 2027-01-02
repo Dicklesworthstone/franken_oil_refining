@@ -2,7 +2,7 @@
 
 ## Charter
 
-The provisional §62.3 journal accepts a typed schema identifier, time stamp, rights label, optional correction sequence and body bytes. The caller supplies an existing durable local directory on a filesystem supporting file locks, hard links and directory fsync. The store holds an exclusive OS lock on the segment until the handle is dropped.
+The provisional §62.3 journal accepts a typed schema identifier, time stamp, rights label, optional correction sequence and body bytes. The caller supplies an existing durable local directory on a filesystem supporting file locks, hard links and directory fsync. The store holds an exclusive OS lock on the first segment until the handle is dropped.
 
 ## At a glance (BD-034)
 
@@ -14,7 +14,7 @@ The provisional §62.3 journal accepts a typed schema identifier, time stamp, ri
 |---|---|---|---|
 | 502 `stale_anchor` | the head moved after the writer read it, a projection or a copy is of another log, a coupled cut lacks a record it depends on | 6 | read the anchor again |
 | 505 `digest_mismatch` | a record, a blob or the checkpoint is not what its digest says; subcase `mid_log_corruption` when a log is opened | 8 | supply the bytes; for the log, restore a verified backup |
-| 506 `input_missing_or_unreadable` | the log, a blob or an installed registry's file is not there or cannot be read | 5 | supply it |
+| 506 `input_missing_or_unreadable` | the log, one of its segments, a blob or an installed registry's file is not there or cannot be read | 5 | supply it |
 
 | Invariant | Held by |
 |---|---|
@@ -29,13 +29,17 @@ The provisional §62.3 journal accepts a typed schema identifier, time stamp, ri
 
 `Journal::create` creates a new journal. `Journal::open` requires an existing segment and verifies the chain from genesis. `append` checks the expected head and returns the next sequence and digest after log fsync. It stores up to 4 KiB inline. Larger bodies go to a domain-separated BLAKE3 CAS. Publication uses a synced temporary file, an atomic no-replace hard link to the digest name and a directory fsync. A record that cites a blob from inside its body (a vintage, a migration) is written only after the store has read that blob back and synced it and its directory itself. A failed log write or fsync requires reopening to resolve its outcome. Corrections append new records citing an earlier sequence.
 
+`Journal::rotate` begins a new segment: the file `journal.provisional.000001` and so on, beside the first one. It begins with a `SegmentHeader`, which holds its number, the sequence of its first record and the digest of the record before it, and with the header's digest. The header's file is synced before it gets its name. The chain goes on across segments, and neither a record nor the MMR root depends on where one ended. A place in the log, as 505 names it, counts through all files. `open` holds every header against the records before it. A segment that ends in the middle of a record is damage (505) unless it is the last one, and a missing segment with a later one behind it is a missing input (506). If the last ones are missing, only a published checkpoint shows it. §62.3 gives no size for a segment, so nothing rotates by itself. A copy of a log is always one segment.
+
+`write_job` runs the writer as a job in `StoreRegion`, with the capabilities of that row (§58.4). A job without a `JobBudget` is refused (919). Each commit is charged for its bytes against the quota of `$BIG_SCRATCH` before one of them is written, and refused if they do not fit (903). Both refusals are `forl-runtime`'s. A commit is an open obligation until the log has acknowledged it. Nothing in it waits, so a cancellation is heard before it, and then nothing was written, or after it, and then the record is there with its digest. A job that was cancelled gives no result, so whoever asks for the same commit again reads the log first. `Journal`'s own functions do the same work without a job, for callers that have no runtime; nothing makes them use one.
+
 `read` checks frame integrity against the indexed digest and verifies every blob that the record rests on: the one that holds its body, and the one that a vintage or a migration cites, also inside a coupled event. CAS byte and length mismatches return 505. Absent or unreadable blobs return 506 with the expected digest. A stale head returns 502. Recovery refuses complete corrupt frames with 505 and preserves the observed bytes. It truncates a partial final frame and appends a hash-chained recovery record with the discarded length. A final frame is partial when it is cut short, and also when the file already has its full length and the rest of the frame is zeros: a file system may keep a new length without the bytes. Zeros longer than the longest frame, zeros in the middle of a frame, and a complete final frame with any other wrong byte refuse with 505, because they cannot be told from damage to an acknowledged record. A synced repair intent makes the event recoverable even if the process stops during truncation. A frame that lies inside the torn record's own body, such as a copy of another journal, is no successor and does not block the repair. `open` writes the bytes of the last record once more and syncs them before it returns: the writer before may have failed to sync that record, and a system may count such pages as written although they never reached the disk.
 
 An interrupted CAS put can leave a temporary file, and a commit that ends before its record leaves a whole blob that no record names. `Journal::sweep_blobs` removes the temporary files, after a record of schema `SWEEP_SCHEMA` with their number, their bytes and the number of unnamed blobs is acknowledged. A put holds a lock on its file, so a sweep leaves the file of a writer at work alone, also of another process. It names the whole blobs that no record reaches and removes none of them, since the records of other crates are opaque here. If there is nothing to remove, it records nothing.
 
 Every sync of this crate goes through `src/steps.rs`, and the tests hold the order of the syncs of each operation to it.
 
-`publish_checkpoint` writes the current head, the Merkle root over all records and an optional projection digest to a file beside the segment, by a synced temporary file and a rename. `open` holds that file against the records it has verified before it writes anything. A log that ends before its checkpoint, or holds other records there, refuses with 505, as does a damaged checkpoint file: a chain alone cannot show that its end is missing. The caller decides how often to publish. A journal without the file opens as before, so a lost checkpoint file is not noticed.
+`publish_checkpoint` writes the current head, the Merkle root over all records and an optional projection digest to a file beside the segments, by a synced temporary file and a rename. `open` holds that file against the records it has verified before it writes anything. A log that ends before its checkpoint, or holds other records there, refuses with 505, as does a damaged checkpoint file: a chain alone cannot show that its end is missing. The caller decides how often to publish. A journal without the file opens as before, so a lost checkpoint file is not noticed.
 
 `Journal::project_as_of` rebuilds a caller-owned projection up to a retained sequence and digest. It delivers data events in sequence order only when both the availability and recording cutoffs include them. It verifies each visited frame and resolves visible CAS bodies before delivering their bytes. A projector receives the schema, rights label, temporal stamp and correction target to apply its own domain rules. Time-axis and world mismatches retain the typed 109 refusal.
 
@@ -43,7 +47,7 @@ Every sync of this crate goes through `src/steps.rs`, and the tests hold the ord
 
 No bytes that hold a private key in PEM armour or one of FORL's own secret markers enter a record or a blob (INV-STORE-03): the scan runs before anything is written. `RECORD_SCHEMAS` lists the fields of every record this store writes, and `forbidden_field` finds a field named like a secret (INV-STORE-03) or like the time on the wall, a trace or a host (INV-STORE-04). The test `taint_lint` holds the list to what the codecs write.
 
-Record identities derive exclusively from the canonical fields, sequence and previous digest. The writer never samples wall time or host identity to derive a record digest. The caller-supplied stamp is recorded. The provisional single-segment framing bounds encoded record metadata and inline payload together at 8 MiB. Blob reads and puts operate on in-memory byte slices.
+Record identities derive exclusively from the canonical fields, sequence and previous digest. The writer never samples wall time or host identity to derive a record digest. The caller-supplied stamp is recorded. The provisional framing bounds encoded record metadata and inline payload together at 8 MiB. Blob reads and puts operate on in-memory byte slices.
 
 `StoreError::to_refusal` and `CasError::to_refusal` expose catalogue-backed outcomes
 with the registered code, subcase, exit, remedy and original diagnostics. Relayed
@@ -56,7 +60,7 @@ Inconsistent carried type-error metadata returns an adapter error.
 
 `Journal::verify_snapshot` opens an offline segment read-only under a shared lock, checks the full sequence and hash chain against a caller-retained anchor and verifies the bytes of every reachable blob: each large body, and each blob that a vintage or a migration cites, also inside a coupled event. Verification preserves partial tails for inspection. A valid chain with a different head returns 502.
 
-`Journal::backup_to` copies the locked live segment and its reachable blobs into an existing durable directory and returns the verified head. Retain that anchor independently. `Journal::restore_verified` opens an offline backup read-only and publishes a writable copy in a separate directory. Both operations verify the copied chain and destination CAS bytes before publishing the segment. They refuse to replace an existing segment, and refuse a directory that holds the checkpoint of another journal. The records of other crates are opaque here, so a blob that only such a record or a manifest outside the log names is not copied (the blobs of `forl-ingest`'s holdout seal are of that kind), and neither is the checkpoint file. An interruption before publication can leave staging bytes and durable CAS objects, and a retry can reuse the directory. After a publication error, verify any visible segment against the expected anchor before treating it as a completed copy.
+`Journal::backup_to` copies the locked live log and its reachable blobs into an existing durable directory and returns the verified head. Retain that anchor independently. `Journal::restore_verified` opens an offline backup read-only and publishes a writable copy in a separate directory. Both operations verify the copied chain and destination CAS bytes before publishing the segment. They refuse to replace an existing segment, and refuse a directory that holds the checkpoint or a later segment of another journal. The records of other crates are opaque here, so a blob that only such a record or a manifest outside the log names is not copied (the blobs of `forl-ingest`'s holdout seal are of that kind), and neither is the checkpoint file. An interruption before publication can leave staging bytes and durable CAS objects, and a retry can reuse the directory. After a publication error, verify any visible segment against the expected anchor before treating it as a completed copy.
 
 ## Consistent cuts of coupled journals
 
@@ -176,14 +180,14 @@ The projection operations on `Journal`:
 
 ## Budget and remaining scope
 
-This is a partial BD-034.1 delivery. Segment rotation, signed checkpoints, the collection of whole blobs that no record names, the `kind` of a record and the media type of a blob (§62.3) and runtime-region admission remain open. BD-034.2 owns vintages, schema migration locking and fsqlite projections; of its scope the evidence from both build hosts is open. Registry qualification remains open under ADR-017. The §60.3 budget is 8–12 kLOC.
+Two fields of §62.3 are not stored. A record's `kind` follows from it: it is data, a correction if it cites an earlier sequence, or the event of a recovered tail. A blob has no media type: the schema of the record that names it says how to read it. A checkpoint has room for a signature, and nobody signs one yet. Whole blobs that no record names are found and kept. BD-034.2 owns vintages, schema migration locking and fsqlite projections; of its scope the evidence from both build hosts is open. Registry qualification remains open under ADR-017. The §60.3 budget is 8–12 kLOC.
 
 ## Module Charter (L-9)
 
 ```charter
 families = [
   { name = "root", paths = ["src/lib.rs"] },
-  { name = "log_core", paths = ["src/bodies.rs", "src/cas.rs", "src/checkpoint.rs", "src/cut.rs", "src/error.rs", "src/frame.rs", "src/journal.rs", "src/mmr.rs", "src/record.rs", "src/refusal.rs", "src/repair.rs", "src/snapshot.rs", "src/steps.rs", "src/sweep.rs", "src/taint.rs"], forbid_imports = ["projection"] },
+  { name = "log_core", paths = ["src/bodies.rs", "src/cas.rs", "src/checkpoint.rs", "src/cut.rs", "src/error.rs", "src/frame.rs", "src/journal.rs", "src/mmr.rs", "src/record.rs", "src/refusal.rs", "src/repair.rs", "src/segments.rs", "src/snapshot.rs", "src/steps.rs", "src/sweep.rs", "src/taint.rs", "src/writer.rs"], forbid_imports = ["projection"] },
   { name = "projection", paths = ["src/migration.rs", "src/projection.rs", "src/registry.rs", "src/sql.rs", "src/vintage.rs"] },
 ]
 ```

@@ -1,8 +1,10 @@
 //! One journal on a real disk, one process a command, for `scripts/e2e/bd_034_1_log_core.sh`: a separate process
 //! writes it, dies, damages it or copies it, so nothing survives between two steps but the files.
 //!
-//! - `fill DIR COUNT` opens the journal (or creates it) and appends COUNT records, one line of JSON after each
-//!   acknowledgement. Every fourth body is larger than the inline limit and goes to the blob store.
+//! - `fill DIR COUNT MEGABYTES` opens the journal (or creates it) and appends COUNT records as one job that may write that
+//!   much, one line of JSON after each acknowledgement. Every fourth body is larger than the inline limit and goes to the
+//!   blob store. With `-` for MEGABYTES the job declares no budget.
+//! - `rotate DIR` begins a new segment.
 //! - `check DIR` opens it, reads every record and compares its body with the one `fill` writes at that place.
 //! - `heads DIR` lists the digest of every record that `fill` appended.
 //! - `append DIR SEQ HEAD` appends one record on the head that the caller believes in.
@@ -12,9 +14,13 @@
 //!
 //! A refusal is one line of JSON and the refusal's own exit code; anything else that fails ends with 1.
 
-use forl_store::{Anchor, INLINE_LIMIT, Journal, MemIndex, Metadata, SWEEP_SCHEMA, StoreError};
+use forl_runtime::{ForlRuntime, JobBudget, JobBudgetDecl, RetryPolicy, ScratchQuota};
+use forl_store::{
+    Anchor, INLINE_LIMIT, Journal, MemIndex, Metadata, SWEEP_SCHEMA, StoreError, WriteError,
+    write_job,
+};
 use forl_types::{
-    AxisStamp, Digest32, QuadTemporalStamp, RightsLabel, SchemaId, TimeAxis, UtcInstant,
+    AxisStamp, Digest32, QuadTemporalStamp, RightsLabel, SchemaId, TimeAxis, UtcInstant, WorkUnits,
 };
 use std::{
     io::{self, Write},
@@ -67,14 +73,52 @@ fn say(line: &str) -> io::Result<()> {
     out.flush()
 }
 
-fn append(journal: &mut Journal, on: Anchor) -> Result<Anchor, Failure> {
-    let seq = on.seq + 1;
-    let anchor = journal.append(on, metadata(seq)?, &body(seq))?;
+fn acknowledged(anchor: Anchor) -> io::Result<()> {
     say(&format!(
         r#"{{"ack":{},"head":"{}"}}"#,
         anchor.seq, anchor.head
-    ))?;
-    Ok(anchor)
+    ))
+}
+
+/// What a job of this program may use. Its disk is what the caller says.
+fn budget(megabytes: &str) -> Result<Option<JobBudget>, Failure> {
+    if megabytes == "-" {
+        return Ok(None);
+    }
+    Ok(Some(JobBudget::new(JobBudgetDecl {
+        cores: 1,
+        mem_bytes: 1 << 30,
+        wall_ns: 3_600_000_000_000,
+        work: WorkUnits(1),
+        poll_quota: u32::MAX,
+        priority: 128,
+        retries: RetryPolicy::new(1)?,
+        scratch: ScratchQuota::new(0, megabytes.parse::<u64>()? << 20),
+    })?))
+}
+
+fn fill(root: &Path, count: u64, megabytes: &str) -> Result<(), Failure> {
+    let budget = budget(megabytes)?;
+    let journal = if root.join("journal.provisional").exists() {
+        Journal::open(root)?
+    } else {
+        Journal::create(root)?
+    };
+    let runtime = ForlRuntime::production()?;
+    write_job(&runtime, budget, journal, async move |writer| {
+        for _ in 0..count {
+            let on = writer.head();
+            let seq = on.seq + 1;
+            let meta = metadata(seq).map_err(|_| StoreError::Invalid("metadata"))?;
+            let anchor = writer.append(on, meta, &body(seq)).await?;
+            acknowledged(anchor).map_err(|source| StoreError::Io {
+                path: "standard output".into(),
+                source,
+            })?;
+        }
+        Ok(())
+    })?;
+    Ok(())
 }
 
 fn check(root: &Path) -> Result<(), Failure> {
@@ -120,18 +164,13 @@ fn anchor(seq: &str, head: &str) -> Result<Anchor, Failure> {
 
 fn run(words: &[&str]) -> Result<(), Failure> {
     match words {
-        ["fill", root, count] => {
-            let root = Path::new(root);
-            let mut journal = if root.join("journal.provisional").exists() {
-                Journal::open(root)?
-            } else {
-                Journal::create(root)?
-            };
-            let mut head = journal.head();
-            for _ in 0..count.parse::<u64>()? {
-                head = append(&mut journal, head)?;
-            }
-            Ok(())
+        ["fill", root, count, megabytes] => fill(Path::new(root), count.parse()?, megabytes),
+        ["rotate", root] => {
+            let header = Journal::open(Path::new(root))?.rotate()?;
+            Ok(say(&format!(
+                r#"{{"segment":{},"first_seq":{},"prev_last":"{}"}}"#,
+                header.segment, header.first_seq, header.prev_last
+            ))?)
         }
         ["check", root] => check(Path::new(root)),
         ["heads", root] => {
@@ -147,7 +186,9 @@ fn run(words: &[&str]) -> Result<(), Failure> {
         }
         ["append", root, seq, head] => {
             let mut journal = Journal::open(Path::new(root))?;
-            append(&mut journal, anchor(seq, head)?).map(drop)
+            let on = anchor(seq, head)?;
+            let seq = on.seq + 1;
+            Ok(acknowledged(journal.append(on, metadata(seq)?, &body(seq))?)?)
         }
         ["sweep", root] => {
             let mut journal = Journal::open(Path::new(root))?;
@@ -176,7 +217,7 @@ fn run(words: &[&str]) -> Result<(), Failure> {
             anchor(seq, head)?,
             Path::new(dest),
         )?),
-        _ => Err("usage: log_core fill|check|heads|append|sweep|backup|verify|restore ... (see the file's head)".into()),
+        _ => Err("usage: log_core fill|rotate|check|heads|append|sweep|backup|verify|restore ... (see the file's head)".into()),
     }
 }
 
@@ -189,7 +230,11 @@ fn main() -> ExitCode {
     eprintln!("log_core: {failure}");
     let refusal = failure
         .downcast_ref::<StoreError>()
-        .and_then(|error| error.to_refusal().ok().flatten());
+        .and_then(|error| error.to_refusal().ok().flatten())
+        .or_else(|| {
+            let error = failure.downcast_ref::<WriteError>()?;
+            error.to_refusal().ok().flatten()
+        });
     let Some(refusal) = refusal else {
         return ExitCode::FAILURE;
     };

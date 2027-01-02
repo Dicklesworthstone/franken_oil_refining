@@ -4,11 +4,13 @@
 #
 # Steps:
 #   1  the job budget is declared (FORL_JOB_CORES, FORL_JOB_MEM_GB, FORL_JOB_WALL_MIN, FORL_JOB_DISK_MB; absent: exit 2,
-#      919), the scratch folder has that much room, and the program and its test target are built and run
-#   2  1,000 records, a quarter of them in the blob store: every acknowledgement in order, and the reopened journal has
-#      the acknowledged head and every body
+#      919), the scratch folder has that much room, and the program and its test target are built and run. The writer is a
+#      job itself: without a budget it is refused with 919, and a commit that its disk quota does not hold with 903
+#   2  1,000 records in three segments, a quarter of them in the blob store: every acknowledgement in order, and the reopened journal has
+#      the acknowledged head and every body. The same records in one segment have the same head and MMR root
 #   3  one bit of the log: 505 `mid_log_corruption`, exit 8, and the damaged file is left as it was; one bit of a blob:
-#      505, exit 8; a blob taken away: 506, exit 5; both name the blob
+#      505, exit 8; a blob taken away: 506, exit 5; both name the blob. A segment cut short or changed in its header: 505
+#      `mid_log_corruption`; a segment taken away: 506
 #   4  a cut tail: the journal opens, one recovery event stands in it, and a second opening adds none
 #   5  an append on a head that has moved: 502, exit 6, and nothing is appended
 #   6  a backup and what is restored from it have the head, the MMR root and every body of the original; a backup read
@@ -80,7 +82,8 @@ cargo run -q --locked -p xtask -- receipt write --out "$OUT/receipt.jsonl" --roo
   cargo run -q --locked -p xtask -- digest "$OUT"/{test_bd_034_1.txt,e2e.jsonl,refusal.jsonl,receipt.jsonl} Cargo.lock \
     "$TESTS" < /dev/null &&
     python3 -I -c 'import json,sys
-output = json.loads(open(sys.argv[1]).readline()).get("output", {})
+rows = [json.loads(line) for line in open(sys.argv[1])]
+output = next((row.get("output", {}) for row in rows if row["step"] == 2), {})
 for name in ("head", "mmr_root"): print(output.get(name), "", name, "after step 2")' "$OUT/e2e.jsonl"
 } | scrub > "$OUT/digests.txt" || exit 2
 [ "$FAILED" -eq 0 ] && echo "bd_034_1: every step holds on $TRIPLE; evidence in $OUT"

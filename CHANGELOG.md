@@ -4223,6 +4223,16 @@ A review found seven reads in `forl-ingest` that gave a wrong answer. Each has a
 
 No durable format changes. The ledger works all of this out from the captures that it holds.
 
+
+## 156) A log of several files, and a writer that is a job with a budget (BD-034.1)
+
+The bead asks for both, and neither was there.
+
+- **Segments:** `Journal::rotate` ends the file that is written and begins another. The records stay one chain with the same head and MMR root. `open` works out each file's header from the records before it and compares. A file cut short in the middle of a log is damage, and one that is missing between two others is a missing input.
+- **The writer as a job:** `write_job` runs it in `StoreRegion`. A job without a budget does not start (919). A commit that does not fit into the job's disk quota is refused before a byte is written (903). A cancellation at any step of a commit leaves the record whole or absent.
+
+Nothing rotates by itself, because the plan gives no size for a segment. If the last files of a log are missing, only a published checkpoint shows it. `Journal`'s own functions still work without a job, and no caller uses `write_job` yet except the store's example program and its tests.
+
 ## Representative commits
 
 - [`d9b2636`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/d9b2636f20dd5d55b7abd3f12fab70e5593848a0):
