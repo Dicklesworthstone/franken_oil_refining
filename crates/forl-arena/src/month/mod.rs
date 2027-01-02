@@ -23,7 +23,7 @@
 //! United States for YEAR (2026), and what that costs: `rins.rs`.
 //! `refinery_month certify [MONTHS] [DAYS] [FIRST] [LAB]` (or `sealed certify`) sends the diesel of a planned month through tanks that hold a day of it, and that
 //! are sampled when they are full and released LAB (24) hours later. It says how many tanks that takes, which sales wait, and how much sulfur the limit still
-//! allowed: `certify.rs`.
+//! allowed: `certify.rs`. Each cargo has a ticket, and its last line says what the tickets and the books that follow them add up to: `tickets.rs`.
 //! `refinery_month marks [MONTHS] [DAYS] [FIRST]` empties the tanks on the mornings after each month and says how much the rule for its last day had counted that
 //! nobody paid, and how much an older rule had: `marks.rs`.
 //! `refinery_month history [FIRST] [LAST] [A B C ...]` says what the refinery would have earned at the prices that American refiners got and paid from year FIRST
@@ -78,6 +78,7 @@ pub mod proof;
 pub mod rests;
 pub mod rins;
 pub mod tanks;
+pub mod tickets;
 pub mod truth;
 pub mod wakes;
 pub mod wide;
@@ -417,10 +418,11 @@ pub fn run(
                 let played = play_as(&works, runs, &outside, manager)?;
                 let [certified, at_once] =
                     [lab, 0].map(|lab| certify::needed(runs, &played, &outside, lab));
-                let lines = certify::told(month, manager.name(), lab, &certified?, &at_once?);
-                for line in lines {
+                let (certified, name) = (certified?, manager.name());
+                for line in certify::told(month, name, lab, &certified, &at_once?) {
                     say(&line)?;
                 }
+                say(&tickets::told(month, name, &certified))?;
             }
         }
         Some("marks") => {

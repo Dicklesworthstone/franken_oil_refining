@@ -13,6 +13,7 @@ from decimal import Decimal as D
 
 decimal.getcontext().prec = 50
 CRUDE = ("341.0957", "0", "0", "0", "0")
+FUEL_OIL = ("103.8720", "0.2701", "0", "0", "0")
 SQUEEZED = ("341.0957", "0", "0", "0", "0.0000045")
 # Made up, so that every constant of the equation counts.
 MADE_UP = ("190", "0.25", "0.000001", "0.0125", "0.000006")
@@ -31,7 +32,7 @@ def ctpl(form, std, degf, density, psi):
     return ctl / (1 - D(form[4]) * D(psi))
 
 
-for form in (CRUDE, SQUEEZED, MADE_UP):
+for form in (CRUDE, SQUEEZED, MADE_UP, FUEL_OIL):
     for std in ("60F", "15C"):
         for degf, density, psi in [
             ("60", "850", "0"), ("59", "850", "0"), ("80", "850", "0"), ("90", "850", "250"),

@@ -349,7 +349,7 @@ fn ctl_at_60f_is_one_and_monotone() {
     );
 
     // Each constant of the equation, both standard temperatures and the pressure, against 50 digits.
-    let mut compared = 0;
+    let (mut compared, mut named) = (0, 0);
     for row in rows("ctpl") {
         let number = |n: usize| row[n].parse::<f64>().unwrap();
         let form = VcfForm {
@@ -359,6 +359,8 @@ fn ctl_at_60f_is_one_and_monotone() {
             shift_f: number(3),
             per_psi: number(4),
         };
+        named +=
+            usize::from([VcfForm::crude(number(4)), VcfForm::fuel_oil(number(4))].contains(&form));
         let std = if row[5] == "60F" {
             STD
         } else {
@@ -374,7 +376,8 @@ fn ctl_at_60f_is_one_and_monotone() {
         assert!((got / number(9) - 1.0).abs() < 1e-14, "{row:?}: {got}");
         compared += 1;
     }
-    assert_eq!(compared, 42);
+    // The two that have a name are among them, with and without pressure.
+    assert_eq!([compared, named], [56, 42]);
 }
 
 /// 100,000 bbl in the tank at 80 °F, 200 of them water, oil of 850 kg/m³ and 0.5 % of sediment and water (§20.5).

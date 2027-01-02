@@ -1025,6 +1025,8 @@ deps = [
     "forl-ingest",
     "forl-archetype", "forl-flowsheet", "forl-unitops", "forl-balance", "forl-tankage", "forl-emissions", "forl-rulebook",
     "forl-ledger", "forl-gym-contract", "forl-observe", "forl-truth", "forl-clock", "forl-plan", "forl-opt", "forl-types",
+    # §60.3 erratum E-M1-18 (2027-01-01, LEAD_INTEGRATION_LOG): a cargo of the month has a ticket, and its ten numbers are claims about quantities.
+    "forl-claim", "forl-qty",
 ]
 features = [{ name = "confirmation", phase = "M2" }, { name = "coordination", phase = "M4" }]
 

@@ -5,6 +5,9 @@
 //! A sale waits until released tanks cover it, and a tank can be filled again when it is empty. While the refinery stands, a tank that is not full stays open. The month does not change by this: its manager knows nothing of certificates and has sold
 //! already. So the question is how many tanks it takes until the refinery never finds all of them in use.
 //!
+//! Every hour that runs in and every cargo that is loaded stands in `forl-tankage`'s movement ledger, each cargo with a ticket, and the books follow that ledger:
+//! `tickets.rs`.
+//!
 //! Each sample also says how much more sulfur the limit allowed, and how much of the cracker's cycle oils, which the month sells as heavy oil, that room
 //! would have taken. That looks at sulfur alone. Whether such a diesel burns well enough is another question, and nothing here answers it.
 //!
@@ -13,17 +16,18 @@
 use super::hours::{HOUR_NS, Hour, SULFUR_PPM, Works};
 use super::managers::Played;
 use super::plant::{DAY_NS, FG_PER_TON, FIRST_HOURS, Outside, STOCKS, makes_fg};
+use super::tickets::{self, Cargo, Desk, why};
 use forl_balance::IntegerApportioner;
 use forl_flowsheet::network::ProcessStream;
+use forl_ledger::Journal;
 use forl_tankage::{
     Digest32, DrawFraction, ElementMassFractionLimit, ElementQualitySpec, MassEnvelope,
-    OriginPolicy, PendingQualitySample, ReceiptInput, ReferenceKind, SegClassId,
+    MovementLedger, OriginPolicy, PendingQualitySample, ReferenceKind, SegClassId,
     SegregationRegistry, SimTimeNs, StreamInventory, TankContents, TankFarm, TankId, TankSeed,
     TankService, TankSpec,
 };
 use forl_types::PassportId;
 use std::collections::VecDeque;
-use std::fmt::Debug;
 
 pub const DIESEL: usize = 4;
 const HEAVY_OIL: usize = 6;
@@ -80,10 +84,10 @@ pub struct Certified {
     pub made_fg: u128,
     /// What the tanks held when the replay ended.
     pub held_fg: u128,
-}
-
-fn why(error: impl Debug) -> String {
-    format!("{error:?}")
+    /// Each hour that ran into a tank and each cargo that left one.
+    pub moves: MovementLedger,
+    /// What these were worth.
+    pub books: Journal,
 }
 
 /// The month's limit, as `forl-tankage` checks it: exact masses, sulfur over everything in the tank.
@@ -97,7 +101,7 @@ pub fn limit() -> ElementQualitySpec {
     .expect("one limit")
 }
 
-fn tank(number: usize) -> TankId {
+pub fn tank(number: usize) -> TankId {
     TankId::parse(&format!("refinery-month/TK-4{}", number + 1)).expect("a tank's name")
 }
 
@@ -252,6 +256,11 @@ pub fn certify(
     let spec = limit();
     // A trace that stays behind in an emptied tank takes no room from the next batch.
     let mut farm = farm(works, stocks, room_fg + COVERED_FG);
+    // A ton in a tank counts what the month's own books count for it.
+    let price = outside.closing()[DIESEL];
+    let opening = farm.tanks().iter();
+    let opening = opening.map(|(id, tank)| (id.clone(), price, tank.mass_fg()));
+    let mut desk = Desk::new()?;
     let mut out = Certified {
         batches: Vec::new(),
         loads: Vec::new(),
@@ -260,9 +269,11 @@ pub fn certify(
         opened_fg: 0,
         made_fg: 0,
         held_fg: 0,
+        moves: tickets::ledger(tanks, &oils())?,
+        books: Journal::open(opening).map_err(why)?,
     };
     let mut states = Vec::new();
-    // Released tanks in the order in which they are emptied.
+    // Released tanks in the order in which they are emptied, each with its certificate.
     let mut ready = VecDeque::new();
     for number in 0..tanks as usize {
         let holds = farm.tank(&tank(number)).expect("a tank").mass_fg();
@@ -274,7 +285,7 @@ pub fn certify(
             let name = format!("opening-{number}");
             let sample = sample(&farm, number, 0, 0, &name, &spec)?;
             release(&mut farm, &sample, 0, &spec)?;
-            ready.push_back(number);
+            ready.push_back((number, sample.id().clone()));
             State::Released
         });
     }
@@ -315,13 +326,8 @@ pub fn certify(
                 break;
             };
             states[number] = State::Filling;
-            let arrives = ReceiptInput {
-                id: ReferenceKind::parse("rundown").map_err(why)?,
-                segregation: oils(),
-                contents: TankContents::plain(made.inventory.clone()),
-            };
-            farm.receive(&tank(number), time(at), vec![arrives])
-                .map_err(why)?;
+            let contents = TankContents::plain(made.inventory.clone());
+            tickets::runs_in(&mut out.moves, &mut farm, number, at, oils(), contents)?;
             out.made_fg += mass;
             let poured = hour.leaves.iter().find(|(name, _)| *name == "cycle oils");
             let (_, poured) = poured.ok_or("no cycle oils leave")?;
@@ -339,8 +345,8 @@ pub fn certify(
             };
             if pending.available_at() <= time(at) {
                 release(&mut farm, pending, at, &spec)?;
+                ready.push_back((number, pending.id().clone()));
                 *state = State::Released;
-                ready.push_back(number);
             }
         }
         for sold in &played.sold {
@@ -355,21 +361,19 @@ pub fn certify(
                 });
             }
         }
-        while let (Some(&load), Some(&number)) = (waits.front(), ready.front()) {
-            let load = &mut out.loads[load];
+        while let (Some(&sale), Some((number, certificate))) = (waits.front(), ready.front()) {
+            let (number, load) = (*number, &mut out.loads[sale]);
             let held = farm.tank(&tank(number)).expect("a tank").mass_fg();
             if load.left_fg >= COVERED_FG {
-                let fraction = part(load.left_fg, held)?;
-                let drawn = farm
-                    .withdraw_covered(
-                        &tank(number),
-                        time(at),
-                        fraction,
-                        spec.digest(),
-                        &IntegerApportioner,
-                    )
-                    .map_err(why)?;
-                let drawn = drawn.receipt.moved_mass_fg();
+                let morning = (i64::from(load.asked) * HOUR_NS / DAY_NS) as usize;
+                let cargo = Cargo {
+                    sale,
+                    price: outside.prices[morning][DIESEL],
+                    certificate: certificate.as_str(),
+                    released: spec.digest(),
+                    fraction: part(load.left_fg, held)?,
+                };
+                let drawn = desk.loads(&mut out.moves, &mut farm, number, at, &cargo)?;
                 load.left_fg = load.left_fg.saturating_sub(drawn);
                 load.last = at;
                 if load.asked == at {
@@ -400,6 +404,7 @@ pub fn certify(
         out.batches.push(batch);
     }
     out.held_fg = farm.tanks().values().map(|tank| tank.mass_fg()).sum();
+    desk.closes(&out.moves, &mut out.books)?;
     Ok(out)
 }
 

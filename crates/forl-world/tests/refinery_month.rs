@@ -15,7 +15,9 @@ use forl_flowsheet::slate::bid::{Choice, Terms, price_bounds, rank};
 use forl_gym_contract::{WorkBudget, WorldRunner};
 use forl_ledger::{Account, Balance};
 use forl_plan::{Arithmetic, Q};
+use forl_qty::CustodyStatus;
 use forl_rulebook::rfs::Use;
+use forl_tankage::{LedgerMovementEvent, NodeRef};
 use forl_types::Digest32;
 use month::ahead::{Ceiling, Heat, Planner, Watch, finest, suited};
 use month::air;
@@ -45,9 +47,11 @@ use month::proof;
 use month::rins::{self, Made};
 use month::site::{self, own_gas};
 use month::tanks;
+use month::tickets;
 use month::truth::{CATALYSTS, Hidden};
 use month::wakes;
 use month::wide;
+use std::collections::BTreeSet;
 use std::sync::LazyLock;
 use std::time::Duration;
 
@@ -2040,6 +2044,105 @@ fn usual_month(days: usize) -> (Outside, Played) {
     (outside, played)
 }
 
+/// Every hour and every cargo stands once in the farm's own ledger. What left is what the tanks lack, to the femtogram, and the books that follow the ledger say
+/// so too. Each cargo has a ticket of its own with the certificate of its tank, and was paid at the price of the morning on which it was sold.
+fn papers(all: &certify::Certified, played: &Played, outside: &Outside, lab: u32) {
+    let (mut ran_fg, mut left_fg) = (0, 0);
+    let mut cargos = Vec::new();
+    for entry in all.moves.entries() {
+        let movement = entry.movement();
+        match entry.event() {
+            LedgerMovementEvent::Internal(_) => ran_fg += movement.mass_fg,
+            LedgerMovementEvent::Custody(event) => {
+                left_fg += movement.mass_fg;
+                cargos.push((movement, &event.custody));
+            }
+        }
+    }
+    let hours: u32 = played.ran.iter().map(|ran| ran.hours).sum();
+    let hours = hours.min(all.full.unwrap_or(hours));
+    assert_eq!(all.moves.entries().len() - cargos.len(), hours as usize);
+    assert_eq!(ran_fg, all.made_fg);
+    assert_eq!(all.opened_fg + ran_fg - left_fg, all.held_fg);
+
+    let held = (0..all.tanks as usize).map(|number| {
+        let holds = all.books.balance(&Account::Stock(certify::tank(number)));
+        let price = outside.closing()[certify::DIESEL];
+        assert_eq!(holds.minor, ledger::paid(holds.mass_fg as u128, price));
+        holds.mass_fg
+    });
+    assert_eq!(held.sum::<i128>(), all.held_fg as i128);
+    let gave = Balance {
+        mass_fg: -(all.made_fg as i128),
+        minor: 0,
+    };
+    assert_eq!(all.books.balance(&Account::Unit(plant::unit())), gave);
+    assert_eq!(all.books.entries().count(), all.moves.entries().len());
+    let asked = all.loads.iter().map(|load| {
+        let price = outside.prices[load.asked as usize / 24][certify::DIESEL];
+        ledger::paid(load.mass_fg - load.left_fg, price)
+    });
+    let cash = all.books.balance(&Account::Cash).minor;
+    let apart = (cash - asked.sum::<i128>()).abs();
+    assert!(
+        apart <= (cargos.len() + all.loads.len()) as i128,
+        "{apart} cents"
+    );
+
+    let tickets: BTreeSet<_> = cargos.iter().map(|(_, one)| &one.ticket).collect();
+    let sales: BTreeSet<_> = cargos.iter().map(|(_, one)| one.approval.record).collect();
+    assert_eq!([tickets.len(), sales.len()], [cargos.len(); 2]);
+    // Air carries a little of the oil, and less of the weights on the scale.
+    let lighter = (1.0 - 1.2 / tickets::density()) / (1.0 - 1.2 / 8_000.0);
+    for (movement, custody) in &cargos {
+        let certificate = custody.coa.as_ref().unwrap().as_str();
+        let mut words = certificate.split('-').skip(1).map(|n| n.parse().unwrap());
+        let number: u32 = words.next().unwrap();
+        assert_eq!(
+            movement.from,
+            NodeRef::Tank(certify::tank(number as usize)),
+            "{certificate}"
+        );
+        let at = (movement.at.0 / HOUR_NS) as u32;
+        if let Some(closed) = words.next() {
+            assert!(all.batches.iter().any(|batch| batch.closed == closed));
+            assert!(closed + lab <= at, "{certificate} {at}");
+            // It is the last one: the tank was not closed again before the cargo left.
+            let again = format!("batch-{number}-");
+            let later = cargos.iter().filter(|(other, _)| other.at < movement.at);
+            let later = later.filter_map(|(_, other)| {
+                let name = other.coa.as_ref()?.as_str();
+                name.strip_prefix(again.as_str())?.parse::<u32>().ok()
+            });
+            assert!(later.max().is_none_or(|other| other <= closed));
+        } else {
+            assert_eq!(certificate, format!("opening-{number}"));
+        }
+        let measured = &custody.measured;
+        let bbl = measured.nsv().body().value.amount.value() as f64 / 1e6;
+        let tons = bbl * 0.158_987_294_928 * tickets::density() / 1e3;
+        // The meter gives hundredths of a barrel, and a barrel weighs some 140 kg.
+        let left = movement.mass_fg as f64 / FG_PER_TON as f64;
+        assert!((tons - left).abs() < 2e-3, "{tons} {left}");
+        let weighed = measured.mass_in_air().body().value.value() / 1e3;
+        assert!((weighed / tons / lighter - 1.0).abs() < 1e-12, "{weighed}");
+        // Diesel at 38 °C takes more room than at 60 °F.
+        let factor = measured.ctpl().body().value;
+        let factor = factor.num() as f64 / factor.den().get() as f64;
+        assert!((0.97..0.99).contains(&factor), "{factor}");
+        assert!(matches!(measured.grade(), CustodyStatus::NonCustody { .. }));
+    }
+    let told = tickets::told(1, "usual", all);
+    let wanted = format!(
+        "{{\"month\":1,\"manager\":\"usual\",\"movements\":{},\"tickets\":{},\"tickets_of_custody_grade\":0,",
+        all.moves.entries().len(),
+        cargos.len()
+    );
+    assert!(told.starts_with(&wanted), "{told}");
+    let paid = format!("\"paid_usd\":{}.{:02},", cash / 100, cash % 100);
+    assert!(told.contains(&paid), "{told}");
+}
+
 /// The usual month sells the two tanks that it opens with, and from then on each morning the tank that was filled the day before, until its crude is used up
 /// after five days. So every later sale waits as long as the laboratory takes. Two tanks take turns if it needs no longer than a day, and with two days and a half two more stand and wait.
 #[test]
@@ -2061,10 +2164,12 @@ fn a_certificate_costs_a_wait_and_the_tanks_that_stand_in_it() {
         assert!(all.loads.iter().all(covered));
         let waits = all.loads.iter().map(|load| load.last - load.asked);
         assert_eq!(waits.collect::<Vec<_>>(), [0, lab, lab, lab, lab, lab]);
+        papers(&all, &played, &outside, lab);
     }
     // With one tank fewer the refinery finds none to fill.
     let short = certify::certify(&WORKS, &played, &outside, 60, 3).unwrap();
     assert_eq!(short.full, Some(3 * 24));
+    papers(&short, &played, &outside, 60);
 }
 
 /// Sales of parts of tanks and of more than one, with waits that overlap, worked out by hand in days of the usual diesel. A tank that is filled on day n can be
@@ -2090,6 +2195,7 @@ fn parts_of_tanks_are_sold_in_the_order_in_which_they_were_asked_for() {
         (60, 4, [6, 2, 0, 0, 0, 0], [0, 60, 36, 60, 60, 48]),
     ] {
         let all = certify::needed(&WORKS, &played, &outside, lab).unwrap();
+        papers(&all, &played, &outside, lab);
         assert_eq!(all.tanks, tanks, "{lab} hours");
         let covered = all
             .loads
@@ -2141,6 +2247,7 @@ fn a_tank_that_is_begun_is_emptied_before_the_next_one() {
         })
         .into();
     let all = certify::needed(&WORKS, &played, &outside, 24).unwrap();
+    papers(&all, &played, &outside, 24);
     assert_eq!(all.tanks, 3);
     for load in &all.loads {
         assert!(load.left_fg < certify::COVERED_FG);

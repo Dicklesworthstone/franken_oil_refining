@@ -11,6 +11,11 @@ use super::plant::{CRUDE, DAY_NS, Outside, STOCKS, makes_fg, tank, unit, wear_ce
 use forl_flowsheet::network::SimTimeNs;
 use forl_ledger::{Account, Cause, FG_PER_TON, Journal, Movement};
 
+/// What so much oil costs at so many cents a ton.
+pub fn paid(mass_fg: u128, cents: i64) -> i128 {
+    (mass_fg as i128 * i128::from(cents)).div_euclid(FG_PER_TON)
+}
+
 /// The books of one month, closed.
 pub struct Books {
     pub journal: Journal,
@@ -27,8 +32,6 @@ pub fn journal(works: &Works, outside: &Outside, played: &Played) -> Result<Book
     let mut journal = Journal::open(opening).map_err(|why| why.to_string())?;
     let crude = works.mass_fg(&works.usual().crude().inventory);
     let price = |at: SimTimeNs, stock: usize| outside.prices[(at.0 / DAY_NS) as usize][stock];
-    let paid =
-        |mass_fg: u128, cents: i64| (mass_fg as i128 * i128::from(cents)).div_euclid(FG_PER_TON);
     // An hour is over before a ship is emptied or a tank is sold from at its end.
     let mut moved: Vec<(SimTimeNs, u8, Vec<Movement>)> = Vec::new();
     for ran in played.ran.iter().filter(|ran| ran.hours > 0) {
@@ -84,17 +87,18 @@ pub fn journal(works: &Works, outside: &Outside, played: &Played) -> Result<Book
     Ok(Books { journal, priced })
 }
 
+pub fn dollars(cents: i128) -> String {
+    format!(
+        "{}{}.{:02}",
+        if cents < 0 { "-" } else { "" },
+        cents.abs() / 100,
+        cents.abs() % 100
+    )
+}
+
 /// The closed books in one line: money by its cause, cash, and what each tank holds and is worth.
 pub fn told(month: u64, manager: &str, books: &Books, played: &Played) -> String {
     let journal = &books.journal;
-    let dollars = |cents: i128| {
-        format!(
-            "{}{}.{:02}",
-            if cents < 0 { "-" } else { "" },
-            cents.abs() / 100,
-            cents.abs() % 100
-        )
-    };
     let mut line = format!(
         "{{\"month\":{month},\"books\":{},\"entries\":{},\"earned_usd\":{},\"month_says_usd\":{}",
         quoted(manager),

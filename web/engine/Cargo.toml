@@ -59,6 +59,7 @@ forl-assay = { path = "../../crates/forl-assay" }
 forl-balance = { path = "../../crates/forl-balance" }
 forl-baselines = { path = "../../crates/forl-baselines" }
 forl-basis = { path = "../../crates/forl-basis" }
+forl-claim = { path = "../../crates/forl-claim" }
 forl-clock = { path = "../../crates/forl-clock" }
 forl-emissions = { path = "../../crates/forl-emissions" }
 forl-flowsheet = { path = "../../crates/forl-flowsheet" }
@@ -67,6 +68,7 @@ forl-ledger = { path = "../../crates/forl-ledger" }
 forl-observe = { path = "../../crates/forl-observe" }
 forl-opt = { path = "../../crates/forl-opt" }
 forl-plan = { path = "../../crates/forl-plan" }
+forl-qty = { path = "../../crates/forl-qty" }
 forl-rulebook = { path = "../../crates/forl-rulebook" }
 forl-stream = { path = "../../crates/forl-stream" }
 forl-tankage = { path = "../../crates/forl-tankage" }

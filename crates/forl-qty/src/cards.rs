@@ -196,6 +196,18 @@ impl VcfForm {
         }
     }
 
+    /// Fuel oils from −10 to 37.1 °API: K₀ = 103.8720, K₁ = 0.2701, K₂ = 0 (research report R6, §8.4).
+    #[must_use]
+    pub const fn fuel_oil(per_psi: f64) -> Self {
+        Self {
+            k0: 103.8720,
+            k1: 0.2701,
+            k2: 0.0,
+            shift_f: 0.0,
+            per_psi,
+        }
+    }
+
     fn alpha(self, density: f64) -> f64 {
         self.k0 / (density * density) + self.k1 / density + self.k2
     }

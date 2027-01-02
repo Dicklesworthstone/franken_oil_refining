@@ -343,6 +343,12 @@ covered draws. `src/month/certify.rs` holds it.
   were allowed and not used. By that alone 432 to 480 t of the 36,558 to 40,620 t of cycle oils a month would have fitted, worth 121,929 to 145,534 made-up dollars a month.
 - **What is not looked at.** Sulfur is the only quality. Cycle oils burn badly in an engine, and nothing here says how much of them a diesel can take before its cetane number is too low, so the tons are an upper limit. Nobody
   blends in the month, so nobody earns this money.
+- **Every hour and every cargo is written down once** (BD-123.2, BD-125). An hour that runs into a tank and a cargo that leaves one stand in `forl-tankage`'s movement ledger, and the books of `forl-ledger` follow that
+  ledger and nothing else. So tanks, ledger and books agree to the femtogram, and the cash is what the tickets add up to, each at the price of the morning on which the sale was asked for. A sale that two tanks cover has two
+  tickets. Months 1 to 10 have 7,531 movements, 403 of them cargos with 5,570,369 barrels. `src/month/tickets.rs` holds it, and the third line of each month says what its tickets add up to.
+- **The meter is modelled.** A ticket has the certificate of its tank and the ten numbers of a custody transfer. They are worked out from the mass that left the tank: with 865 kg/m³, the density of the oil in the
+  hydrotreater's paper, which gives FORL's diesel its heat too, at the 38 °C with which the refinery's products are booked, and with the public equation for fuel oils. So no ticket can find a tank's gauge wrong, and no measured cargo differs from the tank's own account.
+- **No ticket has custody grade, and nobody approved one.** Custody grade takes a licensed table, and FORL has none (OPEN-OWN-04). The record behind a ticket's approval is the manager's sale in the month.
 - **Nobody releases anything here.** The decision in each release stands for the person who would have to take it. The receipt's `no_authority()` says false to every flag, and BD-341 and BD-340 stay open.
 
 ### Forty years of real prices (RC-52)
