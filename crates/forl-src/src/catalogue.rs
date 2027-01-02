@@ -8,7 +8,7 @@
 //! Every RR5 CSV column is kept verbatim ([`SourceCatalogRow::csv`]). §49.2's typed cadence, lag, history and access
 //! declarations are read out of that text by `schedule.rs`.
 
-use crate::grant::{GrantError, UseGrant};
+use crate::grant::{self, GrantBasis, GrantContext, GrantError, UseDecision, UseGrant, UseRequest};
 use crate::ids::UseGrantId;
 use crate::licence::{LicenceObligation, LicenceTier, RedistributionRight, SourceRights};
 use crate::rights::RightsRefusal;
@@ -552,6 +552,22 @@ impl SourceCatalog {
                 )
             })
             .collect()
+    }
+
+    /// Decide one act on a source of this catalogue (§49.3 use rules 1, 2 and 6). Whether anybody has verified the source's terms is for its
+    /// row to say and not for a grant: while nobody has, quarantine capture is all that counts, whatever else somebody wrote. Once somebody
+    /// has, quarantine capture ends. Whoever uses a catalogued source asks here; [`grant::decide`] sees no row.
+    pub fn decide(
+        &self,
+        grants: &[UseGrant],
+        request: &UseRequest<'_>,
+        context: &GrantContext<'_>,
+    ) -> Result<UseDecision, RightsRefusal> {
+        let unverified = self.row(request.source)?.terms_unverified();
+        let counts =
+            |grant: &&UseGrant| (grant.spec().basis == GrantBasis::QuarantineCapture) == unverified;
+        let counting: Vec<UseGrant> = grants.iter().filter(counts).cloned().collect();
+        Ok(grant::decide(&counting, request, context))
     }
 
     /// Rows in id order.

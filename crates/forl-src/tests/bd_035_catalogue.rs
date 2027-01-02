@@ -5,10 +5,12 @@
 //! The planted fixtures (`tests/fixtures/bd_035/`, written by its `make_fixtures.py`) each break one rule.
 
 use forl_src::{
-    CATALOGUE_TIERS, CatalogueError, Consumer, DerivationKind, GrantBasis, Grantee, KeyRef, Lane,
-    LicenceId, LicenceObligation, LicenceTier, NoticeId, OwnerId, Priority, RIGHT_CODES,
-    RedistributionRight, RightsOps, RightsRefusal, SourceCatalog, SourceFamily, SourceHealth,
-    StatuteRef, UseAction, UseDecision, UsePurpose, UseRefusal, VerificationMethod, use_decision,
+    ArtifactScope, ArtifactType, CATALOGUE_TIERS, CatalogueError, Consumer, DerivationKind,
+    GrantBasis, GrantContext, GrantSpec, Grantee, KeyRef, Lane, LicenceId, LicenceObligation,
+    LicenceTier, NoticeId, OwnerId, Priority, RIGHT_CODES, RedistributionRight, Revocability,
+    RightsOps, RightsRefusal, SourceCatalog, SourceFamily, SourceHealth, StatuteRef, Territories,
+    UseAction, UseDecision, UseGrant, UseGrantId, UsePurpose, UseRefusal, UseRequest,
+    VerificationMethod, use_decision,
 };
 use forl_store::{Milestone, installed_phase, source_tokens as registry};
 use forl_types::{
@@ -456,6 +458,83 @@ fn tu_rows_get_the_quarantine_capture_default() {
         decide(&principal, &known, UseAction::Fetch),
         UseDecision::Refuse(UseRefusal::GrantMissing { .. })
     ));
+}
+
+/// The row says whether its terms are verified, and no grant does (§49.3 use rule 2).
+#[test]
+fn a_grant_does_not_verify_the_terms_of_a_row() {
+    let catalogue = live();
+    let [reviewer, analyst] =
+        ["rights-review", "analysis-tenant"].map(|name| TenantId::parse(name).unwrap());
+    let (from, vintage) = (UtcInstant(1_000), VintageId::parse("2026-12").unwrap());
+    let (unknown, known) = (src("SRC:ST-01"), src("SRC:EIA-01"));
+    // Somebody wrote a contract for each of them, and a quarantine capture also for the row that needs none.
+    let mut grants = catalogue
+        .quarantine_capture_grants(&reviewer, from)
+        .unwrap();
+    for source in [&unknown, &known] {
+        let written = UseGrant::new(GrantSpec {
+            id: UseGrantId::parse(&format!("written:{source}")).unwrap(),
+            grantee: Grantee::Tenant(analyst.clone()),
+            source: source.clone(),
+            scope: ArtifactScope::whole_source(ArtifactType::Bytes),
+            actions: UseAction::ALL.into_iter().collect(),
+            purposes: UsePurpose::ALL.into_iter().collect(),
+            valid_from: from,
+            valid_until: None,
+            territory: Territories::Any,
+            conditions: BTreeSet::new(),
+            basis: GrantBasis::Contract(Digest32::of_content(b"a contract")),
+            evidence: Vec::new(),
+            revocability: Revocability::Irrevocable,
+        });
+        grants.push(written.unwrap());
+    }
+    let left = UseGrantId::parse("quarantine:SRC:EIA-01").unwrap();
+    let left = UseGrant::quarantine_capture(left, reviewer.clone(), known.clone(), from);
+    grants.push(left.unwrap());
+
+    // The grant that permits, or the subcase of the refusal.
+    let asked = |tenant: &TenantId, source: &SourceId, action: UseAction| {
+        let request = UseRequest {
+            tenant,
+            source,
+            vintage: &vintage,
+            action,
+            purpose: UsePurpose::Research,
+            at: from,
+            series: None,
+            territory: None,
+            artifact: ArtifactType::Bytes,
+        };
+        match catalogue.decide(&grants, &request, &GrantContext::default())? {
+            UseDecision::Permit { grant, .. } => Ok(grant.to_string()),
+            UseDecision::Refuse(refusal) => Ok(refusal.subcase().unwrap().to_owned()),
+        }
+    };
+    for action in UseAction::ALL {
+        let captures = matches!(action, UseAction::Fetch | UseAction::Retain);
+        for (who, source, wanted) in [
+            (&analyst, &unknown, "use_grant_missing"),
+            (
+                &reviewer,
+                &unknown,
+                if captures {
+                    "quarantine:SRC:ST-01"
+                } else {
+                    "use_action_not_granted"
+                },
+            ),
+            (&analyst, &known, "written:SRC:EIA-01"),
+            (&reviewer, &known, "use_grant_missing"),
+        ] {
+            let said: Result<String, RightsRefusal> = asked(who, source, action);
+            assert_eq!(said.unwrap(), wanted, "{who} {source} {action:?}");
+        }
+    }
+    let nowhere = src("SRC:EIA-99");
+    let error = asked(&analyst, &nowhere, UseAction::Fetch).unwrap_err();
+    assert_eq!(error, RightsRefusal::UncataloguedSource { source: nowhere });
 }
 
 /// One obligation of every variant. The match has no wildcard arm, so a new variant does not compile here until it

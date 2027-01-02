@@ -156,6 +156,10 @@ Not delivered, so BD-035 stays open:
     `WrittenConsent` and other grants stand.
 
   Grants are tried in id order. A permit's output label carries the grant's conditions and the source.
+- `SourceCatalog::decide(grants, &UseRequest, &GrantContext)`, the same decision for a source of the catalogue, and the
+  one that a user of a source asks for. 508 `UncataloguedSource` without a row. While the row's terms are unverified, only
+  quarantine-capture grants count, so a grant that somebody wrote all the same opens nothing. For a row with verified terms
+  they no longer count. The two functions above see no row.
 - `check_terms(source, classified, observed)`: 514 `TermsChanged` when the terms page's digest differs from the
   classified one.
 

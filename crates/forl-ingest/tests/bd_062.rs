@@ -558,6 +558,18 @@ fn a_tu_row_admits_only_quarantine_capture_by_the_rights_review_principal() {
     // An analysis tenant cannot fetch a tu row: 508 use_grant_missing.
     let error = gate.authorize_fetch(&scope(&analyst, &st, &v)).unwrap_err();
     assert_refusal(&error, 508, 7, Some("use_grant_missing"), "forl-src");
+    // A grant that somebody wrote all the same does not open it.
+    let mut all_acts = public_domain(&st).spec().clone();
+    all_acts.id = gid("st-01-written");
+    let written = [UseGrant::new(all_acts).unwrap()];
+    let fooled = Gatekeeper {
+        grants: &written,
+        ..gate
+    };
+    let error = fooled
+        .authorize_fetch(&scope(&analyst, &st, &v))
+        .unwrap_err();
+    assert_refusal(&error, 508, 7, Some("use_grant_missing"), "forl-src");
     // The principal's fetch is captured into quarantine and goes no further.
     // Nobody has classified the row, so there is no terms page to compare with.
     let terms = b3(b"state terms page");

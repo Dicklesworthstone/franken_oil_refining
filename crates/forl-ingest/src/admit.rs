@@ -19,7 +19,7 @@ use forl_src::{
     ArtifactType, AxisStamp, Digest32, GrantBasis, GrantContext, QuadTemporalStamp, Revocation,
     RightsLabel, SeriesId, SourceCatalog, SourceId, TenantId, TerritoryId, TimeAxis, UseAction,
     UseDecision, UseGrant, UseGrantId, UsePurpose, UseRequest, UtcInstant, VintageError, VintageId,
-    check_terms, decide,
+    check_terms,
 };
 use forl_store::{Anchor, CasRef, Journal, StoreError, Vintage};
 use std::path::Path;
@@ -318,7 +318,8 @@ impl Gatekeeper<'_> {
             observed_terms,
             revocations: self.revocations,
         };
-        match decide(self.grants, &request, &context) {
+        let decision = self.catalogue.decide(self.grants, &request, &context);
+        match decision.map_err(IngestError::Rights)? {
             UseDecision::Permit { grant, output } => Ok((grant, output)),
             UseDecision::Refuse(refusal) => Err(IngestError::Use(refusal)),
         }

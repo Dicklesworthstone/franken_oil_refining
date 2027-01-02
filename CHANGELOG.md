@@ -4243,6 +4243,16 @@ Somebody who had not written these crates read each against its bead's criteria.
 
 There is still no registry of grants: the caller brings them.
 
+
+## 158) The catalogue decides about the use of a source (BD-035)
+
+A source whose terms nobody has verified may only be captured into quarantine. The decision looked at the grants and not at the source's row, so a grant that somebody wrote for such a source would have opened it, and ingest would have stored its bytes for analysis. There are no grants on file yet, so this never happened.
+
+- **The rule:** `SourceCatalog::decide` asks the row first, and ingest asks it for every fetch, retention and analysis. While the terms are unverified, only quarantine capture counts.
+- **The script:** `bd_035_rights.sh` only ran the tests. It now asks a program 33 questions about rows of the real catalogue, each in its own process, and holds the refusal and the exit code against the plan.
+
+There is still no register of grants: the caller brings them, and the script's grants are made up.
+
 ## Representative commits
 
 - [`d9b2636`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/d9b2636f20dd5d55b7abd3f12fab70e5593848a0):
