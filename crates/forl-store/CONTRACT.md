@@ -18,7 +18,7 @@ The provisional §62.3 journal accepts a typed schema identifier, time stamp, ri
 
 | Invariant | Held by |
 |---|---|
-| INV-STORE-01, the log is append-only | no function takes a record to change or remove. Opening truncates one thing, a final frame that was never complete, and records that it did |
+| INV-STORE-01, the log is append-only | no function takes a record to change or remove. Opening truncates one thing, a tail that reads as a final frame that was never complete, and records how many bytes that was. Zeros from the start of a frame to the end of the log read so too, up to the length of the longest frame, and nothing in the log tells whether whole records stood there. A published checkpoint does: then the log refuses and stays as it is |
 | INV-STORE-02, projections are rebuilt from the log | `rebuild` and `check_projection`; a checkpoint carries the projection's digest |
 | INV-STORE-03, no secret enters a record or a blob | the scan before each write, and `taint_lint` over the field names |
 | INV-STORE-04, no wall time, trace or host in an identity | `taint_lint` over the field names |

@@ -56,7 +56,8 @@ pub(crate) fn read(
         .map_err(|e| StoreError::io(path, e))?;
     if !begins(&h, n) {
         // The block that holds the header, or its end, was never written: a beginning, and from there zeros to the
-        // end of the file. No frame is longer than this, so what has more of them is damage.
+        // end of the file. No frame is longer than this, so what has more of them is damage. Fewer may still cover several
+        // whole records: only a checkpoint tells (CONTRACT.md, INV-STORE-01).
         let written = h.iter().rposition(|byte| *byte != 0).map_or(0, |i| i + 1);
         let longest = (HEADER + MAX_RECORD + 32) as u64;
         if remaining > longest || !begins(&h, written) {

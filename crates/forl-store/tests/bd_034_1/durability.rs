@@ -481,6 +481,35 @@ fn a_tail_that_was_never_written_is_recovered_and_no_other() {
     still_refused(zeros(longest + 1), "more zeros than a frame can have");
 }
 
+/// Zeros from the start of a frame to the end of the log look the same whether one record never arrived there or several
+/// stood there that somebody was told are safe. Without a checkpoint the log says how many bytes it let go, and no more.
+/// With one it refuses and stays as it is.
+#[test]
+fn only_a_checkpoint_tells_zeros_over_whole_records_from_an_unfinished_one() {
+    for published in [false, true] {
+        let s = Scratch::new();
+        let (mut j, ends) = grow(&s.0, 5);
+        if published {
+            j.publish_checkpoint(None).unwrap();
+        }
+        drop(j);
+        let mut damaged = fs::read(s.path()).unwrap();
+        damaged[ends[2]..].fill(0);
+        fs::write(s.path(), &damaged).unwrap();
+        if published {
+            let (number, exit, _) = code(&refused(&s.0));
+            assert_eq!((number, exit), (505, 8));
+            assert!(fs::read(s.path()).unwrap() == damaged, "the log changed");
+        } else {
+            let mut j = Journal::open(&s.0).unwrap();
+            let event = j.read(j.head().seq).unwrap().unwrap().entry;
+            let discarded_bytes = (ends[4] - ends[2]) as u64;
+            assert_eq!(event, Entry::RecoveredTail { discarded_bytes });
+            assert_eq!(j.head().seq, 4);
+        }
+    }
+}
+
 #[test]
 fn a_copy_does_not_go_where_a_checkpoint_stands() {
     let (live, dest) = (Scratch::new(), Scratch::new());
